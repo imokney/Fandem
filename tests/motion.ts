@@ -11,6 +11,8 @@ const dir = 'evidence/revision/'
 mkdirSync(dir, { recursive: true })
 type Capture = {
   samples?: Array<{ opacity: string; transform: string; progress: number | null }>
+  widgets?: number[]
+  widgetIndex?: number
   node: string
   ms: number
   delay: number
@@ -52,6 +54,12 @@ async function instrument(page: Page) {
         return tx
       }
     }
+    const widgets = () =>
+      Array.from(
+        document.querySelectorAll(
+          '.page>.card,.page>.tabs,.page>.twogrid>.card,.wd>.card,.page>.metrics>.metric,.wd .metric,.page>.twogrid>.vert,.vaultgrid>.albumcard',
+        ),
+      )
     function record(el: Element, a: Animation) {
       const effect = a.effect as KeyframeEffect
       if (!effect) return
@@ -88,6 +96,11 @@ async function instrument(page: Page) {
         a.currentTime = time
       }
       window.trace.push({
+        widgets:
+          el.matches('.headline') && timing.duration === 210
+            ? widgets().map((n) => n.getBoundingClientRect().top)
+            : undefined,
+        widgetIndex: timing.duration === 300 ? widgets().indexOf(el) : undefined,
         samples: samples.length ? samples : undefined,
         node: el.getAttribute('class') || el.tagName,
         ms: Number(timing.duration),
@@ -185,11 +198,35 @@ try {
     return !a || r.frames[0].transform !== a.frames[0].transform
   })
   assert.deepEqual(failures, [])
-  for (const [stage, events] of Object.entries(left)) {
+  // A bottom row can cross the fold during font loading. Check every visible widget
+  // against the prototype, including position, sequence, frames and capped delay.
+  const validateEntry = (list: Capture[], referenceBlock: Capture) => {
+    const tops = list.find((e) => e.widgets)?.widgets
+    assert.ok(tops)
+    const expected = tops.flatMap((top, index) => (top < viewport.height ? [index] : [])).slice(0, 12)
+    assert.ok(expected.length >= 8)
+    const blocks = list.filter((e) => e.ms === 300)
+    assert.deepEqual(
+      blocks.map((e) => e.widgetIndex),
+      expected,
+    )
+    blocks.forEach((block, i) => {
+      assert.equal(block.delay, Math.min(150, i * 27))
+      assert.equal(block.ease, referenceBlock.ease)
+      assert.deepEqual(block.frames, referenceBlock.frames)
+    })
+    return list.filter((e) => e.ms !== 300 || blocks.indexOf(e) < 8)
+  }
+  for (const [stage, captured] of Object.entries(left)) {
+    const block = captured.find((e) => e.ms === 300)
+    const checked = (list: Capture[]) =>
+      ['home', 'back'].includes(stage) ? validateEntry(list, block!) : list
+    const events = checked(captured)
+    const observed = checked(right[stage])
     const timing = (list: Capture[]) => list.map((e) => [e.ms, e.delay, e.ease])
-    assert.deepEqual(timing(right[stage]), timing(events), stage)
+    assert.deepEqual(timing(observed), timing(events), stage)
     events.forEach((e, i) => {
-      const actual = right[stage][i]
+      const actual = observed[i]
       if (e.pseudo) assert.equal(actual.pseudo, e.pseudo)
       if (!e.pseudo && e.ms !== 910) assert.deepEqual(actual.frames, e.frames, stage + ' ' + e.node)
       if (e.samples) {

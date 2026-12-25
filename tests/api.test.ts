@@ -2,6 +2,9 @@ import { test, after } from 'node:test'
 import assert from 'node:assert/strict'
 import pg from 'pg'
 import { fresh, start, stop, db, A, B, user, base, url, logs } from './harness.ts'
+// Exclude only complete UUID values. A random previewId may contain e.g. "f01".
+const publicCampaign = (data: unknown) =>
+  JSON.stringify(data).replace(/"[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}"/gi, '"uuid"')
 after(async () => {
   await stop()
   await db.end()
@@ -274,7 +277,8 @@ test('FD-T25–28 редакции, задания, аудитория, прав
       url = camp + '/' + x.id
     const aud = await i.api(url + '/preview', {}, 1)
     assert.ok(aud.eligible > 0)
-    assert.doesNotMatch(JSON.stringify(aud), /Алекс|f01/)
+    assert.deepEqual(Object.keys(aud).sort(), ['eligible', 'excluded', 'previewId', 'reasons', 'version'])
+    assert.doesNotMatch(publicCampaign(aud), /Алекс|f\d\d/)
     await i.api(url + '/schedule', { previewId: aud.previewId }, 1)
     if (segment !== 'active') await i.api(url + '/cancel', {}, 2)
   }
@@ -308,7 +312,7 @@ test('FD-T25–28 редакции, задания, аудитория, прав
   const cancelled = (await i.api(camp)).filter((x: { state: string }) => x.state === 'cancelled')
   assert.equal(cancelled.length, 2)
   assert.ok(cancelled.every((x: { executed?: number }) => !x.executed))
-  assert.doesNotMatch(JSON.stringify(sent), /f01|f30|Алекс/)
+  assert.doesNotMatch(publicCampaign(sent), /f\d\d|Алекс/)
   console.log('campaign 28 planned, 2 excluded, 1 opt-out before execution, 27 executed')
 })
 
