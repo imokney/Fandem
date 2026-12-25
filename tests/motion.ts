@@ -1,15 +1,16 @@
-import { chromium, type Page } from '@playwright/test'
+import { chromium, expect, type Page } from '@playwright/test'
 import { pathToFileURL } from 'node:url'
 import { writeFileSync, mkdirSync } from 'node:fs'
 import assert from 'node:assert/strict'
 process.env.FD_SHOW = '1'
-const { fresh, start, stop, db, origin, base } = await import('./harness.ts')
+const { fresh, start, stop, db, origin, base, A, user } = await import('./harness.ts')
 const browser = await chromium.launch({ channel: process.platform === 'win32' ? 'chrome' : undefined })
 const viewport = { width: 1440, height: 900 }
 const reference = pathToFileURL('spec/Fandem-MVP/design/Fandem-Motion.html').href
 const dir = 'evidence/revision/'
 mkdirSync(dir, { recursive: true })
 type Capture = {
+  samples?: Array<{ opacity: string; transform: string; progress: number | null }>
   node: string
   ms: number
   delay: number
@@ -21,11 +22,35 @@ type Capture = {
 declare global {
   interface Window {
     trace: Capture[]
+    circles: { duration: number; x: string; y: string; radius: string; ease?: string }[]
   }
 }
 async function instrument(page: Page) {
   await page.addInitScript(() => {
     window.trace = []
+    window.circles = []
+    if (document.startViewTransition) {
+      const original = document.startViewTransition.bind(document)
+      document.startViewTransition = (update) => {
+        const tx = original(update)
+        tx.ready.then(
+          () => {
+            const root = document.documentElement
+            const style = getComputedStyle(root, '::view-transition-new(root)')
+            const v = (s: string) => root.style.getPropertyValue(s)
+            window.circles.push({
+              duration: parseFloat(style.animationDuration) * 1000,
+              x: v('--from-x'),
+              y: v('--from-y'),
+              radius: v('--radius'),
+              ease: style.animationTimingFunction,
+            })
+          },
+          () => {},
+        )
+        return tx
+      }
+    }
     function record(el: Element, a: Animation) {
       const effect = a.effect as KeyframeEffect
       if (!effect) return
@@ -47,7 +72,22 @@ async function instrument(page: Page) {
             ),
           ),
         )
+      const samples: Capture['samples'] = []
+      if (el.matches('.sheet,.thread,.fd-ghost') && !effect.pseudoElement) {
+        const time = a.currentTime
+        for (const t of [0, 0.5, 0.99999]) {
+          a.currentTime = (timing.delay || 0) + t * Number(timing.duration)
+          const style = getComputedStyle(el)
+          samples.push({
+            opacity: style.opacity,
+            transform: style.transform,
+            progress: effect.getComputedTiming().progress ?? null,
+          })
+        }
+        a.currentTime = time
+      }
       window.trace.push({
+        samples: samples.length ? samples : undefined,
         node: el.getAttribute('class') || el.tagName,
         ms: Number(timing.duration),
         delay: timing.delay ?? 0,
@@ -124,7 +164,9 @@ try {
     app = await open(false)
   const left = await tour(ref),
     right = await tour(app)
-  const report = { left, right }
+  const circles = await Promise.all([ref, app].map((p) => p.evaluate(() => window.circles)))
+  console.log('themes', circles)
+  const report = { left, right, circles }
   writeFileSync(dir + (before ? 'motion-before' : 'motion') + '.json', JSON.stringify(report, null, 2))
   for (const [stage, events] of Object.entries(right))
     console.log(stage, left[stage].map((e) => e.ms).join(','), '/', events.map((e) => e.ms).join(','))
@@ -142,6 +184,205 @@ try {
     return !a || r.frames[0].transform !== a.frames[0].transform
   })
   assert.deepEqual(failures, [])
+  for (const [stage, events] of Object.entries(left)) {
+    const timing = (list: Capture[]) => list.map((e) => [e.ms, e.delay, e.ease])
+    assert.deepEqual(timing(right[stage]), timing(events), stage)
+    events.forEach((e, i) => {
+      const actual = right[stage][i]
+      if (e.pseudo) assert.equal(actual.pseudo, e.pseudo)
+      if (!e.pseudo && e.ms !== 910) assert.deepEqual(actual.frames, e.frames, stage + ' ' + e.node)
+      if (e.samples) {
+        assert.equal(actual.samples?.length, 3)
+        for (const [j, sample] of e.samples.entries()) {
+          const other: typeof sample = actual.samples![j]
+          assert.ok(Math.abs(Number(other.opacity) - Number(sample.opacity)) < 0.015)
+          assert.ok(Math.abs(Number(other.progress) - Number(sample.progress)) < 0.015)
+          assert.equal(other.transform, sample.transform)
+        }
+      }
+    })
+  }
+  assert.equal(circles[0].length, 2)
+  for (const group of circles)
+    for (const circle of group) {
+      assert.equal(circle.duration, 420)
+      const x = parseFloat(circle.x),
+        y = parseFloat(circle.y)
+      assert.equal(
+        parseFloat(circle.radius),
+        Math.ceil(Math.hypot(Math.max(x, 1440 - x), Math.max(y, 900 - y))),
+      )
+    }
+  const extended: Record<string, number[]> = {}
+  async function check(stage: string, times: number[], p = app) {
+    await wait(p, 230)
+    const actual = await read(p)
+    const durations = actual.map((e) => e.ms)
+    extended[stage] = durations
+    console.log(stage, durations.join(','))
+    for (const ms of times)
+      assert.ok(
+        durations.some((t) => Math.abs(t - ms) < 0.02),
+        stage + ' ' + ms,
+      )
+    return actual
+  }
+  const button = (name: string) => app.getByRole('button', { name, exact: true }).first()
+  const tune = () => app.locator('.tune').click()
+  const esc = () => app.keyboard.press('Escape')
+  const theme = async (name: string) => {
+    const el = button(name),
+      box = (await el.boundingBox())!
+    await el.click()
+    await wait(app, 590)
+    const circle = await app.evaluate(() => window.circles.at(-1)!)
+    assert.ok(Math.abs(parseFloat(circle.x) - box.x - box.width / 2) < 1)
+  }
+  await tune()
+  await wait(app)
+  await app.keyboard.press('Tab')
+  await expect(app.locator('dialog :focus')).toHaveCount(1)
+  await button('Предпросмотр анимации текущего экрана').click()
+  await check('preview', [430, 870])
+  await theme('Тёмная')
+  await theme('Светлая')
+  await button('Быстро').click()
+  await esc()
+  await check('fast-close', [135 * 0.49, 136 * 0.49])
+  await expect(app.locator('.tune')).toBeFocused()
+  await tune()
+  const fast = await check('fast-open', [185 * 0.49, 268 * 0.49, 240 * 0.49])
+  assert.ok(fast.some((x) => Math.abs(x.delay - 40 * 0.49) < 0.02))
+  await button('Выкл.').click()
+  await esc()
+  await wait(app)
+  await read(app)
+  await tune()
+  assert.deepEqual(await check('off', []), [])
+  await button('Плавно').click()
+  await esc()
+  await wait(app)
+  await tune()
+  await app.emulateMedia({ reducedMotion: 'reduce' })
+  await expect(app.locator('html')).toHaveAttribute('data-motion', 'off')
+  assert.equal(await app.evaluate(() => document.getAnimations().length), 0)
+  await expect(app.getByText('Система ограничивает движение.', { exact: false })).toBeVisible()
+  await esc()
+  await read(app)
+  await tune()
+  assert.deepEqual(await check('reduce', []), [])
+  await app.emulateMedia({ reducedMotion: 'no-preference' })
+  await expect(app.locator('html')).toHaveAttribute('data-motion', 'smooth')
+  await app.locator('.sheetbody>.tabs').getByText('Обзор', { exact: true }).click()
+  await check('drawer tab', [170, 235])
+  await app.locator('.widgetrow').first().getByTitle('Ниже').click()
+  await check('reorder', [295])
+  await app.locator('.widgetrow [role=switch]').last().click()
+  await check('switch', [210])
+  await esc()
+  await wait(app)
+  await app.getByLabel('Период', { exact: true }).selectOption('30')
+  await app.locator('.graph').waitFor()
+  await check('period', [545, 510, 345])
+  await app.getByLabel('Период', { exact: true }).selectOption('0')
+  await app.getByLabel('По', { exact: true }).fill('2026-12-23')
+  await app.locator('.graph').waitFor()
+  await app.getByLabel('С', { exact: true }).fill('2026-12-17')
+  await app.locator('.graph').waitFor()
+  await wait(app, 250)
+  await read(app)
+  await app.getByLabel('Период', { exact: true }).selectOption('7')
+  await app.locator('.graph').waitFor()
+  const morph = await check('morph', [460])
+  assert.equal(morph.filter((e) => e.ms === 460).length, 3)
+  await app.getByLabel('Период', { exact: true }).selectOption('1')
+  await app.locator('.barpair').waitFor()
+  await check('day', [450])
+  await go(app, 'Чаты')
+  await app.locator('.thread .msg').first().waitFor()
+  await wait(app, 550)
+  await read(app)
+  const m = await user('mark')
+  await m.api(A + '/source/control', { action: 'gap', chatId: 'c01' })
+  await m.api(A + '/source/control', { action: 'sync' })
+  await expect.poll(() => app.evaluate(() => window.trace.some((a) => a.ms === 250))).toBe(true)
+  await check('message', [250])
+  await m.api(A + '/source/control', { action: 'sync' })
+  await wait(app, 550)
+  assert.ok(!(await read(app)).some((e) => [250, 248, 308].includes(e.ms)))
+  await button('Перевести чат').click()
+  await check('translate', [180])
+  await app.locator('.inspector .tabs').getByText('Медиа', { exact: true }).click()
+  await check('profile', [190, 230])
+  await button('Передать чат').click()
+  await check('modal', [225])
+  await esc()
+  await wait(app, 230)
+  await app.locator('.personbtn').click()
+  await check('popover', [175])
+  await esc()
+  await wait(app)
+  await go(app, 'Обзор')
+  await app.locator('.dashboard').waitFor()
+  await wait(app, 1200)
+  await read(app)
+  await tune()
+  await wait(app)
+  await app.locator('.presets button').filter({ hasText: 'Максимум' }).click()
+  await check('preset', [320])
+  await app.locator('.swatch').nth(1).click()
+  await check('accent', [320])
+  await esc()
+  await wait(app, 240)
+  await go(app, 'Задачи')
+  await app.locator('.taskcheck').first().click()
+  await check('done', [425])
+  await go(app, 'Медиатека')
+  await app.locator('.star').first().click()
+  await check('favorite', [320])
+  await go(app, 'Календарь')
+  await button('Следующая неделя').click()
+  await check('week', [220, 200])
+  await go(app, 'Чаты')
+  await app.locator('.thread .msg').first().waitFor()
+  await wait(app, 580)
+  await read(app)
+  await app.setViewportSize({ width: 390, height: 844 })
+  await button('Список чатов').click()
+  await check('mobile-list', [195])
+  await app.locator('.convo').filter({ hasText: 'Daniel Kim' }).first().click()
+  await check('mobile-chat', [178, 145])
+  await button('Профиль подписчика').click()
+  await check('mobile-profile', [235])
+  await app.setViewportSize(viewport)
+  const beforeRapid = await app.locator('html').getAttribute('data-theme')
+  await app.evaluate(() => {
+    const el = document.querySelector<HTMLButtonElement>('.themebtn')!
+    el.click()
+    el.click()
+    el.click()
+  })
+  await wait(app, 680)
+  await expect(app.locator('html')).not.toHaveAttribute('data-theme', beforeRapid!)
+  await app.evaluate(() => {
+    const el = document.querySelector<HTMLButtonElement>('.themebtn')!
+    el.click()
+    el.click()
+  })
+  await wait(app, 580)
+  await expect(app.locator('html')).not.toHaveAttribute('data-theme', beforeRapid!)
+  await expect(app.locator('.fd-theme,.fd-ghost,[inert]')).toHaveCount(0)
+  await app.evaluate(() => {
+    Object.defineProperty(document, 'startViewTransition', { value: undefined })
+    Object.defineProperty(Element.prototype, 'animate', { value: undefined })
+  })
+  const previous = await app.locator('html').getAttribute('data-theme')
+  await app.locator('.themebtn').click()
+  await expect(app.locator('html')).not.toHaveAttribute('data-theme', previous!)
+  await tune()
+  await esc()
+  await expect(app.locator('.fd-ghost')).toHaveCount(0)
+  writeFileSync(dir + 'motion-extra.json', JSON.stringify(extended, null, 2))
 } finally {
   await browser.close()
   await stop()

@@ -221,6 +221,7 @@ export function Inbox() {
   const sortLabels = ['По ожиданию', 'По сумме', 'По имени']
   return (
     <div
+      data-filter={filter}
       className={
         'inbox ' +
         (queue ? 'liston ' : '') +
@@ -368,10 +369,17 @@ function Conversation({
   useLayoutEffect(() => {
     if (atEnd && thread.current) thread.current.scrollTop = thread.current.scrollHeight
   }, [messages.length])
+  const targets = c.operators?.filter((o) => o.shiftId !== c.shiftId) ?? []
   const can = mine || lead
   return (
     <>
-      <section className="conversation">
+      <section
+        className="conversation"
+        data-chat={c.chatId}
+        data-translated={tr}
+        data-owner={c.shiftId || ''}
+        data-wait={!!c.pending}
+      >
         <div className="row threadhead">
           <Btn cl="ib onlySm" icon="Menu" title="Список чатов" on={queue} />
           <Avatar title={f.displayName} src={f.avatar} size={39} />
@@ -379,7 +387,14 @@ function Conversation({
             {f.displayName} {aid[1] && f.vip && <span className="pill purple">VIP</span>}
           </Unit>
           <span className="grow" />
-          {aid[6] && <Btn cl="ib" icon="Languages" title="Перевести чат" on={() => translate(!tr)} />}
+          {aid[6] && (
+            <Btn
+              cl={'ib translate ' + (tr ? 'active' : '')}
+              icon="Languages"
+              title="Перевести чат"
+              on={() => translate(!tr)}
+            />
+          )}
           {can && (
             <Btn cl="minor give" icon="ArrowRightLeft" title="Передать чат" on={() => open('give')}>
               <span>Передать</span>
@@ -442,14 +457,16 @@ function Conversation({
                   <>
                     <div className="bubble">
                       {tr
-                        ? (
+                        ? (m.translation ??
+                          ((
                             {
                               'How was your trip to Italy?': 'Как прошла поездка в Италию?',
                               'So good! We shot this at sunset in Amalfi ☀️':
                                 'Отлично! Снимали на закате в Амальфи ☀️',
                               'Love these! Any behind the scenes?': 'Очень нравится! Есть что-то со съёмок?',
                             } as Record<string, string>
-                          )[m.text || ''] || m.text
+                          )[m.text || ''] ||
+                            m.text))
                         : m.text}
                     </div>
                   </>
@@ -461,8 +478,16 @@ function Conversation({
                   <div className="albummsg">
                     <img src={api + a + '/files/' + m.imageId} alt="Альбом" />
                     <div className="row between">
-                      <Unit sub={stamp(m.at)}>Альбом</Unit>
-                      <span className="pill green">Демо</span>
+                      <Unit
+                        sub={(m.fileIds?.length ? m.fileIds.length + ' фото · ' : '') + stamp(m.at).slice(11)}
+                      >
+                        {m.albumName || 'Альбом'}
+                      </Unit>
+                      <span className={'pill ' + (m.state === 'bought' ? 'green' : 'purple')}>
+                        {m.priceMinor
+                          ? (m.state === 'bought' ? 'Куплено' : 'Отправлено') + ' · ' + money(m.priceMinor)
+                          : 'Демо'}
+                      </span>
                     </div>
                   </div>
                 </div>
@@ -471,6 +496,12 @@ function Conversation({
           ))}
         </div>
         <div className="comppad">
+          {c.blockedText && (
+            <details className="hint">
+              <summary>Заблокированная отправка · личное</summary>
+              <p>{c.blockedText}</p>
+            </details>
+          )}
           {c.pending && (
             <div className="row between">
               <span>
@@ -504,7 +535,51 @@ function Conversation({
               Личный черновик не сохранён · {value}
             </div>
           )}
-          {!shift ? (
+          {!mine && lead ? (
+            <>
+              <div className="route">
+                {account.name} · для {f.displayName}
+                {c.ownerId ? ' · оператор ' + name(c.ownerId) : ''}
+              </div>
+              <div className="composer">
+                <textarea
+                  id="message"
+                  rows={2}
+                  aria-label="Доступ к отправке"
+                  disabled
+                  placeholder={
+                    !shift
+                      ? 'Чтобы ответить, начните смену'
+                      : c.shiftId
+                        ? 'Ответ доступен ответственному оператору'
+                        : 'Чтобы ответить, возьмите чат'
+                  }
+                />
+                <div className="row comptools">
+                  <Btn
+                    cl="ib"
+                    icon="Images"
+                    title="Открыть медиа"
+                    on={() => {
+                      profile(true)
+                      pick(1)
+                    }}
+                  />
+                  <Btn cl="ib" icon="CalendarPlus" title="Напоминание" on={() => open('task')} />
+                  <span className="grow" />
+                  {!shift ? (
+                    <Start />
+                  ) : !c.shiftId ? (
+                    <Btn cl="primary" on={() => run(url + '/claim', {}, v)}>
+                      Взять чат
+                    </Btn>
+                  ) : (
+                    <Btn on={() => open('task')}>Создать задачу</Btn>
+                  )}
+                </div>
+              </div>
+            </>
+          ) : !shift ? (
             <Start />
           ) : !c.shiftId ? (
             <Btn cl="primary" on={() => run(url + '/claim', {}, v)}>
@@ -525,6 +600,7 @@ function Conversation({
               )}
               <div className="composer">
                 <textarea
+                  id="message"
                   placeholder="Написать сообщение…"
                   value={value}
                   disabled={!draft}
@@ -640,30 +716,47 @@ function Conversation({
         <Modal
           title="Передать чат"
           close={close}
-          save="Передать"
+          save={targets.length ? 'Передать' : ''}
+          release={!!c.shiftId}
           submit={async (form) => {
             await composer.flush()
             const note = field(form, 'title'),
-              shiftId = field(form, 'shift')
+              shiftId = form.has('release') ? '' : field(form, 'shift')
             return shiftId
               ? run(url + '/transfer', { shiftId, note, reason: note }, v)
               : run(url + '/release', { reason: note }, v)
           }}
         >
-          <Unit sub={account.name}>{f.displayName}</Unit>
-          <Field title="Кому">
-            <select name="shift">
-              {c.operators
-                ?.filter((o) => o.shiftId !== c.shiftId)
-                .map((o) => (
+          <div className="row">
+            <Avatar title={f.displayName} src={f.avatar} size={36} />
+            <Unit sub={account.name}>
+              {f.displayName}
+              {f.vip && <span className="pill purple">VIP</span>}
+            </Unit>
+          </div>
+          {targets.length > 0 && (
+            <Field title="Кому передать">
+              <select name="shift">
+                {targets.map((o) => (
                   <option key={o.shiftId} value={o.shiftId}>
                     {o.name}
                   </option>
                 ))}
-              {c.shiftId && <option value="">В общую очередь</option>}
-            </select>
+              </select>
+            </Field>
+          )}
+          <Field title="Внутренняя заметка">
+            <textarea
+              name="title"
+              rows={3}
+              maxLength={4000}
+              required
+              aria-label="Заметка для команды"
+              placeholder="Что обещали подписчику?"
+            />
           </Field>
-          <Field title="Заметка для команды" type="area" />
+          <span className="sub">Заметка доступна только команде. Черновики остаются у их авторов.</span>
+          {!targets.length && !c.shiftId && <span className="hint">Нет открытых смен для передачи</span>}
         </Modal>
       )}
       {modal === 'ai' && (

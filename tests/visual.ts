@@ -1,3 +1,4 @@
+import { geometry } from './geometry.ts'
 import { chromium } from 'playwright'
 import { readFileSync, mkdirSync, writeFileSync } from 'node:fs'
 import { PNG } from 'pngjs'
@@ -90,6 +91,21 @@ try {
     data: { profileId: 'mark' },
   })
   assert.equal(login.status(), 200)
+  // The last desktop shot has compact mode on. Restore Mark's regular
+  // density explicitly before comparing the two live DOMs.
+  const pref = (await (await p.request.get(base + '/me/preferences')).json()).data
+  assert.ok(
+    (
+      await p.request.put(base + '/me/preferences', {
+        headers: {
+          Origin: origin,
+          'Idempotency-Key': crypto.randomUUID(),
+          'If-Match': '"' + pref.version + '"',
+        },
+        data: { ...preset('owner'), theme: 'light', motion: 2, compact: false },
+      })
+    ).ok(),
+  )
   const dimensions = []
   for (const [width, height] of [
     [320, 720],
@@ -117,6 +133,7 @@ try {
     'overflow',
     dimensions.filter((x) => x.overflow.length),
   )
+  await geometry(browser, p, dir)
   assert.equal(report.length, 31)
   assert.deepEqual(
     [...report, ...dimensions].filter((x) => x.overflow.length > 0),

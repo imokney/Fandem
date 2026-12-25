@@ -1,9 +1,10 @@
+import { overlay, feedback, changeTheme } from './motion'
 import { createPortal } from 'react-dom'
 import {
   createContext,
   useContext,
   useRef,
-  useEffect,
+  useLayoutEffect,
   useState,
   type ReactNode,
   type CSSProperties,
@@ -281,7 +282,10 @@ export function Btn({
       title={title}
       aria-label={title}
       disabled={disabled || busy}
-      onClick={async () => {
+      onClick={async (event) => {
+        const el = event.currentTarget
+        if (el.matches('.themebtn')) return changeTheme(el, on)
+        feedback(el)
         set(true)
         try {
           await on()
@@ -369,9 +373,17 @@ export function Tabs({
   cl?: string
 }) {
   return (
-    <div className={'row tabs ' + cl}>
+    <div data-group={items[0]} className={'row tabs ' + cl}>
       {items.map((t, i) => (
-        <button type="button" key={t} className={i === value ? 'chosen' : ''} onClick={() => set(i)}>
+        <button
+          type="button"
+          key={t}
+          className={i === value ? 'chosen' : ''}
+          onClick={(e) => {
+            if (items[0] === 'Светлая' && value !== i) changeTheme(e.currentTarget, () => set(i))
+            else set(i)
+          }}
+        >
           {t}
         </button>
       ))}
@@ -403,6 +415,7 @@ export function Modal({
   foot,
   submit,
   save = 'Сохранить',
+  release,
 }: {
   title: string
   close: () => void
@@ -410,19 +423,22 @@ export function Modal({
   sheet?: boolean
   foot?: Node
   submit?: (f: FormData) => Promise<unknown>
+  release?: boolean
   save?: string
 }) {
   const ref = useRef<HTMLDialogElement>(null),
     dirty = useRef(false),
     [busy, set] = useState(false),
     [error, fail] = useState('')
-  useEffect(() => {
+  useLayoutEffect(() => {
     const e = ref.current!,
       last = document.activeElement as HTMLElement
     e.showModal()
+    const leave = overlay(e.querySelector('form')!, e)
     return () => {
+      leave()
       e.close()
-      last?.focus()
+      last?.focus({ preventScroll: true })
     }
   }, [])
   function cancel() {
@@ -435,7 +451,7 @@ export function Modal({
     set(true)
     fail('')
     try {
-      await submit(new FormData(e.currentTarget))
+      await submit(new FormData(e.currentTarget, (e.nativeEvent as SubmitEvent).submitter))
       close()
     } catch (e) {
       fail((e as Error).message)
@@ -480,10 +496,20 @@ export function Modal({
             {foot}
             {submit && (
               <>
-                <Btn on={cancel}>Отмена</Btn>
-                <button className="primary" disabled={busy}>
-                  {save}
-                </button>
+                {release === undefined ? (
+                  <Btn on={cancel}>Отмена</Btn>
+                ) : (
+                  release && (
+                    <button className="minor" name="release" value="yes" disabled={busy}>
+                      В общую очередь
+                    </button>
+                  )
+                )}
+                {save && (
+                  <button className="primary" disabled={busy}>
+                    {save}
+                  </button>
+                )}
               </>
             )}
           </div>

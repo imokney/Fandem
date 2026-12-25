@@ -443,7 +443,7 @@ export function Planning({ mass = false }: { mass?: boolean }) {
                     on={() => update({ date: offset(7) })}
                   />
                 </div>
-                <div className="week">
+                <div className="week" data-week={days[0]} data-day={day}>
                   {days.map((x, i) => (
                     <Btn
                       key={x}

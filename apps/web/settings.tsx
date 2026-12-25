@@ -1,3 +1,4 @@
+import { feedback, preview, useReduced } from './motion'
 import { useState } from 'react'
 import { ui, preset } from '../../packages/contracts'
 import type { Layout, Notice } from '../../packages/contracts/types'
@@ -83,6 +84,8 @@ export function Personal({ first = 0 }: { first?: number }) {
   const { me, cfg: v, set, panel, run, status, retry } = useApp(),
     [tab, select] = useState(first),
     [save, open] = useState(false)
+  const reduced = useReduced(),
+    animate = !reduced && v.motion !== 2
   const layouts = useRead<Layout[]>('/me/layouts') || []
   const role = me.role,
     allowed = me.permissions,
@@ -169,7 +172,25 @@ export function Personal({ first = 0 }: { first?: number }) {
             ][v.mode] || 'Ваша собственная раскладка.'}
           </span>
           <div className="motion-choice">
-            <h3>Анимации</h3>
+            <div className="row between">
+              <div className="row tight">
+                <h3>Анимации</h3>
+                {animate && (
+                  <span className="motion-sample" aria-hidden>
+                    <i />
+                    <i />
+                    <i />
+                    <i />
+                  </span>
+                )}
+              </div>
+              {animate && (
+                <Btn cl="link" title="Предпросмотр анимации текущего экрана" icon="Play" on={preview}>
+                  Повторить
+                </Btn>
+              )}
+            </div>
+            {reduced && <span className="sub">Система ограничивает движение. Эффекты отключены.</span>}
             <Tabs
               cl="segment"
               items={['Плавно', 'Быстро', 'Выкл.']}
@@ -220,7 +241,10 @@ export function Personal({ first = 0 }: { first?: number }) {
                 title={['Фиолетовый', 'Синий', 'Зелёный', 'Розовый', 'Охра'][i]}
                 className="swatch"
                 style={{ background: accent }}
-                onClick={() => set({ accent })}
+                onClick={(e) => {
+                  set({ accent })
+                  feedback(e.currentTarget)
+                }}
               >
                 {v.accent === accent && <I k="Check" />}
               </button>
@@ -248,6 +272,7 @@ export function Personal({ first = 0 }: { first?: number }) {
             {[...list, ...preset(role, 2).widgets.filter((j) => !list.includes(j))].map((j, i) => (
               <div
                 className="row widgetrow"
+                data-order={j}
                 key={j}
                 draggable={list.includes(j)}
                 onDragStart={(e) => e.dataTransfer.setData('text/plain', String(i))}

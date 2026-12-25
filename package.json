@@ -21,6 +21,9 @@
     "test": "node --test tests/unit.test.ts",
     "test:integration": "node --test tests/api.test.ts",
     "test:e2e": "playwright test",
+    "test:revision": "node tests/revision.ts && node tests/revision.ts --showcase",
+    "test:video": "node tests/video.ts",
+    "test:motion": "node tests/motion.ts",
     "test:visual": "node tests/visual.ts",
     "test:restore": "node tests/restore.ts"
   },

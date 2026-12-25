@@ -148,19 +148,32 @@ test('FD-T11–13,23,39,41 три браузера и смена', async ({ brow
     expect(r.status()).toBe(200)
     if (j >= 5) ms.push(performance.now() - t)
   }
-  for (let j = 0; j < 30; j++) {
+  await nav(l, 'Задачи')
+  for (let j = -3; j < 30; j++) {
     const t = performance.now(),
       r = await m.request.post(base + A + '/tasks', {
         headers: { Origin: origin, 'Idempotency-Key': crypto.randomUUID() },
         data: { title: 'Замер ' + j, userId: 'lera', done: false, dueAt: new Date().toISOString() },
       })
     expect(r.status()).toBe(200)
-    if (!j) {
-      await nav(l, 'Задачи')
-    }
     await expect(l.getByText('Замер ' + j, { exact: true })).toBeVisible()
-    sync.push(performance.now() - t)
+    if (j >= 0) sync.push(performance.now() - t)
   }
+  const source = base + A + '/source'
+  const cursor = async () => (await (await s.request.get(source)).json()).data.lastSeq as number
+  const last = await cursor(),
+    timer = performance.now()
+  expect(
+    (
+      await m.request.post(source + '/control', {
+        headers: { Origin: origin, 'Idempotency-Key': crypto.randomUUID() },
+        data: { action: 'gap', chatId: 'c01' },
+      })
+    ).ok(),
+  ).toBe(true)
+  await expect.poll(cursor, { timeout: 10000, intervals: [50, 100, 150] }).toBe(last + 3)
+  const gapMs = performance.now() - timer
+  expect(gapMs).toBeLessThan(10000)
   const p95 = (x: number[]) => [...x].sort((a, b) => a - b)[Math.ceil(0.95 * x.length) - 1]
   writeFileSync(
     'evidence/perf.json',
@@ -172,6 +185,12 @@ test('FD-T11–13,23,39,41 три браузера и смена', async ({ brow
         browser: browser.version(),
         build: 'production web',
         errors: 0,
+        contexts: 3,
+        readWarmup: 5,
+        changeWarmup: 3,
+        gapMs,
+        fromCursor: last,
+        toCursor: last + 3,
         ms,
         sync,
         readP95: p95(ms),

@@ -21,7 +21,7 @@ const now = () => performance.now()
 const p95 = (xs: number[]) => +[...xs].sort((a, b) => a - b)[Math.ceil(0.95 * xs.length) - 1].toFixed(2)
 const chat = (i: number) => A + '/chats/c' + String(i).padStart(2, '0')
 const client = async (id: string) => {
-  const p = await browser.newPage({ viewport: { width: 1440, height: 900 } })
+  const p = await (await browser.newContext({ viewport: { width: 1440, height: 900 } })).newPage()
   p.setDefaultTimeout(5000)
   const r = await p.request.post(base + '/demo/sessions', {
     headers: { Origin: origin, 'Idempotency-Key': crypto.randomUUID() },
@@ -126,6 +126,23 @@ try {
       await s.api(A + '/shifts/' + ss.id + '/end', {}, 1)
       const next = await s.api(A + '/shifts/start', {})
       results.push(await stats())
+      // Simulate pre-upgrade rows: history has actor, recipient, time and note only.
+      await db.query(
+        `update documents set payload=jsonb_set(payload,'{handovers}',(select jsonb_agg(item-'kind'-'fromShiftId' order by n) from jsonb_array_elements(payload->'handovers') with ordinality h(item,n))) where kind='chats' and id='c02' and account_id='studio-a'`,
+      )
+      const legacy = await stats()
+      assert.deepEqual(legacy, [1, 0])
+      const p = await client('mark')
+      await p.goto(origin + '/shifts')
+      await p.locator('.tabs button').filter({ hasText: 'Передачи' }).click()
+      await expect(p.locator('.metrics .metric').last().locator('.value')).toHaveText('1')
+      await expect
+        .poll(async () =>
+          (await p.locator('tbody td:last-child').allTextContents()).reduce((a, b) => a + Number(b), 0),
+        )
+        .toEqual(1)
+      await p.close()
+      observed.legacy = legacy
       observed.transfers = results
       assert.equal((await s.api(A + '/shifts')).find((x: Shift) => x.id === next.id).transfers, 0)
       assert.deepEqual(results, [
@@ -154,6 +171,17 @@ try {
       await p.goto(origin + '/calendar')
       await p.getByText('На согласовании', { exact: true }).first().click()
       await p.locator('.postrow').filter({ hasText: 'Кадры' }).click()
+      await expect(p.locator('dialog img')).toHaveCount(a.fileIds.length)
+      assert.deepEqual(
+        await p
+          .locator('dialog img')
+          .evaluateAll((nodes) => nodes.map((el) => (el as HTMLImageElement).src.split('/').pop())),
+        a.fileIds,
+      )
+      await p.getByRole('button', { name: 'Открыть фото 4', exact: true }).click()
+      await expect(p.locator('.review-photo')).toBeVisible()
+      await p.keyboard.press('Escape')
+      await expect(p.locator('.review-photo')).toHaveCount(0)
       const count = await p.locator('dialog img').count()
       const edit = (version: number) =>
         i.api(
@@ -267,6 +295,7 @@ try {
         "select id from documents where account_id='studio-a' and kind='drafts' and payload->>'chatId'='c01' for update",
       )
       assert.equal(lock.rowCount, 1)
+      await held.query('select pg_advisory_xact_lock(41001)')
       const x = owners[0].raw(keys[0], { text: 'A' }, 26, 'PUT')
       let independent = false
       try {
@@ -389,8 +418,151 @@ try {
       await expect(input).toHaveValue('B')
       assert.deepEqual(observed.afterA, { field: 'B', stored: 'B', posts: 1, calls: 14 })
       assert.equal(puts - 1, 1)
+      assert.equal((await s.api(chat(1) + '/messages')).filter((e: Entry) => e.text === text).length, 1)
       assert.equal(posts, 1)
       assert.equal((await owners[1].api(keys[0])).text, '')
+      await p.close()
+    })
+
+    await probe('save A in flight, identical B, switch and duplicate click', async () => {
+      const p = await client('sasha'),
+        s = owners[0]
+      await p.goto(origin + '/inbox?chat=c01')
+      const input = p.locator('.composer textarea'),
+        equal = 'Равные сообщения'
+      let resume!: () => void,
+        count = 0
+      const hold = new Promise<void>((resolve) => {
+        resume = resolve
+      })
+      await p.route('**/c01/draft', async (r) => {
+        if (r.request().method() === 'PUT') {
+          const response = await r.fetch()
+          await hold
+          await r.fulfill({ response })
+        } else await r.continue()
+      })
+      p.on('request', (r) => {
+        if (r.url().endsWith('c01/messages') && r.method() === 'POST') count++
+      })
+      await input.fill(equal)
+      await p.locator('.send').evaluate((el: HTMLButtonElement) => {
+        el.click()
+        el.click()
+      })
+      await expect(input).toHaveValue('')
+      await input.fill(equal)
+      const contact = ((await s.api(A + '/chats')) as Chat[]).find((x) => x.chatId === 'c01')!
+      await p.locator('.convo:not(.selected)').first().click()
+      await expect(p.locator('.conversation')).not.toHaveAttribute('data-chat', 'c01')
+      resume()
+      await expect
+        .poll(async () => (await s.api(chat(1) + '/messages')).filter((e: Entry) => e.text === equal).length)
+        .toBe(1)
+      await p.getByRole('button', { name: contact.displayName, exact: true }).click()
+      await expect(input).toHaveValue(equal)
+      await expect.poll(async () => (await s.api(keys[0])).text).toBe(equal)
+      await p.reload()
+      await expect(input).toHaveValue(equal)
+      assert.equal(count, 1)
+      observed.identical = { posts: count, restored: true }
+      await p.close()
+    })
+    await probe('two tabs, failed save and unknown HTTP result', async () => {
+      const p = await client('sasha'),
+        other = await p.context().newPage(),
+        s = owners[0]
+      await Promise.all([p, other].map((t) => t.goto(origin + '/inbox?chat=c01')))
+      const input = p.locator('.composer textarea'),
+        second = other.locator('.composer textarea')
+      await expect(second).toBeEnabled()
+      await input.fill('Первая вкладка')
+      await expect.poll(async () => (await s.api(keys[0])).text).toBe('Первая вкладка')
+      await second.fill('Вторая вкладка')
+      await expect(other.getByText('Черновик не сохранён', { exact: false }).first()).toBeVisible()
+      await expect(second).toHaveValue('Вторая вкладка')
+      assert.equal((await s.api(keys[0])).text, 'Первая вкладка')
+      other.once('dialog', (d) => void d.accept())
+      await other.getByRole('button', { name: 'Повторить', exact: true }).click()
+      await expect.poll(async () => (await s.api(keys[0])).text).toBe('Вторая вкладка')
+      await other.close()
+      await p.reload()
+      await expect(input).toHaveValue('Вторая вкладка')
+      let sends = 0
+      p.on('request', (r) => {
+        if (r.url().endsWith('c01/messages') && r.method() === 'POST') sends++
+      })
+      await p.route(
+        '**/c01/draft',
+        async (r) => {
+          await delay(400)
+          await r.abort()
+        },
+        { times: 1 },
+      )
+      await input.fill('Не сохранено A')
+      await p.locator('.send').click()
+      await input.fill('Не сохранено B')
+      await expect(p.getByText(/Не отправлено · Не сохранено A/)).toBeVisible()
+      await expect(input).toHaveValue('Не сохранено B')
+      await p.getByRole('button', { name: 'Повторить', exact: true }).click()
+      await expect.poll(async () => (await s.api(keys[0])).text).toBe('Не сохранено B')
+      assert.equal(sends, 0)
+      await p.getByRole('button', { name: 'Вернуть в поле' }).click()
+      await expect(input).toHaveValue('Не сохранено A\nНе сохранено B')
+      await p.route('**/c01/messages', async (r) => {
+        if (r.request().method() === 'POST') {
+          await r.fetch()
+          await r.abort()
+        } else await r.continue()
+      })
+      await input.fill('Принято A')
+      await p.locator('.send').click()
+      await input.fill('Следующее B')
+      await p.getByRole('button', { name: 'Проверить отправку' }).click()
+      await expect.poll(async () => (await s.api(keys[0])).text).toBe('Следующее B')
+      await expect
+        .poll(
+          async () =>
+            (await s.api(chat(1) + '/messages')).filter((x: Entry) => x.text === 'Принято A').length,
+        )
+        .toBe(1)
+      assert.equal(sends, 1)
+      await expect(input).toHaveValue('Следующее B')
+      observed.recovery = { conflict: true, failedSaves: 1, posts: sends }
+      await p.close()
+    })
+    await probe('reader position and incoming messages', async () => {
+      const op = owners[2],
+        p = await client('sasha')
+      const gap = async () => {
+        await op.api(A + '/source/control', { action: 'gap', chatId: 'c01' })
+        await op.api(A + '/source/control', { action: 'sync' })
+      }
+      for (let j = 0; j < 4; j++) await gap()
+      await p.setViewportSize({ width: 1366, height: 625 })
+      await p.goto(origin + '/inbox?chat=c01')
+      const thread = p.locator('.thread')
+      await expect.poll(() => thread.evaluate((n) => n.scrollTop)).toBeGreaterThan(50)
+      await thread.evaluate((n) => {
+        n.scrollTop = 0
+      })
+      await delay(150)
+      const n = await thread.locator('article').count()
+      await gap()
+      await expect.poll(() => thread.locator('article').count()).toBeGreaterThan(n)
+      assert.equal(await thread.evaluate((n) => n.scrollTop), 0)
+      await thread.evaluate((n) => {
+        n.scrollTop = n.scrollHeight
+      })
+      await delay(150)
+      const n2 = await thread.locator('article').count()
+      await gap()
+      await expect.poll(() => thread.locator('article').count()).toBeGreaterThan(n2)
+      await expect
+        .poll(() => thread.evaluate((n) => n.scrollHeight - n.clientHeight - n.scrollTop))
+        .toBeLessThan(3)
+      observed.scroll = { reading: true, follow: true }
       await p.close()
     })
   }

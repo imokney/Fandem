@@ -113,10 +113,10 @@ export function Tasks({ mini = false }: { mini?: boolean }) {
         )}
         {list.length ? (
           list.slice(0, mini ? 4 : undefined).map(({ id, version, needsAssignment, ...t }) => (
-            <div key={id} className="summaryrow row">
+            <div key={id} data-order={id} className="taskrow row">
               <Btn
-                cl="ib"
-                icon={t.done ? 'CircleCheck' : 'Circle'}
+                cl={'taskcheck ' + (t.done ? 'checked' : '')}
+                icon={t.done ? 'Check' : undefined}
                 title={t.done ? 'Вернуть' : 'Завершить'}
                 on={() => run(a + '/tasks/' + id, { ...t, done: !t.done }, version, 'PUT')}
               />
@@ -226,31 +226,56 @@ export function Templates({ insert }: { insert?: (t: string) => void }) {
   )
 }
 export function Team() {
-  const { a, me, run, people } = useApp(),
+  const { a, me, run, people, go } = useApp(),
+    [filter, pick] = useState(0),
     [q, search] = useState(''),
     [edit, set] = useState<D.Member>(),
     [rate, rateSet] = useState(false)
   return (
     <>
-      <Head title="Команда" />
+      <Head title="Команда">
+        {me.permissions.includes('accounts') && (
+          <Btn icon="Users" on={() => go('accounts')}>
+            Роли и права
+          </Btn>
+        )}
+      </Head>
       <Card>
-        <div className="row toolbar">
+        <div className="row toolbar between wrap">
+          <Tabs items={['Все сотрудники', 'На смене']} value={filter} set={pick} />
           <Search value={q} set={search} />
         </div>
         <Table
-          reset={() => search('')}
-          cols={['Сотрудник', 'Аккаунты', 'Чаты', 'Задачи', 'Смена', 'Управление']}
+          reset={() => {
+            pick(0)
+            search('')
+          }}
+          cols={['Сотрудник', 'Аккаунты', 'Статус', 'Задачи', 'Управление']}
           rows={people
-            .filter((p) => p.name.toLowerCase().includes(q.toLowerCase()))
+            .filter((p) => (!filter || p.openShiftId) && p.name.toLowerCase().includes(q.toLowerCase()))
+            .sort(
+              (a, b) =>
+                ['owner', 'manager', 'operator', 'content', 'model'].indexOf(a.role) -
+                ['owner', 'manager', 'operator', 'content', 'model'].indexOf(b.role),
+            )
             .map((x) => [
               <div className="row">
                 <Avatar uid={x.id} title={x.name} />
                 <Unit sub={label(x.role)}>{x.name}</Unit>
               </div>,
-              x.accountNames?.join(', ') || 'Нет',
-              x.chatCount,
+              <div className="row tight">
+                {x.accountNames?.length
+                  ? x.accountNames.map((n) => (
+                      <span className="pill" key={n}>
+                        {n}
+                      </span>
+                    ))
+                  : 'Нет'}
+              </div>,
+              <span className={'pill ' + (x.openShiftId ? 'green' : '')}>
+                {x.openShiftId ? 'На смене · ' + x.chatCount + ' чатов' : 'Вне смены'}
+              </span>,
               x.taskCount,
-              x.openShiftId ? 'Открыта' : '—',
               me.role === 'owner' ? (
                 <div className="row">
                   {!['model', 'owner'].includes(x.role) && (
@@ -280,6 +305,7 @@ export function Team() {
             ])}
         />
       </Card>
+      <Tasks mini />
       {edit && (
         <Modal
           title={edit.name + ' · ' + (rate ? 'Ставка' : 'Доступ')}
@@ -313,10 +339,20 @@ export function Team() {
 }
 export function Shifts() {
   const { a, lead, me, shift, shifts, run, people } = useApp(),
-    [plan, set] = useState(false)
+    [plan, set] = useState(false),
+    [tab, pick] = useState(0)
   return (
     <>
-      <Head title="Смены">
+      <Head
+        title="Смены"
+        note={
+          new Date(me.serverTime).toLocaleDateString('ru-RU', {
+            timeZone: 'UTC',
+            day: 'numeric',
+            month: 'long',
+          }) + ' · время UTC'
+        }
+      >
         {lead && (
           <Btn icon="Plus" on={() => set(true)}>
             Запланировать
@@ -349,36 +385,65 @@ export function Shifts() {
           </div>
         ))}
       </div>
-      <Card title="График и итоги">
+      <Tabs items={['Расписание', 'Операторы', 'Начисления', 'Передачи']} value={tab} set={pick} />
+      <Card title={['График', 'Показатели смен', 'Начисления по сменам', 'Передачи по сменам'][tab]}>
         <Table
-          cols={[
-            'Сотрудник',
-            'Начало · UTC',
-            'Окончание',
-            'Статус',
-            'Ответы',
-            'Передачи',
-            'Ставка',
-            'Начислено',
-          ]}
-          rows={shifts.map((x) => [
-            name(x.userId),
-            stamp(x.startedAt || x.scheduledStart),
-            stamp(x.endedAt || x.scheduledEnd),
-            x.state === 'open' ? (
-              'В смене'
-            ) : x.state === 'closed' ? (
-              'Завершена'
-            ) : x.userId === me.id ? (
-              <Btn on={() => run(a + '/shifts/start', { shiftId: x.id })}>Начать по плану</Btn>
-            ) : (
-              'План'
-            ),
-            x.sentCount,
-            x.transfers,
-            x.bps === undefined ? '—' : x.bps / 100 + '%',
-            x.earningsMinor === undefined ? '—' : money(x.earningsMinor),
-          ])}
+          cols={
+            tab === 0
+              ? ['Сотрудник', 'Дата · UTC', 'Время', 'Статус']
+              : tab === 2
+                ? ['Сотрудник', 'Начало · UTC', 'Ставка', 'Начислено']
+                : tab === 3
+                  ? ['Сотрудник', 'Начало · UTC', 'Завершение · UTC', 'Передачи']
+                  : [
+                      'Сотрудник',
+                      'Начало · UTC',
+                      'Окончание',
+                      'Статус',
+                      'Ответы',
+                      'Передачи',
+                      'Ставка',
+                      'Начислено',
+                    ]
+          }
+          rows={shifts.map((x) => {
+            const member = (
+                <div className="row">
+                  <Avatar uid={x.userId} title={name(x.userId)} />
+                  <Unit sub={label(people.find((p) => p.id === x.userId)?.role || me.role)}>
+                    {name(x.userId)}
+                  </Unit>
+                </div>
+              ),
+              start = stamp(x.startedAt || x.scheduledStart),
+              end = stamp(x.endedAt || x.scheduledEnd),
+              status =
+                x.state === 'open' ? (
+                  <span className="pill green">На смене</span>
+                ) : x.state === 'closed' ? (
+                  <span className="pill">Завершена</span>
+                ) : x.userId === me.id ? (
+                  <Btn on={() => run(a + '/shifts/start', { shiftId: x.id })}>Начать по плану</Btn>
+                ) : (
+                  <span className="pill purple">По плану</span>
+                ),
+              pay = x.bps === undefined ? '—' : x.bps / 100 + '%',
+              amount = x.earningsMinor === undefined ? '—' : money(x.earningsMinor)
+            return tab === 0
+              ? [
+                  member,
+                  start.slice(0, 10),
+                  start.slice(11) +
+                    ' – ' +
+                    (end === '—' ? '…' : end.startsWith(start.slice(0, 10)) ? end.slice(11) : end),
+                  status,
+                ]
+              : tab === 2
+                ? [member, start, pay, amount]
+                : tab === 3
+                  ? [member, start, end, x.transfers]
+                  : [member, start, end, status, x.sentCount, x.transfers, pay, amount]
+          })}
         />
       </Card>
       {plan && (

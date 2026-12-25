@@ -97,14 +97,16 @@ function Chart({ s, open }: { s: SummaryData; open: (d: string) => void }) {
       days.length === 1 ? 345 : (i / (days.length - 1)) * 690,
       ((max - n) / (max - min)) * 190,
     ])
-  const path = pts
-    .map(([x, y], i) => {
-      if (!i) return 'M' + x + ' ' + y
-      const [px, py] = pts[i - 1],
-        m = (x - px) / 3
-      return 'C' + (px + m) + ' ' + py + ',' + (x - m) + ' ' + y + ',' + x + ' ' + y
-    })
-    .join(' ')
+  const curve = (pts: number[][]) =>
+    pts
+      .map(([x, y], i) => {
+        if (!i) return 'M' + x + ' ' + y
+        const [px, py] = pts[i - 1],
+          m = (x - px) / 3
+        return 'C' + (px + m) + ' ' + py + ',' + (x - m) + ' ' + y + ',' + x + ' ' + y
+      })
+      .join(' ')
+  const path = curve(pts)
   return (
     <Card cl="chartcard" title="Динамика" action={<span className="sub">До комиссий · USD</span>}>
       <div className="plot">
@@ -114,38 +116,48 @@ function Chart({ s, open }: { s: SummaryData; open: (d: string) => void }) {
               <span>{money(Math.round(max - (y * (max - min)) / 4))}</span>
             </div>
           ))}
-          <svg viewBox="0 0 690 190" preserveAspectRatio="none" className="graph">
-            <defs>
-              <linearGradient id="area" x1="0" x2="0" y1="0" y2="1">
-                <stop stopColor="var(--a)" stopOpacity=".19" />
-                <stop offset="1" stopColor="var(--a)" stopOpacity=".01" />
-              </linearGradient>
-            </defs>
-            {pts.length > 1 && (
-              <>
-                <polyline
-                  points={days
-                    .map((d, i) => pts[i][0] + ',' + ((max - d.previous) / (max - min)) * 190)
-                    .join(' ')}
-                  fill="none"
-                  opacity=".55"
-                  stroke="var(--sub)"
-                  strokeDasharray="4 5"
-                  strokeWidth="1.7"
+          {pts.length === 1 ? (
+            <div className="barpair">
+              {[days[0].previous, days[0].net].map((n, i) => (
+                <span
+                  key={i}
+                  title={money(n)}
+                  style={{ height: (Math.abs(n) * 100) / (max - min) + '%', transformOrigin: 'bottom' }}
                 />
-                <path d={path + 'L690 190 L0 190 Z'} fill="url(#area)" />
-                <path
-                  className="graphpath"
-                  d={path}
-                  pathLength={1}
-                  stroke="var(--a)"
-                  strokeWidth="2.8"
-                  vectorEffect="non-scaling-stroke"
-                  fill="none"
-                />
-              </>
-            )}
-          </svg>
+              ))}
+            </div>
+          ) : (
+            <svg viewBox="0 0 690 190" preserveAspectRatio="none" className="graph">
+              <defs>
+                <linearGradient id="area" x1="0" x2="0" y1="0" y2="1">
+                  <stop stopColor="var(--a)" stopOpacity=".19" />
+                  <stop offset="1" stopColor="var(--a)" stopOpacity=".01" />
+                </linearGradient>
+              </defs>
+              {pts.length > 1 && (
+                <>
+                  <path d={path + 'L690 190 L0 190 Z'} fill="url(#area)" />
+                  <path
+                    d={curve(days.map((d, i) => [pts[i][0], ((max - d.previous) / (max - min)) * 190]))}
+                    fill="none"
+                    opacity=".55"
+                    stroke="var(--sub)"
+                    strokeDasharray="4 5"
+                    strokeWidth="1.7"
+                  />
+                  <path
+                    className="graphpath"
+                    d={path}
+                    pathLength={1}
+                    stroke="var(--a)"
+                    strokeWidth="2.8"
+                    vectorEffect="non-scaling-stroke"
+                    fill="none"
+                  />
+                </>
+              )}
+            </svg>
+          )}
           {days.map(({ date, net }, i) => (
             <button
               key={date}
@@ -451,7 +463,7 @@ export function Dashboard({ stats = false }: { stats?: boolean }) {
         />
       )}
       {rows.length ? (
-        <div className="dashboard">
+        <div className="dashboard" data-period={s.from + s.to}>
           {rows.map((n, i) => (
             <div key={n} className={'wd w' + n + ' ' + widths[i]}>
               {blocks[n]}

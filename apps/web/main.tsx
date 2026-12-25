@@ -1,3 +1,4 @@
+import { useMotion, useMotionSettings, overlay } from './motion'
 import { clearDrafts } from './drafts'
 import { createRoot } from 'react-dom/client'
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
@@ -65,6 +66,7 @@ function Profiles({ choose }: { choose: (s: string) => Promise<void> }) {
   )
 }
 function Root() {
+  useMotion()
   const nav = useNavigate(),
     [message, show] = useState('')
   useEffect(() => {
@@ -104,11 +106,11 @@ function Root() {
     refetchInterval: 5000,
   })
   async function choose(profileId: string) {
-    clearDrafts()
     await cache.cancelQueries()
     const viewer = profileId
       ? await request<D.Viewer>('/demo/sessions', { profileId })
       : await request('/logout', {}).then(() => null)
+    clearDrafts()
     identify(viewer?.id || '')
     sessionStorage.removeItem('account')
     cache.removeQueries({ predicate: (q) => q.queryKey[0] !== 'session' })
@@ -245,7 +247,7 @@ function Workspace({ me, choose }: { me: D.Viewer; choose: (s: string) => Promis
                   )
                 },
               },
-              { cancelRefetch: false },
+              { cancelRefetch: true },
             )
           }, 45)
       })
@@ -265,11 +267,22 @@ function Workspace({ me, choose }: { me: D.Viewer; choose: (s: string) => Promis
       stream?.close()
     }
   }, [a])
+  useMotionSettings(v?.motion ?? 0)
+  useLayoutEffect(() => {
+    const el = document.querySelector<HTMLElement>('.workspace~.pop')
+    if (!el) return
+    const last = document.activeElement as HTMLElement
+    const closeMotion = overlay(el)
+    el.querySelector('button')?.focus({ preventScroll: true })
+    return () => {
+      closeMotion()
+      last?.focus({ preventScroll: true })
+    }
+  }, [popup])
   useLayoutEffect(() => {
     if (!v) return
     const html = document.documentElement
     html.dataset.theme = v.theme
-    html.dataset.motion = ['smooth', 'fast', 'off'][v.motion]
     html.style.setProperty('--a', v.accent)
     document.body.className = [
       v.compact ? 'compact' : '',
@@ -462,7 +475,7 @@ function Workspace({ me, choose }: { me: D.Viewer; choose: (s: string) => Promis
             cl="ib themebtn"
             icon={v.theme === 'dark' ? 'Sun' : 'Moon'}
             title="Сменить тему"
-            on={() => set({ theme: v.theme === 'dark' ? 'light' : 'dark' })}
+            on={() => set({ theme: document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark' })}
           />
           <Btn cl="ib bell" icon="Bell" title="Уведомления" on={() => panel('notice')}>
             {v.alerts && notices.some((n) => !n.read) && <i className="new" />}
@@ -480,7 +493,12 @@ function Workspace({ me, choose }: { me: D.Viewer; choose: (s: string) => Promis
           </button>
         )}
         {status.startsWith('Ошибка') && <Btn on={flush}>{status} · Повторить</Btn>}
-        <main key={a + path} className={'content ' + (path === 'inbox' ? 'chatbox' : '')}>
+        <main
+          data-view={path}
+          data-user={me.id + a}
+          key={a + path}
+          className={'content ' + (path === 'inbox' ? 'chatbox' : '')}
+        >
           <div className={path === 'inbox' ? 'chatroot' : 'page'}>
             {path === 'settings' ? <Settings /> : <Pages path={path} />}
           </div>
