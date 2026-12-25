@@ -29,7 +29,7 @@ for(const s of shots){
  assert.equal(save.status(),200)
  await page.goto(origin+'/'+s.section)
  await page.waitForSelector('header')
- if(s.section==='inbox')await page.locator('.convo').first().waitFor()
+ if(s.section==='inbox')await page.locator('.conversation').waitFor()
  if(s.section==='home')await page.locator('.dashboard').waitFor()
  const click=async(name:string)=>page.getByRole('button',{name,exact:true}).first().click()
  if(s.panel==='custom')await click(file==='widgets.png'?'Настроить виджеты':'Настроить интерфейс')

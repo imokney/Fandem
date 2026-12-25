@@ -9,7 +9,7 @@ test.afterAll(async()=>{await db.end()})
 async function enter(browser:Browser,who:string){
  const p=await browser.newPage({viewport:{width:1440,height:900}})
  p.setDefaultTimeout(7500)
- p.on('pageerror',e=>console.error(e.message))
+ p.on('pageerror',e=>console.error(e.message,p.url()))
  await p.goto(origin)
  await p.locator('.choice').filter({hasText:who}).first().click()
  await p.locator('header').waitFor()
@@ -125,7 +125,7 @@ test('FD-T11–13,23,39,41 три браузера и смена',async({browser
  for(const sale of ['s01','s02']){await click(m,sale);await m.locator('dialog select[name=user]').selectOption('sasha');await m.getByLabel('Причина').fill('Подтверждаю');await click(m,'Сохранить');await expect(m.locator('dialog')).toHaveCount(0)}
  await upload('02-refund-a.csv')
  await expect(m.locator('.value').last()).toHaveText('$20');await shot(m,'finance')
- await click(m,'Выбрать аккаунт');await click(m,'Lina Ray');await nav(m,'Финансы');await dates();await upload('03-sales-b.csv')
+ await click(m,'Выбрать аккаунт');await click(m,'Lina Ray');await expect(m.locator('.account')).toContainText('Lina Ray');await expect(m).toHaveURL(origin+'/home');await nav(m,'Финансы');await expect(m.locator('h1')).toHaveText('Финансы');await dates();await upload('03-sales-b.csv')
  await expect(m.locator('.value').last()).toHaveText('$70')
  for(const p of [m,l,s])await p.close()
 })

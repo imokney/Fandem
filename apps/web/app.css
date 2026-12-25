@@ -8,6 +8,9 @@ dialog .sheet{height:100dvh;width:min(418px,100vw)}
 .sort{padding:0;font:inherit;min-height:auto}
 .widgetrow .switchrow{flex:1}
 .hint,.unit,.summaryrow,.row>*{overflow-wrap:anywhere} .toolbar>input,.row.wrap>input{width:auto;max-width:100%} .toolbar>select{width:auto;max-width:100%} .tabs{flex-wrap:wrap} .row.wrap{max-width:100%} .modalbody input[type=file]{max-width:100%} .empty{max-width:100%} .unit{min-width:0} .signin .brand{display:flex;align-items:center} a.primary,a.minor{display:inline-flex;align-items:center;justify-content:center;text-decoration:none;padding:6px 12px;border-radius:9px;min-height:var(--bt)}
+.striptile .unit strong{max-width:100%;text-overflow:ellipsis;overflow:hidden;white-space:nowrap}
+.calendar-tools .tabs{gap:2px}
+@media(max-width:490px){.calendar-tools .tabs button,.calendar-tools>.minor{padding:4px 5px;font-size:.74rem;min-height:36px}.calendar-tools{gap:3px;padding:8px}.calendar-tools>.tabs{gap:0}.dateBtn{min-width:0}.dateBtn span{max-width:100%}}
 .chatroot{height:100%;min-height:0}
 .page,.page>*{min-width:0}
 #toast{z-index:100}
@@ -19,6 +22,9 @@ dialog .sheet{height:100dvh;width:min(418px,100vw)}
 @keyframes draw{from{stroke-dashoffset:1}}
 @media(prefers-reduced-motion:no-preference){
 .page>* ,.hint,.unit,.summaryrow,.row>*{overflow-wrap:anywhere} .toolbar>input,.row.wrap>input{width:auto;max-width:100%} .toolbar>select{width:auto;max-width:100%} .tabs{flex-wrap:wrap} .row.wrap{max-width:100%} .modalbody input[type=file]{max-width:100%} .empty{max-width:100%} .unit{min-width:0} .signin .brand{display:flex;align-items:center} a.primary,a.minor{display:inline-flex;align-items:center;justify-content:center;text-decoration:none;padding:6px 12px;border-radius:9px;min-height:var(--bt)}
+.striptile .unit strong{max-width:100%;text-overflow:ellipsis;overflow:hidden;white-space:nowrap}
+.calendar-tools .tabs{gap:2px}
+@media(max-width:490px){.calendar-tools .tabs button,.calendar-tools>.minor{padding:4px 5px;font-size:.74rem;min-height:36px}.calendar-tools{gap:3px;padding:8px}.calendar-tools>.tabs{gap:0}.dateBtn{min-width:0}.dateBtn span{max-width:100%}}
 .chatroot{animation:arrive calc(300ms * var(--mult)) var(--spring)}
 dialog .modal{animation:arrive calc(225ms * var(--mult)) var(--spring)}
 dialog .sheet{animation:slideIn calc(268ms * var(--mult)) var(--spring)}

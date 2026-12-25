@@ -48,8 +48,8 @@ function Offer({chat,x,close}:{chat:D.Chat;x:D.Album;close:()=>void}){
  const r=await run(url+'/preview',{albumId:x.id,priceMinor:Math.round(+cost*100),allowRepeat:repeat}) as D.OfferView
  preview(r);fail('')
  }
- return <Modal title={'Предложить · '+x.name} close={close} foot={<><Btn on={close}>Отмена</Btn>{view?<Btn cl="primary" disabled={!view.valid} on={async()=>{try{await run(url,{previewId:view.previewId,fileIds:view.fileIds,priceMinor:view.priceMinor},chat.assignmentVersion);close()}catch(e){preview(undefined);fail((e as Error).message)}}}>Подтвердить в демо</Btn>:<Btn cl="primary" on={calc}>Проверить состав</Btn>}</>}>
- <div className="row"><Photo file={x.coverId} cl="bigthumb"/><Unit sub={x.fileIds.length+' фото · минимум '+money(x.minMinor)}>{account.name} → {chat.displayName}</Unit></div>
+ return <Modal title={x.name} close={close} foot={<><Btn on={close}>Отмена</Btn>{view?<Btn cl="primary" disabled={!view.valid} on={async()=>{try{await run(url,{previewId:view.previewId,fileIds:view.fileIds,priceMinor:view.priceMinor},chat.assignmentVersion);close()}catch(e){preview(undefined);fail((e as Error).message)}}}>Подтвердить в демо</Btn>:<Btn cl="primary" on={calc}>Проверить состав</Btn>}</>}>
+ {!view&&<Photo file={x.coverId} cl="bigphoto"/>}<div className="row between"><Unit sub={x.fileIds.length+' фото · минимум '+money(x.minMinor)}>{account.name} → {chat.displayName}</Unit><span className="pill orange">{x.fileIds.filter(i=>chat.contact?.fileIds?.includes(i)).length} повтора</span></div>
  <p className="hint warning">Ранее куплено · {x.fileIds.filter(i=>chat.contact?.fileIds?.includes(i)).length}. Эти файлы исключены.</p>
  <Field title="Цена, $"><input type="number" step=".01" value={cost} onChange={e=>{set(e.target.value);preview(undefined)}}/></Field>
  <Toggle title="Включить ранее предложенные" on={repeat} set={()=>{toggle(!repeat);preview(undefined)}}/>
@@ -66,12 +66,12 @@ export function Planning({mass=false}:{mass?:boolean}){
  const cover=(x:D.Post|D.Campaign)=>albums.find(m=>m.id===x.albumId)
  function open(x:D.Post|D.Campaign|null){if(x&&'segment' in x&&!mass){go('campaigns');return}edit(x);duplicate(false)}
  return <><Head title={mass?'Рассылки':'Календарь'}>{can&&<Btn cl="primary" icon="Plus" on={()=>open(null)}>{mass?'Новая рассылка':'Публикация'}</Btn>}</Head>
- <Card>{!mass&&<><div className="row between toolbar wrap"><Tabs items={['По дням','На согласовании','План','Неделя']} value={tab} set={set}/><Btn on={()=>{update({});set(0)}}>Сегодня</Btn></div>
+ <Card>{!mass&&<><div className="row between toolbar wrap calendar-tools"><Tabs items={['По дням','На согласовании','План','Неделя']} value={tab} set={set}/><Btn on={()=>{update({});set(0)}}>Сегодня</Btn></div>
  {(tab===0||tab===3)&&<div className="weekwrap"><div className="row between"><Btn cl="ib" title="Предыдущая неделя" icon="ChevronLeft" on={()=>update({date:offset(-7)})}/><b>{days[0]} – {days[6]}</b><Btn cl="ib" title="Следующая неделя" icon="ChevronRight" on={()=>update({date:offset(7)})}/></div>
  <div className="week">{days.map((x,i)=><Btn key={x} cl={'dateBtn '+(day===x?'chosen':'')} on={()=>{update({date:x});set(0)}}><span>{['Пн','Вт','Ср','Чт','Пт','Сб','Вс'][i]}</span><b>{+x.slice(-2)}</b><div className="dots">{list.filter(t=>t.scheduledAt.startsWith(x)).map(t=><i key={t.id} className="d1"/>)}</div></Btn>)}</div></div>}</>}
  {rows.map(x=><Btn key={x.id} cl="postrow" on={()=>open(x)}><div className="datecol"><b>{x.scheduledAt.slice(11,16)}</b><span className="sub">{x.scheduledAt.slice(5,10)}</span></div><Photo file={cover(x)?.coverId} cl="bigthumb"/><Unit sub={('segment' in x?'Рассылка':'Публикация')+' · '+(cover(x)?.name||'Без альбома')}>{x.text}</Unit><span className="grow"/><span className={'pill '+(x.state==='review'?'orange':x.state==='published'?'green':'purple')}>{states[x.state]}</span><I k="ChevronRight"/></Btn>)}
  {!rows.length&&<Empty>Записей нет</Empty>}</Card>
- {!mass&&<Card title="Ближайшие материалы"><div className="strip">{list.filter(x=>!['published','completed'].includes(x.state)).slice(0,5).map(x=><Btn cl="striptile" key={x.id} on={()=>open(x)}><Photo file={cover(x)?.coverId} cl=""/><Unit sub={stamp(x.scheduledAt)}>{x.text}</Unit></Btn>)}</div></Card>}
+ {!mass&&<Card title="Ближайшие материалы"><div className="strip">{list.filter(x=>!['published','completed','cancelled'].includes(x.state)).slice(0,5).map(x=><Btn cl="striptile" key={x.id} on={()=>open(x)}><Photo file={cover(x)?.coverId} cl=""/><Unit sub={stamp(x.scheduledAt).slice(5)}>{x.text}</Unit></Btn>)}</div></Card>}
  {editing!==undefined&&<PlanForm key={String(copy)} original={editing} copy={copy} duplicate={()=>duplicate(true)} close={()=>{edit(undefined);if(!mass)set(2)}} mass={mass} albums={albums}/>}</>
 }
 function PlanForm({original:x,copy,duplicate,close,mass,albums}:{original:D.Post|D.Campaign|null;copy:boolean;duplicate:()=>void;close:()=>void;mass:boolean;albums:D.Album[]}){

@@ -17,10 +17,12 @@
     "db:migrate": "node --env-file-if-exists=.env db/setup.ts migrate",
     "db:seed": "node --env-file-if-exists=.env db/setup.ts seed",
     "dev": "vite build apps/web && node --env-file-if-exists=.env apps/api/main.ts",
-    "start": "node --env-file-if-exists=.env dist/apps/api/main.js",
+    "start": "node --env-file-if-exists=.env apps/api/dist/apps/api/main.js",
     "test": "node --test tests/unit.test.ts",
     "test:integration": "node --test tests/api.test.ts",
-    "test:e2e": "playwright test"
+    "test:e2e": "playwright test",
+    "test:visual": "node tests/visual.ts",
+    "test:restore": "node tests/restore.ts"
   },
   "devDependencies": {
     "@playwright/test": "^1.56.1",

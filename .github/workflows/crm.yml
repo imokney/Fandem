@@ -44,7 +44,7 @@ jobs:
       - run: npm run test:e2e
       - run: psql "$TEST_DATABASE_URL" -c 'CREATE DATABASE fandem_test_showcase'
       - run: node tests/visual.ts
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v6
         if: always()
         with:
           name: synthetic-visual-comparison
@@ -52,6 +52,7 @@ jobs:
             evidence/visual/
             evidence/route/
             evidence/perf.json
+            test-results/*/*.png
           retention-days: 7
   compose:
     runs-on: ubuntu-latest

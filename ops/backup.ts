@@ -1,12 +1,12 @@
 import {execFileSync} from 'node:child_process'
 import {cp,mkdir,readFile,writeFile,readdir,access} from 'node:fs/promises'
-import {join,resolve} from 'node:path'
+import {join,resolve,sep} from 'node:path'
 import {createHash} from 'node:crypto'
 import pg from 'pg'
 const [action,folder]=process.argv.slice(2)
 if(!['backup','restore'].includes(action)||!folder||!process.env.MEDIA_ROOT||!process.env.DATABASE_URL||process.env.FD_STOPPED!=='yes')throw Error('Остановите API, укажите FD_STOPPED=yes, DATABASE_URL и MEDIA_ROOT')
 const url=new URL(process.env.DATABASE_URL),root=resolve(process.env.MEDIA_ROOT),dir=resolve(folder),file=join(dir,'db.dump')
-if(dir.startsWith(root)||root.startsWith(dir)||!['127.0.0.1','localhost'].includes(url.hostname))throw Error('Нужны отдельные каталоги и локальная база')
+if(dir===root||dir.startsWith(root+sep)||root.startsWith(dir+sep)||!['127.0.0.1','localhost'].includes(url.hostname))throw Error('Нужны отдельные каталоги и локальная база')
 const db=new pg.Client({connectionString:url.href})
 const env={...process.env,PGHOST:url.hostname,PGPORT:url.port||'5432',PGUSER:decodeURIComponent(url.username),PGPASSWORD:decodeURIComponent(url.password),PGDATABASE:url.pathname.slice(1)}
 const pgRun=(app:string,opts:string[])=>execFileSync(app,opts,{env,windowsHide:true,stdio:'pipe'})
