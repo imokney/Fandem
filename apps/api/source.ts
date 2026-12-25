@@ -3,6 +3,7 @@ import {now,transaction,id,env,type Tx,pool} from '../../db/connection.ts'
 import {load,save,snapshot,type Data} from '../../db/store.ts'
 import type * as D from '../../packages/contracts/types.ts'
 import {active,allow,check,found,event,type Ctx} from './context.ts'
+import {planTick} from './planning.ts'
 import {demo} from './identity.ts'
 type Command=Data['commands'][number]
 export function status(d:Data,lead=true){
@@ -92,13 +93,14 @@ async function tick(db:Tx,a:Account){
 }
 export let heartbeat=Date.now()
 export function worker(){
- let busy=false
+ let busy=false,round=0
  const timer=setInterval(async()=>{
  if(busy)return
  busy=true
  try{
  const pending=await pool.query(`select distinct account_id from documents where (kind='commands' and payload->>'state' in ('queued','unknown')) or (kind='source' and payload->>'state'='stale')`)
  for(const a of accounts)if(pending.rows.some(r=>r.account_id===a))await transaction(db=>tick(db,a))
+ if(++round%4===0)await planTick()
  heartbeat=Date.now()
  }catch(e){console.error('worker', (e as Error).name)}finally{busy=false}
  },180)

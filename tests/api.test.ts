@@ -140,3 +140,86 @@ assert.equal((await s.raw(A+'/chats')).status,403)
 assert.equal((await m.api(A+'/chats'))[0].shiftId,undefined)
 assert.equal((await m.api(A+'/source')).calls,0)
 })
+
+test('FD-T22–24 медиатека, состав, цена, отмена и покупка',async()=>{
+const {s,m,i,l}=await reset()
+const files=[]
+for(const file of ['m1.webp','m2.webp','bad']){
+ const form=new FormData()
+ const bytes=file==='bad'?'invalid':(await import('node:fs')).readFileSync('spec/Fandem-MVP/design/assets/'+file)
+ form.append('file',new Blob([bytes]),file)
+ const f=await i.api(A+'/files',form,undefined,'POST',file==='bad'?415:200)
+ if(f)files.push(f.id)
+}
+const album={fileIds:files,name:'Test',priceMinor:2400,minMinor:1900,coverId:files[0]}
+const created=await i.api(A+'/albums',album)
+await i.api(A+'/albums/'+created.id,{...album,coverId:files[1],priceMinor:2500},1,'PUT')
+await s.api(A+'/albums/'+created.id,album,2,'PUT',403)
+await s.api(A+'/albums/'+created.id+'/favorite',{enabled:true},1,'PUT')
+await stop();await start()
+assert.ok((await s.raw(A+'/files/'+files[0])).ok)
+assert.equal((await s.api(A+'/albums')).find((x:{id:string})=>x.id===created.id).favorite,true)
+assert.equal((await l.api(A+'/albums')).find((x:{id:string})=>x.id===created.id).favorite,false)
+await s.api(chat+'/claim',{},1)
+const path=chat+'/offers'
+const preview=(priceMinor:number)=>s.api(path+'/preview',{albumId:'album0',priceMinor,allowRepeat:false})
+const confirm=(r:{priceMinor:number;fileIds:string[];previewId:string},status=200)=>s.api(path,{priceMinor:r.priceMinor,previewId:r.previewId,fileIds:r.fileIds},2,'POST',status)
+const low=await preview(1999)
+assert.equal(low.valid,false);await confirm(low,422)
+const valid=await preview(2000)
+assert.equal(valid.fileIds.length,10);assert.equal(valid.excludedCount,2);assert.equal(valid.recipient,'Алекс')
+const orig=(await i.api(A+'/albums'))[0]
+await i.api(A+'/albums/album0',{...album,fileIds:orig.fileIds,coverId:orig.coverId,minMinor:2000},1,'PUT')
+await confirm(valid,409)
+const o=await confirm(await preview(2000))
+await s.api(A+'/offers/'+o.id+'/cancel',{},1)
+assert.equal((await m.api(A+'/ledger')).length,0)
+const next=await confirm(await preview(2000))
+await m.api(A+'/rules',{trigger:'firstPurchase',action:'tag',value:'Покупатель',enabled:true})
+for(let j=0;j<2;j++)await m.api(src,{action:'purchase',offerId:next.id,eventId:'pay1'})
+assert.equal((await m.api(A+'/ledger')).length,1)
+assert.equal((await preview(2000)).valid,false)
+assert.equal((await m.api(A+'/fans/f01')).fileIds.length,18)
+assert.equal((await m.api(A+'/executions')).length,1)
+})
+test('FD-T25–28 редакции, задания, аудитория, правила',async()=>{
+const {m,i,v}=await reset()
+const posts=A+'/posts',at=new Date(Date.now()+4500).toISOString()
+const body={albumId:'album1',albumVersion:1,scheduledAt:at,text:'Публикация'}
+const p=await i.api(posts,body),path=posts+'/'+p.id
+await i.api(path+'/submit',{revision:1},1)
+await v.api(path+'/review',{decision:'return',revision:1,comment:'Смените дату'},2)
+await i.api(path,{...body,text:'Публикация 2'},3,'PUT')
+await i.api(path+'/submit',{revision:2},4)
+await v.api(path+'/review',{decision:'approve',revision:2},5)
+await i.api(path,{...body,scheduledAt:new Date(Date.parse(at)+100).toISOString()},6,'PUT')
+await v.api(path+'/review',{decision:'approve',revision:2},6,'POST',412)
+await i.api(path+'/submit',{revision:3},7)
+await v.api(path+'/review',{decision:'approve',revision:3},8)
+const camp=A+'/campaigns'
+for(const segment of ['vip','active','noPurchase']){
+ const b={segment,scheduledAt:at,text:'Кампания'}
+ const x=await i.api(camp,b),url=camp+'/'+x.id
+ const aud=await i.api(url+'/preview',{},1)
+ assert.ok(aud.eligible>0);assert.doesNotMatch(JSON.stringify(aud),/Алекс|f01/)
+ await i.api(url+'/schedule',{previewId:aud.previewId},1)
+ if(segment!=='active')await i.api(url+'/cancel',{},2)
+}
+await m.api(src,{action:'unsubscribe',chatId:'c01',eventId:'off'})
+await m.api(src,{action:'subscribe',chatId:'c30',eventId:'on'})
+const b={trigger:'newSubscription',action:'draft',value:'Привет!',enabled:true}
+assert.ok((await m.api(A+'/rules/test',b)).matches);assert.equal((await m.api(A+'/executions')).length,0)
+const rule=await m.api(A+'/rules',b)
+for(let j=0;j<2;j++)await m.api(src,{action:'subscribe',chatId:'c01',eventId:'welcome'})
+assert.equal((await m.api(chat+'/draft')).text,'Привет!')
+await m.api(A+'/rules/'+rule.id,{...b,enabled:false},1,'PUT')
+await m.api(src,{action:'subscribe',chatId:'c02',eventId:'skip'})
+assert.equal((await m.api(chat2+'/draft')).text,'')
+await m.api(src,{action:'unsubscribe',chatId:'c01',eventId:'again'})
+await stop();await new Promise(r=>setTimeout(r,Math.max(0,Date.parse(at)-Date.now()+200)));await start()
+await wait(async()=> (await v.api(posts))[0].state==='published')
+await stop();await start()
+assert.equal((await m.api(A+'/executions')).filter((e:{result:string})=>e.result==='published').length,1)
+const sent=(await i.api(camp)).find((x:{state:string})=>x.state==='completed')
+assert.equal(sent.executed,27)
+})

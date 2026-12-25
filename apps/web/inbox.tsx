@@ -2,6 +2,7 @@ import {useEffect,useRef,useState} from 'react'
 import {useSearchParams} from 'react-router-dom'
 import type * as D from '../../packages/contracts/types'
 import {api,cache,useApp,useRead,request,warn,Head,Card,Avatar,Btn,Unit,Table,Modal,Field,Empty,Tabs,Search,field,money,stamp,name} from './ui'
+import {Picker} from './studio'
 import {Start,TaskForm,Templates} from './work'
 const filters=['Все','Ждут','Мои','VIP','Непрочитанные','Без оператора','Мои без ответа','На сверке']
 function FanEdit({fan:f,note,close}:{fan:D.Contact;note:boolean;close:()=>void}){
@@ -75,6 +76,7 @@ function Conversation({chat:c,profile,queue}:{chat:D.Chat;profile:(b:boolean)=>v
  {tab===0&&<>{aid[3]&&<div className="bioblock"><div className="row between"><span className="sub">Всего потратил</span><span className="pill green">Подписан</span></div><strong className="spent">{money(f.paidMinor||0)}</strong><div className="row between figs"><Unit sub="Покупки">{f.purchases}</Unit><Unit sub="Ср. чек">{f.purchases?money(Math.round(f.paidMinor!/f.purchases)):'—'}</Unit><Unit sub="Вместе">{f.months} мес.</Unit></div></div>}
  <div className="bioblock"><div className="row between"><b>Метки</b>{can&&<Btn cl="ib sm" title="Настроить метки" icon="Plus" on={()=>open('tags')}/>}</div><div className="row wrap tight">{f.vip&&<span className="pill purple">VIP</span>}{f.tags.map(t=><span className="pill" key={t}>{t}</span>)}</div></div>
  {aid[4]&&<div className="bioblock"><div className="row between"><b>Заметки</b>{can&&<Btn cl="ib sm" title="Редактировать заметку" icon="PenLine" on={()=>open('note')}/>}</div><textarea readOnly value={f.note?.text} placeholder="Заметка для команды" rows={3}/></div>}</>}
+ {(tab===1||tab===0&&aid[5])&&<Picker chat={c} tab={tab}/>}
  {tab===2&&<div className="bioblock vert"><Unit sub={f.fileIds?.join(', ')}>Купленные файлы</Unit>{c.handovers?.map((h,i)=><Unit key={i} sub={stamp(h.at)+' · '+name(h.actor)}>{h.note}</Unit>)}</div>}
  </div></aside>
  {modal==='give'&&<Modal title="Передать чат" close={close} save="Передать" submit={async form=>{await chain.current;const note=field(form,'title'),shiftId=field(form,'shift');return shiftId?run(url+'/transfer',{shiftId,note,reason:note},v):run(url+'/release',{reason:note},v)}}>
