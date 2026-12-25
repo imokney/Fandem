@@ -4,8 +4,8 @@ import {resolve} from 'node:path'
 export const id=()=>randomUUID() as string
 export const hash=(s:string|Buffer)=>createHash('sha256').update(s).digest('hex')
 export const env=process.env, media=resolve(env.MEDIA_ROOT||'.local/media'),dataset=env.DEMO_DATASET||'acceptance'
-if(!env.DATABASE_URL||!['acceptance','showcase'].includes(dataset))throw Error('Проверьте DATABASE_URL и DEMO_DATASET')
-if(env.TEST_CLOCK&&!new URL(env.DATABASE_URL).pathname.startsWith('/fandem_test'))throw Error('Только тестовая база')
+if(!['acceptance','showcase'].includes(dataset))throw Error('Проверьте DATABASE_URL и DEMO_DATASET')
+if(env.TEST_CLOCK&&!new URL(env.DATABASE_URL!).pathname.startsWith('/fandem_test'))throw Error('Только тестовая база')
 export const now=()=>new Date(env.TEST_CLOCK||Date.now()).toISOString()
 export const pool=new pg.Pool({connectionString:env.DATABASE_URL,connectionTimeoutMillis:2400,max:16})
 pool.on('error',()=>console.error('database disconnected'))

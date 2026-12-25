@@ -1,5 +1,5 @@
 import type * as D from '../../packages/contracts/types.ts'
-import {id,now} from '../../db/connection.ts'
+import {id} from '../../db/connection.ts'
 import type {Data,Chat} from '../../db/store.ts'
 import {active,allow,check,found,history,match,csv,type Ctx} from './context.ts'
 import {assignment} from './work.ts'

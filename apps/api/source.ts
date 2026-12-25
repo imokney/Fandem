@@ -2,7 +2,7 @@ import {accounts,createSandbox,UnknownResult,type Account,type ChatPort} from '.
 import {now,transaction,id,env,type Tx,pool} from '../../db/connection.ts'
 import {load,save,snapshot,type Data} from '../../db/store.ts'
 import type * as D from '../../packages/contracts/types.ts'
-import {active,allow,check,found,event,type Ctx} from './context.ts'
+import {active,allow,found,event,type Ctx} from './context.ts'
 import {planTick} from './planning.ts'
 import {demo} from './identity.ts'
 type Command=Data['commands'][number]

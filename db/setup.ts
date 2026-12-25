@@ -2,6 +2,7 @@ import {readdir,readFile,mkdir,access,constants} from 'node:fs/promises'
 import {media,transaction,pool,dataset,hash} from './connection.ts'
 import {seed} from './seeds/index.ts'
 export async function setup(migrateOnly=false){
+ if(!process.env.DATABASE_URL)throw Error('DATABASE_URL не задан')
  await mkdir(media,{recursive:true})
  await access(media,constants.R_OK|constants.W_OK)
  await transaction(async db=>{
