@@ -182,6 +182,7 @@ try {
       await expect(p.locator('.review-photo')).toBeVisible()
       await p.keyboard.press('Escape')
       await expect(p.locator('.review-photo')).toHaveCount(0)
+      await expect(p.getByRole('button', { name: 'Открыть фото 4', exact: true })).toBeFocused()
       const count = await p.locator('dialog img').count()
       const edit = (version: number) =>
         i.api(

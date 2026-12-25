@@ -41,21 +41,22 @@ async function record(p: Page, prefix: string) {
     const meta = await sharp(resolve(dir, frames[0].file)).metadata()
     assert.equal(meta.width, 1440)
     assert.equal(meta.height, 900)
+    // Chromium can deliver JPEG frames out of timestamp order. Use the same
+    // wall-clock samples on each side so frame reordering cannot add time.
+    frames.sort((a, b) => a.time - b.time)
     const selected = [
       frames.filter((f) => f.time <= start).at(-1) ?? frames[0],
       ...frames.filter((f) => f.time > start && f.time < end),
     ]
-    selected[0].time = start
-    const concat = selected
-      .map(
-        ({ file, time }, i) =>
-          "file '" +
-          file +
-          "'\nduration " +
-          (Math.max(1, (selected[i + 1]?.time ?? end) - time) / 1000).toFixed(4),
-      )
-      .join('\n')
-    writeFileSync(resolve(dir, prefix + '.txt'), concat + "\nfile '" + selected.at(-1)!.file + "'\n")
+    for (const scale of [1, 2]) {
+      let cursor = 0
+      const samples = []
+      for (let t = start; t < end; t += 40 / scale) {
+        while (cursor + 1 < selected.length && selected[cursor + 1].time <= t) cursor++
+        samples.push("file '" + selected[cursor].file + "'")
+      }
+      writeFileSync(resolve(dir, prefix + scale + '.txt'), samples.join('\n') + '\n')
+    }
     console.log(prefix, selected.length, 'frames', end - start, 'ms')
     return selected.length
   }
@@ -155,19 +156,17 @@ for (const [i, speed] of ['1×', '0,5×'].entries()) {
     '-safe',
     '0',
     '-i',
-    'left.txt',
+    'left' + (i + 1) + '.txt',
     '-f',
     'concat',
     '-safe',
     '0',
     '-i',
-    'right.txt',
+    'right' + (i + 1) + '.txt',
     '-i',
     'title' + i + '.png',
     '-filter_complex',
-    '[0:v]fps=25[l];[1:v]fps=25[r];[l][r]hstack=inputs=2[p];[2:v][p]vstack=inputs=2,setpts=' +
-      (i + 1) +
-      '*PTS,format=yuv420p[out]',
+    '[0:v]fps=25[l];[1:v]fps=25[r];[l][r]hstack=inputs=2[p];[2:v][p]vstack=inputs=2,format=yuv420p[out]',
     '-map',
     '[out]',
     '-r',

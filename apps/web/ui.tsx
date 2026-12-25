@@ -286,9 +286,12 @@ export function Btn({
         const el = event.currentTarget
         if (el.matches('.themebtn')) return changeTheme(el, on)
         feedback(el)
-        set(true)
         try {
-          await on()
+          const result = on()
+          if (result instanceof Promise) {
+            set(true)
+            await result
+          }
         } catch (e) {
           warn(e)
         } finally {
@@ -465,6 +468,8 @@ export function Modal({
       aria-label={title}
       className={sheet ? 'drawer' : 'popup'}
       onCancel={(e) => {
+        // React bubbles cancel through portals. Escape belongs to the top dialog only.
+        e.stopPropagation()
         e.preventDefault()
         cancel()
       }}
