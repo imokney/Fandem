@@ -1,0 +1,9 @@
+* text=auto eol=lf
+*.png binary
+*.webp binary
+*.pdf binary
+# The signed-off reference is byte-for-byte identical on Windows and macOS.
+spec/Fandem-MVP/** -text
+spec/Fandem-MVP/design/src/photos.js linguist-generated=true
+spec/Fandem-MVP/design/Fandem-Motion.html linguist-generated=true
+spec/Fandem-MVP/fixtures/showcase-reference.json linguist-generated=true
