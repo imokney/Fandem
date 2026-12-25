@@ -18,7 +18,22 @@ export function owned(c: Ctx, ch: Chat) {
   return s!
 }
 export function entries(d: Data, ch: Chat) {
-  return d.messages.filter((m) => m.chatId === ch.chatId).sort((a, b) => (a.seq || 0) - (b.seq || 0))
+  const rows = d.messages.filter((m) => m.chatId === ch.chatId)
+  const samples = rows.filter((m) => m.kind === 'sample')
+  const source = rows.filter((m) => m.kind === 'message').sort((a, b) => a.seq! - b.seq!)
+  // Older showcase databases predate seedMessageId. The original source
+  // record remains the replay anchor, represented once by the sample thread.
+  const anchor = samples.length ? (source.find((m) => m.id === ch.seedMessageId) ?? source[0]) : undefined
+  if (anchor)
+    samples[samples.length - 1] = { ...samples.at(-1)!, seq: anchor.seq, receivedAt: anchor.receivedAt }
+  let i = 0
+  return [
+    ...samples,
+    ...rows
+      .filter((m) => m.kind !== 'sample')
+      .map((m) => (m.kind === 'message' ? source[i++] : { ...m, direction: 'out' }))
+      .filter((m) => m !== anchor),
+  ]
 }
 export function queue(c: Ctx) {
   const { d, u } = c
@@ -26,7 +41,7 @@ export function queue(c: Ctx) {
     .filter((s) => s.state === 'open')
     .map((s) => ({ shiftId: s.id, name: found(c.members.find((m) => m.id === s.userId)).name }))
   return d.chats.map((ch) => {
-    const msgs = entries(d, ch).filter((x) => x.kind === 'message'),
+    const msgs = entries(d, ch),
       last = msgs.at(-1)!,
       lastIncoming = msgs.findLast((x) => x.direction === 'in')!.seq!,
       f = contact(d, ch.fanId)
@@ -47,9 +62,10 @@ export function queue(c: Ctx) {
       displayName: f.displayName,
       unread: (ch.reads[u.id] || 0) < lastIncoming,
       waiting: last.direction === 'in',
-      lastSeq: last.seq!,
+      lastSeq: msgs.findLast((x) => x.seq)?.seq ?? 0,
+      lastDirection: last.direction,
       lastIncoming,
-      lastText: last.text,
+      lastText: last.text || (last.fileIds?.length ? 'Альбом · ' + last.fileIds.length : 'Вложение'),
       lastAt: last.at,
       pending,
       contact: f,
@@ -90,10 +106,7 @@ export function inbox(c: Ctx) {
   if (!p.chatId) return
   const ch = found(d.chats.find((x) => x.chatId === p.chatId)),
     s = active(d, user)
-  if (op === 'history')
-    return d.messages
-      .filter((m) => m.chatId === ch.chatId)
-      .sort((a, b) => (a.seq && b.seq ? a.seq - b.seq : 0))
+  if (op === 'history') return entries(d, ch)
   if (op === 'claim') {
     allow(s)
     match(ch.assignmentVersion, version)
@@ -133,7 +146,7 @@ export function inbox(c: Ctx) {
   if (op === 'send') {
     const s = owned(c, ch)
     match(ch.assignmentVersion, version)
-    const text = body<D.SendInput>().text
+    const { text, draftVersion } = body<D.SendInput>()
     check(text.trim())
     check(d.source[0].state === 'online', 'Нет связи. Сохраните черновик.', 503)
     check(
@@ -141,7 +154,22 @@ export function inbox(c: Ctx) {
       'Дождитесь сверки предыдущей отправки',
       409,
     )
-    const cmd = { commandId: id(), version: 1, state: 'queued' as const, calls: 0 }
+    // Consume only the revision selected by the sender, in the same commit
+    // as the idempotent command. A receipt must never mutate a later draft.
+    const draft = d.drafts.find((x) => x.chatId === ch.chatId && x.userId === user)
+    if (draftVersion !== undefined) {
+      match(draft?.version ?? 1, draftVersion)
+      check(draft && draft.text === text, 'Обновите черновик', 409)
+      draft.text = ''
+      draft.version++
+    }
+    const cmd = {
+      commandId: id(),
+      draftVersion: draftVersion !== undefined ? draft?.version : undefined,
+      version: 1,
+      state: 'queued' as const,
+      calls: 0,
+    }
     d.commands.push({
       ...cmd,
       userId: user,

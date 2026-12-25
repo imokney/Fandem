@@ -45,13 +45,7 @@ try {
       let mismatches = 0
       for (const c of rows) {
         const list: Entry[] = await m.api(A + '/chats/' + c.chatId + '/messages')
-        const visible = list.filter(
-          (x) =>
-            x.kind !== 'message' ||
-            !list.some((y) => y.kind === 'sample') ||
-            x.seq !== list.find((y) => y.kind === 'message')?.seq,
-        )
-        const last = visible.at(-1)!
+        const last = list.at(-1)!
         if (c.lastText !== last.text || c.lastAt !== last.at || c.waiting !== (last.direction === 'in'))
           mismatches++
       }

@@ -31,11 +31,12 @@ const extra = {
   Contact: { active: bool, avatar: str, paidMinor: num, purchases: num },
   Chat: {
     lastText: str,
+    lastDirection: str,
     lastAt: str,
     ownerId: str,
     handovers: list({
       type: 'object',
-      properties: { actor: str, at: str, to: str, note: str },
+      properties: { actor: str, at: str, kind: str, fromShiftId: str, to: str, note: str },
       required: ['actor', 'at', 'note'],
     }),
     lastIncoming: num,
@@ -50,14 +51,15 @@ const extra = {
   WorkTask: { needsAssignment: bool },
   Album: { favoriteVersion: num },
   Entry: { version: num, receivedAt: str, imageId: str },
-  Command: { calls: num },
+  Command: { calls: num, draftVersion: num },
+  SendInput: { draftVersion: num },
   OfferView: { repeated: list(str), recipient: str },
   Notice: { accountId: str },
   Preview: { amountMinor: num },
   ImportResult: { errors: s.Preview.properties.errors },
   TrafficSource: { clickIds: list(str), conversionBps: num, roiBps: num },
   LedgerRow: { earningsMinor: num, bps: num, albumId: str },
-  Post: { history: list(str) },
+  Post: { history: list(str), fileIds: list(str), albumName: str },
   Campaign: { skipped: num, reasons: list(ref('ReasonCount')) },
 }
 for (const [k, v] of Object.entries(extra)) Object.assign(s[k].properties, v)

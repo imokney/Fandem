@@ -21,11 +21,17 @@ export const pool = new pg.Pool({
 })
 pool.on('error', () => console.error('database disconnected'))
 export type Tx = pg.PoolClient
-export async function transaction<T>(work: (db: Tx) => Promise<T>, write = true) {
+export async function transaction<T>(work: (db: Tx) => Promise<T>, write = true, draftKey?: string) {
   const db = await pool.connect()
   try {
     await db.query(write ? 'begin' : 'begin isolation level repeatable read read only')
-    if (write) await db.query('select pg_advisory_xact_lock(41001)')
+    // Draft transactions share a barrier with each other. Only their own logical
+    // key is exclusive, including on first insert. Cross-document commands
+    // acquire the write side before reading ownership, grants or draft versions.
+    if (write && draftKey) {
+      await db.query('select pg_advisory_xact_lock_shared(41001)')
+      await db.query('select pg_advisory_xact_lock(hashtextextended($1, 41))', [draftKey])
+    } else if (write) await db.query('select pg_advisory_xact_lock(41001)')
     const r = await work(db)
     await db.query('commit')
     return r

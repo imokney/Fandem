@@ -171,9 +171,23 @@ function AlbumForm({ x, can, close }: { x: D.Album | null; can: boolean; close: 
       )}
       <div className="row wrap">
         {files.map((i) => (
-          <Btn key={i} title={i} disabled={!can} cl={i === cover ? 'primary' : 'minor'} on={() => select(i)}>
-            <Photo file={i} />
-          </Btn>
+          <div key={i}>
+            <Btn title={i} disabled={!can} cl={i === cover ? 'primary' : 'minor'} on={() => select(i)}>
+              <Photo file={i} />
+            </Btn>
+            {can && (
+              <Btn
+                cl="ib sm"
+                icon="X"
+                title={'Убрать фото ' + (files.indexOf(i) + 1)}
+                on={() => {
+                  const rest = files.filter((id) => id !== i)
+                  set(rest)
+                  if (cover === i) select(rest[0])
+                }}
+              />
+            )}
+          </div>
         ))}
       </div>
     </Modal>
@@ -497,7 +511,9 @@ export function Planning({ mass = false }: { mass?: boolean }) {
       )}
       {editing !== undefined && (
         <PlanForm
-          key={String(copy)}
+          key={String(copy) + editing?.version}
+          latest={posts.find((p) => p.id === editing?.id)}
+          refresh={edit}
           original={editing}
           copy={copy}
           duplicate={() => duplicate(true)}
@@ -513,6 +529,8 @@ export function Planning({ mass = false }: { mass?: boolean }) {
   )
 }
 function PlanForm({
+  latest,
+  refresh,
   original: x,
   copy,
   duplicate,
@@ -520,6 +538,8 @@ function PlanForm({
   mass,
   albums,
 }: {
+  latest?: D.Post
+  refresh: (x: D.Post) => void
   original: D.Post | D.Campaign | null
   copy: boolean
   duplicate: () => void
@@ -530,10 +550,22 @@ function PlanForm({
   const { a, me, run } = useApp(),
     [preview, set] = useState<D.Audience>(),
     [review, decide] = useState(false)
+  const [photo, enlarge] = useState(''),
+    [loaded, mark] = useState<string[]>([]),
+    [broken, fail] = useState(false)
   const cur = copy ? null : x,
+    post = cur && !('segment' in cur) ? cur : undefined,
+    album = albums.find((m) => m.id === post?.albumId && m.version === post?.albumVersion),
+    files = post?.fileIds ?? album?.fileIds ?? [],
+    stale = !!post && latest?.version !== post.version,
+    unavailable =
+      stale ||
+      !files.length ||
+      broken ||
+      (post?.state !== 'published' && (!album || JSON.stringify(album.fileIds) !== JSON.stringify(files))),
     path = a + (mass ? '/campaigns' : '/posts') + (cur ? '/' + cur.id : ''),
     can = me.role !== 'model',
-    editable = can && (!cur || !['completed', 'published'].includes(cur.state))
+    editable = can && !stale && (!cur || !['completed', 'published'].includes(cur.state))
   const cmd = async (s: string, b: object = {}) => {
     await run(path + '/' + s, b, cur!.version)
     close()
@@ -595,7 +627,7 @@ function PlanForm({
           )}
         </>
       ) : (
-        <Unit sub={stamp(x?.scheduledAt)}>{x?.text}</Unit>
+        <Unit sub={stamp(x?.scheduledAt) + ' UTC'}>{x?.text}</Unit>
       )}
       {cur && (
         <>
@@ -632,22 +664,63 @@ function PlanForm({
             </>
           ) : (
             <>
+              {stale ? (
+                <div className="hint warning" role="alert">
+                  {latest?.feedback || 'Редакция изменилась. Обновите публикацию.'}
+                  {latest && <Btn on={() => refresh(latest)}>Обновить публикацию</Btn>}
+                </div>
+              ) : (
+                <>
+                  <b>
+                    {cur.albumName ?? album?.name ?? 'Альбом'} · v{cur.albumVersion} · фото {files.length}
+                  </b>
+                  {unavailable && (
+                    <div className="hint warning" role="alert">
+                      Вложения этой редакции недоступны. Обновите публикацию.
+                    </div>
+                  )}
+                  <div className="review-grid">
+                    {files.map((id, i) => (
+                      <Btn key={id} title={'Открыть фото ' + (i + 1)} on={() => enlarge(id)}>
+                        <img
+                          alt={'Фото ' + (i + 1)}
+                          src={api + a + '/files/' + id}
+                          onError={() => fail(true)}
+                          onLoad={() => mark((old) => (old.includes(id) ? old : [...old, id]))}
+                        />
+                      </Btn>
+                    ))}
+                  </div>
+                  {photo && (
+                    <Modal
+                      title={'Фото ' + (files.indexOf(photo) + 1) + ' из ' + files.length}
+                      close={() => enlarge('')}
+                    >
+                      <Photo file={photo} cl="review-photo" />
+                    </Modal>
+                  )}
+                </>
+              )}
               {cur.feedback && <p>{cur.feedback}</p>}
               {cur.history?.map((h) => (
                 <small key={h}>{h}</small>
               ))}
-              {can && ['draft', 'returned', 'needsReview'].includes(cur.state) && (
+              {can && !unavailable && ['draft', 'returned', 'needsReview'].includes(cur.state) && (
                 <Btn on={() => cmd('submit', { revision: cur.revision })}>На согласование</Btn>
               )}
-              {cur.state === 'review' && me.role !== 'content' && (
+              {!unavailable && cur.state === 'review' && me.role !== 'content' && (
                 <div className="row wrap">
-                  <Btn cl="primary" on={() => cmd('review', { revision: cur.revision, decision: 'approve' })}>
+                  <Btn
+                    disabled={loaded.length !== files.length}
+                    cl="primary"
+                    on={() => cmd('review', { revision: cur.revision, decision: 'approve' })}
+                  >
                     Утвердить
                   </Btn>
                   <Btn on={() => decide(true)}>Вернуть</Btn>
                 </div>
               )}
-              {review && (
+              {review && !unavailable && (
                 <Modal
                   title="Вернуть на доработку"
                   close={() => decide(false)}

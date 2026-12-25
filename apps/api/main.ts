@@ -10,7 +10,7 @@ import formats from 'ajv-formats'
 import { access, constants } from 'node:fs/promises'
 import { resolve } from 'node:path'
 import { env, transaction, hash, id, media, pool } from '../../db/connection.ts'
-import { empty, load, save, snapshot } from '../../db/store.ts'
+import { empty, load, loadDraft, save, snapshot } from '../../db/store.ts'
 import { setup } from '../../db/setup.ts'
 import { ui } from '../../packages/contracts/index.ts'
 import spec from '../../packages/contracts/openapi.json' with { type: 'json' }
@@ -152,109 +152,131 @@ class Gateway {
         const fingerprint = hash(
           JSON.stringify([name, normalize(p), normalize(body), version, file && hash(file)]),
         )
-        const result = await transaction(async (db) => {
-          if (name === 'demoLogin') {
-            const { token: t, u } = await login(db, (body as { profileId: string }).profileId, token)
-            reply.header(
-              'set-cookie',
-              'fd_session=' +
-                t +
-                '; HttpOnly; SameSite=Strict; Path=/; Max-Age=' +
-                Number(env.SESSION_TTL_MINUTES || 480) * 60,
-            )
-            return viewer(db, u)
-          }
-          const u = await identity(db, token)
-          allow(op['x-roles'].includes(u.role))
-          if (headers['x-fd-user']) allow(headers['x-fd-user'] === u.id)
-          if (name === 'logout') {
-            await db.query('delete from sessions where token=$1', [hash(token)])
-            reply.header('set-cookie', 'fd_session=; Path=/; HttpOnly; SameSite=Strict; Max-Age=0')
-            return { ok: true }
-          }
-          if (a) allow((await accounts(db, u.id)).some((x) => x.id === a))
-          if (name === 'events') return { streamUser: u.id }
-          const lead = ['owner', 'manager'].includes(u.role)
-          const d = a
-            ? await load(
-                db,
-                a,
-                !['file', 'sourceStatus', 'members', 'templates', 'tasks', 'albums'].includes(name),
+        const personalDraft = name === 'draft' || name === 'saveDraft'
+        const result = await transaction(
+          async (db) => {
+            if (name === 'demoLogin') {
+              const { token: t, u } = await login(db, (body as { profileId: string }).profileId, token)
+              reply.header(
+                'set-cookie',
+                'fd_session=' +
+                  t +
+                  '; HttpOnly; SameSite=Strict; Path=/; Max-Age=' +
+                  Number(env.SESSION_TTL_MINUTES || 480) * 60,
               )
-            : empty()
-          if (u.role === 'operator' && chatOps.includes(name)) allow(active(d, u.id))
-          if (write) {
-            const prior = (
-              await db.query(
-                "select fingerprint,result from requests where org_id='fd' and user_id=$1 and key=$2",
-                [u.id, key],
-              )
-            ).rows[0]
-            if (prior) {
-              check(
-                prior.fingerprint === fingerprint,
-                'Ключ уже использован для другой команды',
-                409,
-                'IDEMPOTENCY_CONFLICT',
-              )
-              return prior.result
+              return viewer(db, u)
             }
-          }
-          const members = a
-            ? (
-                await db.query<Member>(
-                  'select p.id,p.name,p.role,g.enabled granted,g.version::int as "grantVersion" from people p join grants g on g.user_id=p.id and p.org_id=g.org_id where g.account_id=$1 order by p.id',
-                  [a],
-                )
-              ).rows
-            : []
-          const ctx: Ctx = {
-            db,
-            u,
-            d,
-            lead,
-            op: name,
-            a,
-            p,
-            q,
-            version,
-            members,
-            file,
-            body: <T>() => body as T,
-            requestId,
-          }
-          const before = write ? snapshot(d) : new Map()
-          const r = found(a ? await domain(ctx) : await personal(ctx))
-          if (write) {
-            await db.query("insert into requests values('fd',$1,$2,$3,$4)", [
-              u.id,
-              key,
-              fingerprint,
-              JSON.stringify(r),
-            ])
-            if (a) {
-              await save(db, a, d, before, u.id)
-              const obj = ctx.object || Object.values(p)[1] || (r as { id?: string }).id || a
-              const readers = /Post$/.test(name)
-                ? ['owner', 'manager', 'model', 'content']
-                : /Album$/.test(name)
-                  ? ui.roles.map((r) => r.id)
-                  : op['x-roles']
-              const audience =
-                ctx.audience ||
-                members
-                  .filter(
-                    (x) =>
-                      x.granted &&
-                      readers.includes(x.role) &&
-                      (x.role !== 'operator' || !chatOps.includes(name) || active(d, x.id)),
+            const u = await identity(db, token)
+            allow(op['x-roles'].includes(u.role))
+            if (headers['x-fd-user']) allow(headers['x-fd-user'] === u.id)
+            if (name === 'logout') {
+              await db.query('delete from sessions where token=$1', [hash(token)])
+              reply.header('set-cookie', 'fd_session=; Path=/; HttpOnly; SameSite=Strict; Max-Age=0')
+              return { ok: true }
+            }
+            if (a) allow((await accounts(db, u.id)).some((x) => x.id === a))
+            if (name === 'events') return { streamUser: u.id }
+            const lead = ['owner', 'manager'].includes(u.role)
+            if (u.role === 'model' && ['overview', 'stats', 'statement'].includes(name))
+              allow(
+                !('x-fd-search' in headers) &&
+                  Object.keys(q).every((k) => ['from', 'to', 'cursor', 'limit'].includes(k)),
+              )
+            const d = personalDraft
+              ? await loadDraft(db, a, u.id, p.chatId)
+              : a
+                ? await load(
+                    db,
+                    a,
+                    !['file', 'sourceStatus', 'members', 'templates', 'tasks', 'albums'].includes(name),
                   )
-                  .map((x) => x.id)
-              await event(db, a, u.id, name, obj, requestId, audience)
+                : empty()
+            if (u.role === 'operator' && chatOps.includes(name)) allow(active(d, u.id))
+            if (write) {
+              const prior = (
+                await db.query(
+                  "select fingerprint,result from requests where org_id='fd' and user_id=$1 and key=$2",
+                  [u.id, key],
+                )
+              ).rows[0]
+              if (prior) {
+                check(
+                  prior.fingerprint === fingerprint,
+                  'Ключ уже использован для другой команды',
+                  409,
+                  'IDEMPOTENCY_CONFLICT',
+                )
+                return prior.result
+              }
             }
-          }
-          return r
-        }, write)
+            const members =
+              a && !personalDraft
+                ? (
+                    await db.query<Member>(
+                      'select p.id,p.name,p.role,g.enabled granted,g.version::int as "grantVersion" from people p join grants g on g.user_id=p.id and p.org_id=g.org_id where g.account_id=$1 order by p.id',
+                      [a],
+                    )
+                  ).rows
+                : []
+            const ctx: Ctx = {
+              db,
+              u,
+              d,
+              lead,
+              op: name,
+              a,
+              p,
+              q,
+              version,
+              members,
+              file,
+              body: <T>() => body as T,
+              requestId,
+            }
+            const before = write ? snapshot(d) : new Map()
+            const r = found(a ? await domain(ctx) : await personal(ctx))
+            if (name === 'draft' && q.submission) {
+              const receipt = (
+                await db.query("select result from requests where org_id='fd' and user_id=$1 and key=$2", [
+                  u.id,
+                  q.submission,
+                ])
+              ).rows[0]?.result
+              if (receipt?.commandId && receipt.draftVersion) Object.assign(r, { receipt })
+            }
+            if (write) {
+              await db.query("insert into requests values('fd',$1,$2,$3,$4)", [
+                u.id,
+                key,
+                fingerprint,
+                JSON.stringify(r),
+              ])
+              if (a) {
+                await save(db, a, d, before, u.id)
+                const obj = ctx.object || Object.values(p)[1] || (r as { id?: string }).id || a
+                const readers = /Post$/.test(name)
+                  ? ['owner', 'manager', 'model', 'content']
+                  : /Album$/.test(name)
+                    ? ui.roles.map((r) => r.id)
+                    : op['x-roles']
+                const audience =
+                  ctx.audience ||
+                  members
+                    .filter(
+                      (x) =>
+                        x.granted &&
+                        readers.includes(x.role) &&
+                        (x.role !== 'operator' || !chatOps.includes(name) || active(d, x.id)),
+                    )
+                    .map((x) => x.id)
+                if (!personalDraft) await event(db, a, u.id, name, obj, requestId, audience)
+              }
+            }
+            return r
+          },
+          write,
+          personalDraft ? JSON.stringify([a, p.chatId]) : undefined,
+        )
         if (name === 'events')
           return stream(reply, token, a, result.streamUser, headers['last-event-id'] as string)
         if (Buffer.isBuffer(result)) {

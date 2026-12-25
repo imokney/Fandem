@@ -3,7 +3,7 @@ import { id, now, media, hash } from '../../db/connection.ts'
 import { join } from 'node:path'
 import { readFile, writeFile } from 'node:fs/promises'
 import sharp from 'sharp'
-import { check, match, allow, found, history, type Ctx } from './context.ts'
+import { check, match, allow, found, history, notify, type Ctx } from './context.ts'
 import { owned } from './inbox.ts'
 import { rate } from './work.ts'
 import { status } from './source.ts'
@@ -99,8 +99,40 @@ export async function studio(c: Ctx) {
     const old = p.albumId ? album(c, p.albumId, version) : null
     if (old) history(d, 'album', old)
     const m = { ...b, id: old?.id || id(), version: (old?.version || 0) + 1, favorite: false }
-    if (old) Object.assign(old, m)
-    else d.albums.push(m)
+    if (old) {
+      Object.assign(old, m)
+      for (const post of d.posts) {
+        if (post.albumId !== m.id || post.state === 'published') continue
+        history(d, 'revision', post)
+        for (const job of d.jobs)
+          if (job.objectId === post.id && job.state === 'scheduled') job.state = 'cancelled'
+        post.feedback =
+          'Альбом «' +
+          m.name +
+          '» изменён с v' +
+          post.albumVersion +
+          ' до v' +
+          m.version +
+          '. Проверьте вложения и отправьте редакцию заново.'
+        post.albumVersion = m.version
+        post.albumName = m.name
+        post.fileIds = [...m.fileIds]
+        post.version++
+        post.revision++
+        post.state = 'needsReview'
+        ;(post.history ??= []).push(now() + ' · v' + post.revision + ' · ' + post.feedback)
+        for (const member of c.members.filter(
+          (x) => x.granted && ['owner', 'manager', 'model', 'content'].includes(x.role),
+        ))
+          notify(
+            d,
+            member.id,
+            'post',
+            post.id,
+            'Публикация требует проверки · изменён альбом «' + m.name + '»',
+          )
+      }
+    } else d.albums.push(m)
     return m
   }
   if (op === 'previewOffer') {

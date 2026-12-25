@@ -3,6 +3,7 @@ import { id, now, transaction, pool } from '../../db/connection.ts'
 import { load, save, snapshot, type Data } from '../../db/store.ts'
 import { check, match, found, history, notify, event, type Ctx } from './context.ts'
 import { status } from './source.ts'
+import { entries } from './inbox.ts'
 import { album } from './studio.ts'
 function audience(d: Data, x: D.Campaign) {
   const files = d.albums.find((m) => m.id === x.albumId)?.fileIds
@@ -70,6 +71,16 @@ export function trigger(d: Data, trigger: string, fanId: string, event: string) 
     record(d, rule.id, rule.version, result, rule.trigger)
   }
 }
+function currentAlbum(d: Data, post: D.Post) {
+  const m = d.albums.find((m) => m.id === post.albumId)
+  return (
+    !!m &&
+    m.version === post.albumVersion &&
+    (!post.fileIds || JSON.stringify(post.fileIds) === JSON.stringify(m.fileIds)) &&
+    m.fileIds.length > 0 &&
+    m.fileIds.every((id) => d.files.some((f) => f.id === id && f.state === 'ready'))
+  )
+}
 export function planning(c: Ctx) {
   const { d, op, p, body, version, u } = c
   if (op === 'sourceControl') {
@@ -110,7 +121,7 @@ export function planning(c: Ctx) {
     const post = op.endsWith('Post'),
       b = body<D.CreateCampaignInput>()
     check(b.text.trim() && !!b.albumId === !!b.albumVersion)
-    if (b.albumId) album(c, b.albumId, b.albumVersion)
+    const selected = b.albumId ? album(c, b.albumId, b.albumVersion) : undefined
     const old = p.postId
       ? found(d.posts.find((x) => x.id === p.postId))
       : p.campaignId
@@ -135,6 +146,8 @@ export function planning(c: Ctx) {
         ...x,
         albumId: b.albumId!,
         albumVersion: b.albumVersion!,
+        albumName: selected!.name,
+        fileIds: [...selected!.fileIds],
         history: old && 'history' in old ? old.history : [],
       }
       if (old) d.posts[d.posts.findIndex((r) => r.id === x.id)] = item
@@ -150,7 +163,10 @@ export function planning(c: Ctx) {
       b = body<D.ReviewPostInput>()
     match(x.version, version)
     check(x.revision === b.revision, 'Редакция устарела', 409)
+    if (op === 'submitPost' || b.decision === 'approve')
+      check(currentAlbum(d, x), 'Версия альбома изменилась. Обновите публикацию.', 409)
     if (op === 'submitPost') {
+      check(x.scheduledAt > now(), 'Перенесите публикацию на будущее')
       check(['draft', 'returned', 'needsReview'].includes(x.state), 'Нельзя отправить на проверку')
       x.state = 'review'
       for (const m of c.members.filter((m) => m.granted && ['model', 'owner', 'manager'].includes(m.role)))
@@ -241,6 +257,7 @@ async function due(a: string) {
       }
       if (
         !grants.includes(j.userId) ||
+        (!('segment' in x) && !currentAlbum(d, x)) ||
         (x.albumId && !d.albums.some((m) => m.id === x.albumId && m.version === x.albumVersion))
       )
         x.state = 'needsReview'
@@ -270,9 +287,7 @@ async function due(a: string) {
     }
     if (d.rules.some((r) => r.trigger === 'waiting15m' && r.enabled)) {
       for (const ch of d.chats) {
-        const rows = d.messages
-            .filter((m) => m.chatId === ch.chatId && m.seq)
-            .sort((a, b) => a.seq! - b.seq!),
+        const rows = entries(d, ch),
           last = rows.at(-1)!
         if (last.direction !== 'in') continue
         const first = rows[rows.findLastIndex((r) => r.direction === 'out') + 1]

@@ -1,12 +1,11 @@
-import { useEffect, useRef, useState } from 'react'
+import { useComposer } from './drafts'
+import { useLayoutEffect, useEffect, useRef, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import type * as D from '../../packages/contracts/types'
 import {
   api,
-  cache,
   useApp,
   useRead,
-  request,
   warn,
   Head,
   Card,
@@ -341,61 +340,34 @@ function Conversation({
 }) {
   const { a, me, lead, shift, run, cfg, account, source } = useApp(),
     url = a + '/chats/' + c.chatId
-  const feed = useRead<D.Entry[]>(url + '/messages') || [],
-    messages = feed.filter(
-      (m) => m.kind !== 'message' || !feed.some((x) => x.kind === 'sample') || m.seq! > 30,
-    ),
+  const messages = useRead<D.Entry[]>(url + '/messages') || [],
     draft = useRead<D.NoteText>(url + '/draft'),
     f = c.contact!,
     aid = cfg.aids
   const [tab, pick] = useState(0),
     [modal, open] = useState(''),
-    [text, update] = useState<string>(),
+    [atEnd, setEnd] = useState(true),
     [tr, translate] = useState(false)
   const thread = useRef<HTMLDivElement>(null),
-    key = useRef(''),
-    chain = useRef(Promise.resolve()),
-    ver = useRef(0)
+    composer = useComposer(me.id, url, draft)
   const mine = !!shift && c.shiftId === shift.id,
     close = () => open(''),
     v = c.assignmentVersion
-  const value = text ?? draft?.text ?? ''
-  const [unsaved, retryDraft] = useState(false),
-    draftError = useRef(false)
+  const value = composer.value.text,
+    change = composer.change
+  const send = () => composer.send(v)
   useEffect(() => {
-    if (c.unread && messages.length && document.visibilityState === 'visible')
+    if (
+      atEnd &&
+      c.unread &&
+      messages.some((m) => m.seq === c.lastIncoming) &&
+      document.visibilityState === 'visible'
+    )
       void run(url + '/read', { seq: c.lastIncoming }).catch(warn)
-  }, [c.unread, c.lastIncoming, messages.length])
-  useEffect(() => {
-    if (thread.current) thread.current.scrollTop = thread.current.scrollHeight
+  }, [atEnd, c.unread, c.lastIncoming, messages.length])
+  useLayoutEffect(() => {
+    if (atEnd && thread.current) thread.current.scrollTop = thread.current.scrollHeight
   }, [messages.length])
-  function change(t: string) {
-    update(t)
-    key.current = ''
-    if (!ver.current) ver.current = draft?.version || 1
-    chain.current = chain.current
-      .then(async () => {
-        const r = await request<D.NoteText>(url + '/draft', { text: t }, ver.current, 'PUT')
-        ver.current = r.version
-        draftError.current = false
-        retryDraft(false)
-        cache.setQueryData([me.id, url + '/draft'], r)
-      })
-      .catch((e) => {
-        draftError.current = true
-        retryDraft(true)
-        warn(e)
-      })
-  }
-  async function send() {
-    await chain.current
-    if (draftError.current) throw Error('Проверьте черновик перед отправкой')
-    if (!key.current) key.current = crypto.randomUUID()
-    await run(url + '/messages', { text: value }, v, 'POST', key.current)
-    update('')
-    ver.current = 0
-    key.current = ''
-  }
   const can = mine || lead
   return (
     <>
@@ -418,10 +390,20 @@ function Conversation({
         {c.handovers?.[0]?.to && c.handovers[0].note !== 'Чат принят' && (
           <div className="hint">Для команды · {c.handovers[0].note}</div>
         )}
-        <div className="thread" ref={thread}>
+        <div
+          className="thread"
+          ref={thread}
+          onScroll={(e) => {
+            const el = e.currentTarget
+            setEnd(el.scrollHeight - el.scrollTop - el.clientHeight < 48)
+          }}
+          onLoadCapture={() => {
+            if (atEnd && thread.current) thread.current.scrollTop = thread.current.scrollHeight
+          }}
+        >
           <div className="day">{tr ? 'Перевод · демо' : 'Переписка · UTC'}</div>
           {messages.map((m) => (
-            <article key={m.id}>
+            <article key={m.id} data-message={m.id}>
               <div className={'msg ' + (m.direction === 'out' || m.kind === 'offer' ? 'out' : '')}>
                 {m.kind === 'offer' ? (
                   <div className="albummsg">
@@ -489,7 +471,7 @@ function Conversation({
           ))}
         </div>
         <div className="comppad">
-          {c.pending ? (
+          {c.pending && (
             <div className="row between">
               <span>
                 {c.pending.state === 'queued'
@@ -498,7 +480,31 @@ function Conversation({
               </span>
               <Btn on={() => run(a + '/commands/' + c.pending!.commandId + '/reconcile')}>Сверить</Btn>
             </div>
-          ) : !shift ? (
+          )}
+          {composer.recovery && (
+            <div className="hint warning" role="alert">
+              {composer.unknown ? 'Нет подтверждения · ' : 'Не отправлено · '}
+              {composer.recovery}
+              {composer.unknown ? (
+                <Btn on={composer.reconcile}>Проверить отправку</Btn>
+              ) : (
+                <Btn
+                  on={() => {
+                    change(composer.recovery + (value ? '\n' + value : ''))
+                    composer.recovery = undefined
+                  }}
+                >
+                  Вернуть в поле
+                </Btn>
+              )}
+            </div>
+          )}
+          {!mine && composer.dirty && (
+            <div role="alert" className="hint">
+              Личный черновик не сохранён · {value}
+            </div>
+          )}
+          {!shift ? (
             <Start />
           ) : !c.shiftId ? (
             <Btn cl="primary" on={() => run(url + '/claim', {}, v)}>
@@ -509,25 +515,12 @@ function Conversation({
           ) : (
             <>
               <div className="route">
-                {account.name} · для {f.displayName} · демо
+                {account.name} · для {f.displayName} · демо{' '}
+                {composer.dirty && !composer.error ? '· сохраняется…' : ''}
               </div>
-              {unsaved && (
+              {composer.error && (
                 <div className="row hint warning" role="alert">
-                  Черновик не сохранён
-                  <Btn
-                    on={async () => {
-                      const current = await request<D.NoteText>(url + '/draft')
-                      if (
-                        current.version !== ver.current &&
-                        !confirm('Черновик изменён в другой вкладке. Заменить его текущим текстом?')
-                      )
-                        return
-                      ver.current = current.version
-                      change(value)
-                    }}
-                  >
-                    Повторить
-                  </Btn>
+                  Черновик не сохранён <Btn on={composer.retry}>Повторить</Btn>
                 </div>
               )}
               <div className="composer">
@@ -559,7 +552,14 @@ function Conversation({
                     cl="primary send"
                     icon="SendHorizontal"
                     title="Отправить в демо"
-                    disabled={!value.trim() || source?.state !== 'online'}
+                    disabled={
+                      composer.sending ||
+                      !!composer.unknown ||
+                      composer.error ||
+                      !!c.pending ||
+                      !value.trim() ||
+                      source?.state !== 'online'
+                    }
                     on={send}
                   >
                     <span>Отправить</span>
@@ -642,8 +642,7 @@ function Conversation({
           close={close}
           save="Передать"
           submit={async (form) => {
-            await chain.current
-            if (draftError.current) throw Error('Сначала сохраните черновик')
+            await composer.flush()
             const note = field(form, 'title'),
               shiftId = field(form, 'shift')
             return shiftId

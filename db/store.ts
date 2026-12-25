@@ -1,6 +1,7 @@
 import type * as D from '../packages/contracts/types.ts'
 import type { Tx } from './connection.ts'
 export type Chat = D.Ownership & {
+  seedMessageId?: string
   fanId: string
   reads: Record<string, number>
   handovers: NonNullable<D.Chat['handovers']>
@@ -87,6 +88,17 @@ export const empty = (): Data => ({
   effects: [],
 })
 type Doc = { kind: keyof Data; id: string; payload: Data[keyof Data][number] }
+export async function loadDraft(db: Tx, a: string, user: string, chatId: string) {
+  const d = empty()
+  const docs = await db.query<Doc>(
+    `select kind,payload from documents where org_id='fd' and account_id=$1 and (
+   (kind='chats' and id=$2) or (kind='drafts' and id=$3) or
+   (kind='shifts' and payload->>'state'='open' and payload->>'userId'=$4))`,
+    [a, chatId, JSON.stringify([user, chatId]), user],
+  )
+  for (const { kind, payload } of docs.rows) (d[kind] as Doc['payload'][]).push(payload)
+  return d
+}
 export async function load(db: Tx, a: string, finance = true) {
   const d = empty()
   const docs = await db.query<Doc>(

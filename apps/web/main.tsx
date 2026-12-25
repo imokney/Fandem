@@ -1,3 +1,4 @@
+import { clearDrafts } from './drafts'
 import { createRoot } from 'react-dom/client'
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { BrowserRouter, useLocation, useNavigate, Navigate } from 'react-router-dom'
@@ -75,6 +76,7 @@ function Root() {
     }
     const reset = () => {
       identify('')
+      clearDrafts()
       cache.clear()
       location.replace('/')
     }
@@ -102,6 +104,7 @@ function Root() {
     refetchInterval: 5000,
   })
   async function choose(profileId: string) {
+    clearDrafts()
     await cache.cancelQueries()
     const viewer = profileId
       ? await request<D.Viewer>('/demo/sessions', { profileId })
@@ -193,7 +196,9 @@ function Workspace({ me, choose }: { me: D.Viewer; choose: (s: string) => Promis
     let stream: EventSource,
       retry = 1000,
       timer: number,
+      batch = 0,
       dead = false
+    const affected = new Set<string>()
     function connect() {
       if (dead) return
       stream = new EventSource(api + a + '/events')
@@ -211,16 +216,50 @@ function Workspace({ me, choose }: { me: D.Viewer; choose: (s: string) => Promis
         timer = window.setTimeout(connect, retry)
         retry = Math.min(15000, retry * 2)
       }
-      stream.addEventListener('changed', sync)
+      stream.addEventListener('changed', (event) => {
+        const { reason } = JSON.parse(event.data)
+        const paths: Record<string, string[]> = {
+          createTask: ['tasks', 'members', 'notifications', 'overview'],
+          editTask: ['tasks', 'members', 'notifications', 'overview'],
+          readChat: ['chats', 'overview'],
+          send: ['chats', 'source'],
+          confirmed: ['chats', 'source', 'overview', 'shifts'],
+          editAlbum: ['albums', 'posts', 'notifications', 'overview'],
+          readNotification: ['notifications'],
+          favorite: ['albums'],
+        }
+        for (const resource of paths[reason] ?? ['*']) affected.add(resource)
+        if (!batch)
+          batch = window.setTimeout(() => {
+            batch = 0
+            const resources = new Set(affected)
+            affected.clear()
+            void cache.invalidateQueries(
+              {
+                predicate: (x) => {
+                  const path = String(x.queryKey[1])
+                  if (x.queryKey[0] !== me.id || path === '/me/preferences') return false
+                  return (
+                    resources.has('*') ||
+                    resources.has(path.split('?')[0].split('/')[path.startsWith('/me/') ? 2 : 3])
+                  )
+                },
+              },
+              { cancelRefetch: false },
+            )
+          }, 45)
+      })
       stream.addEventListener('reset', sync)
       stream.addEventListener('access.revoked', () => {
         stream.close()
+        clearDrafts()
         cache.clear()
         location.replace('/')
       })
     }
     connect()
     return () => {
+      clearTimeout(batch)
       dead = true
       clearTimeout(timer)
       stream?.close()

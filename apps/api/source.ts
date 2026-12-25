@@ -109,11 +109,6 @@ function reconcile(port: ChatPort, d: Data, cmd: Command) {
   cmd.state = 'confirmed'
   const shift = found(d.shifts.find((s) => s.id === cmd.shiftId))
   shift.sentCount++
-  const draft = d.drafts.find((x) => x.userId === cmd.userId && x.chatId === cmd.chatId)
-  if (draft?.text === cmd.text) {
-    draft.text = ''
-    draft.version++
-  }
 }
 export async function source(c: Ctx) {
   const { d, a, db, op, p, lead, u } = c,

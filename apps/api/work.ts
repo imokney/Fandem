@@ -23,7 +23,15 @@ export function assignment(d: Data, chat: Chat, actor: string, note: string, to?
       cmd.state = 'blocked'
       cmd.version++
     }
-  chat.handovers.unshift({ actor, at: now(), to: to?.userId, note })
+  const fromShiftId = chat.shiftId
+  const kind = !to
+    ? 'release'
+    : !fromShiftId && to.userId === actor
+      ? 'claim'
+      : d.shifts.some((s) => s.id === fromShiftId && s.userId === actor)
+        ? 'transfer'
+        : 'reassign'
+  chat.handovers.unshift({ kind, fromShiftId, actor, at: now(), to: to?.userId, note })
   chat.shiftId = to?.id
   chat.assignmentVersion++
   if (to) notify(d, to.userId, 'chat', chat.chatId, 'Вам назначен чат')
@@ -122,13 +130,15 @@ export async function work(c: Ctx) {
         bps: u.role === 'manager' && s.userId !== user ? undefined : rate(d, s.userId, s.startedAt || now()),
         transfers: d.chats
           .flatMap((x) => x.handovers)
-          .filter(
-            (h) =>
-              h.to &&
-              h.actor === s.userId &&
-              s.startedAt &&
-              h.at >= s.startedAt &&
-              (!s.endedAt || s.endedAt >= h.at),
+          .filter((h) =>
+            h.kind
+              ? h.kind === 'transfer' && h.fromShiftId === s.id
+              : h.to &&
+                h.to !== h.actor &&
+                h.actor === s.userId &&
+                s.startedAt &&
+                h.at >= s.startedAt &&
+                (!s.endedAt || s.endedAt > h.at),
           ).length,
         earningsMinor:
           u.role === 'manager' && s.userId !== user

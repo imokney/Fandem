@@ -80,24 +80,23 @@ export async function seed(db: Tx) {
         chatId: c.id,
         fanId: c.fanId,
         assignmentVersion: 1,
+        seedMessageId: show ? m.messageId : undefined,
         reads: Object.fromEntries(profiles.map((p) => [p.id, c.unread ? 0 : m.seq])),
         handovers: [],
         shiftId,
       })
       if (show) {
-        f.phrases
-          .slice(0, 3)
-          .forEach((text, n) =>
-            d.messages.push({
-              id: 'sample-' + i + '-' + n,
-              chatId: c.id,
-              kind: 'sample',
-              text,
-              direction: n === 1 ? 'out' : 'in',
-              at: iso('2026-12-25', '17:0' + n),
-              imageId: n === 1 ? s.media[6].ids[0] : undefined,
-            }),
-          )
+        f.phrases.slice(0, 3).forEach((text, n) =>
+          d.messages.push({
+            id: 'sample-' + i + '-' + n,
+            chatId: c.id,
+            kind: 'sample',
+            text,
+            direction: n === 1 ? 'out' : 'in',
+            at: iso('2026-12-25', '17:0' + n),
+            imageId: n === 1 ? s.media[6].ids[0] : undefined,
+          }),
+        )
       }
       d.messages.push({
         id: m.messageId,

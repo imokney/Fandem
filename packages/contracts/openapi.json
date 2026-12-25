@@ -8874,6 +8874,9 @@
           },
           "calls": {
             "type": "integer"
+          },
+          "draftVersion": {
+            "type": "integer"
           }
         },
         "required": [
@@ -9314,6 +9317,9 @@
             "type": "string",
             "minLength": 1,
             "maxLength": 4000
+          },
+          "draftVersion": {
+            "type": "integer"
           }
         },
         "required": [
@@ -10638,6 +10644,9 @@
           "lastText": {
             "type": "string"
           },
+          "lastDirection": {
+            "type": "string"
+          },
           "lastAt": {
             "type": "string"
           },
@@ -10653,6 +10662,12 @@
                   "type": "string"
                 },
                 "at": {
+                  "type": "string"
+                },
+                "kind": {
+                  "type": "string"
+                },
+                "fromShiftId": {
                   "type": "string"
                 },
                 "to": {
@@ -11178,6 +11193,15 @@
             "items": {
               "type": "string"
             }
+          },
+          "fileIds": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "albumName": {
+            "type": "string"
           }
         },
         "required": [
