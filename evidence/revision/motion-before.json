@@ -1,0 +1,1478 @@
+{
+  "left": {
+    "home": [
+      {
+        "node": "svg",
+        "ms": 410,
+        "delay": 0,
+        "ease": "cubic-bezier(0.18, 0.93, 0.29, 1.18)",
+        "frames": [
+          {
+            "transform": "translate(-4px, 4px) scale(0.83)",
+            "opacity": "0.4",
+            "computedOffset": 0
+          },
+          {
+            "transform": "translate(0px, 0px) scale(1)",
+            "opacity": "1",
+            "computedOffset": 1
+          }
+        ],
+        "width": 24.900001525878906,
+        "pseudo": null
+      },
+      {
+        "node": "row between headline wrap",
+        "ms": 210,
+        "delay": 0,
+        "ease": "cubic-bezier(0.2, 0.8, 0.2, 1)",
+        "frames": [
+          {
+            "transform": "translateY(6px)",
+            "opacity": "0.4",
+            "computedOffset": 0
+          },
+          {
+            "transform": "translateY(0px)",
+            "opacity": "1",
+            "computedOffset": 1
+          }
+        ],
+        "width": 1173,
+        "pseudo": null
+      },
+      {
+        "node": "metric",
+        "ms": 300,
+        "delay": 0,
+        "ease": "cubic-bezier(0.2, 0.8, 0.2, 1)",
+        "frames": [
+          {
+            "transform": "translateY(10px)",
+            "opacity": "0.18",
+            "computedOffset": 0
+          },
+          {
+            "transform": "translateY(0px)",
+            "opacity": "1",
+            "computedOffset": 1
+          }
+        ],
+        "width": 279.75,
+        "pseudo": null
+      },
+      {
+        "node": "metric",
+        "ms": 300,
+        "delay": 27,
+        "ease": "cubic-bezier(0.2, 0.8, 0.2, 1)",
+        "frames": [
+          {
+            "transform": "translateY(10px)",
+            "opacity": "0.18",
+            "computedOffset": 0
+          },
+          {
+            "transform": "translateY(0px)",
+            "opacity": "1",
+            "computedOffset": 1
+          }
+        ],
+        "width": 279.75,
+        "pseudo": null
+      },
+      {
+        "node": "metric",
+        "ms": 300,
+        "delay": 54,
+        "ease": "cubic-bezier(0.2, 0.8, 0.2, 1)",
+        "frames": [
+          {
+            "transform": "translateY(10px)",
+            "opacity": "0.18",
+            "computedOffset": 0
+          },
+          {
+            "transform": "translateY(0px)",
+            "opacity": "1",
+            "computedOffset": 1
+          }
+        ],
+        "width": 279.75,
+        "pseudo": null
+      },
+      {
+        "node": "metric",
+        "ms": 300,
+        "delay": 81,
+        "ease": "cubic-bezier(0.2, 0.8, 0.2, 1)",
+        "frames": [
+          {
+            "transform": "translateY(10px)",
+            "opacity": "0.18",
+            "computedOffset": 0
+          },
+          {
+            "transform": "translateY(0px)",
+            "opacity": "1",
+            "computedOffset": 1
+          }
+        ],
+        "width": 279.75,
+        "pseudo": null
+      },
+      {
+        "node": "card chartcard",
+        "ms": 300,
+        "delay": 108,
+        "ease": "cubic-bezier(0.2, 0.8, 0.2, 1)",
+        "frames": [
+          {
+            "transform": "translateY(10px)",
+            "opacity": "0.18",
+            "computedOffset": 0
+          },
+          {
+            "transform": "translateY(0px)",
+            "opacity": "1",
+            "computedOffset": 1
+          }
+        ],
+        "width": 776,
+        "pseudo": null
+      },
+      {
+        "node": "card structure",
+        "ms": 300,
+        "delay": 135,
+        "ease": "cubic-bezier(0.2, 0.8, 0.2, 1)",
+        "frames": [
+          {
+            "transform": "translateY(10px)",
+            "opacity": "0.18",
+            "computedOffset": 0
+          },
+          {
+            "transform": "translateY(0px)",
+            "opacity": "1",
+            "computedOffset": 1
+          }
+        ],
+        "width": 379,
+        "pseudo": null
+      },
+      {
+        "node": "card ",
+        "ms": 300,
+        "delay": 150,
+        "ease": "cubic-bezier(0.2, 0.8, 0.2, 1)",
+        "frames": [
+          {
+            "transform": "translateY(10px)",
+            "opacity": "0.18",
+            "computedOffset": 0
+          },
+          {
+            "transform": "translateY(0px)",
+            "opacity": "1",
+            "computedOffset": 1
+          }
+        ],
+        "width": 577.5,
+        "pseudo": null
+      },
+      {
+        "node": "card ",
+        "ms": 300,
+        "delay": 150,
+        "ease": "cubic-bezier(0.2, 0.8, 0.2, 1)",
+        "frames": [
+          {
+            "transform": "translateY(10px)",
+            "opacity": "0.18",
+            "computedOffset": 0
+          },
+          {
+            "transform": "translateY(0px)",
+            "opacity": "1",
+            "computedOffset": 1
+          }
+        ],
+        "width": 577.5,
+        "pseudo": null
+      },
+      {
+        "node": "graph",
+        "ms": 870,
+        "delay": 148,
+        "ease": "cubic-bezier(0.35, 0.03, 0.17, 1)",
+        "frames": [
+          {
+            "clipPath": "inset(-5px 100% -5px -5px)",
+            "computedOffset": 0
+          },
+          {
+            "clipPath": "inset(-5px)",
+            "computedOffset": 1
+          }
+        ],
+        "width": 666,
+        "pseudo": null
+      },
+      {
+        "node": "path",
+        "ms": 620,
+        "delay": 228,
+        "ease": "cubic-bezier(0.2, 0.8, 0.2, 1)",
+        "frames": [
+          {
+            "opacity": "0.08",
+            "computedOffset": 0
+          },
+          {
+            "opacity": "1",
+            "computedOffset": 1
+          }
+        ],
+        "width": 666,
+        "pseudo": null
+      },
+      {
+        "node": "I",
+        "ms": 240,
+        "delay": 718,
+        "ease": "cubic-bezier(0.18, 0.93, 0.29, 1.18)",
+        "frames": [
+          {
+            "opacity": "0",
+            "scale": "0.4",
+            "computedOffset": 0
+          },
+          {
+            "opacity": "1",
+            "scale": "1",
+            "computedOffset": 1
+          }
+        ],
+        "width": 4,
+        "pseudo": null
+      },
+      {
+        "node": "circle",
+        "ms": 910,
+        "delay": 148,
+        "ease": "cubic-bezier(0.35, 0.02, 0.15, 1)",
+        "frames": [
+          {
+            "strokeDasharray": "0, 100",
+            "computedOffset": 0
+          },
+          {
+            "strokeDasharray": "67.2779, 100",
+            "computedOffset": 1
+          }
+        ],
+        "width": 123.51318359375,
+        "pseudo": null
+      },
+      {
+        "node": "circle",
+        "ms": 910,
+        "delay": 148,
+        "ease": "cubic-bezier(0.35, 0.02, 0.15, 1)",
+        "frames": [
+          {
+            "strokeDasharray": "0, 100",
+            "computedOffset": 0
+          },
+          {
+            "strokeDasharray": "21.6586, 100",
+            "computedOffset": 1
+          }
+        ],
+        "width": 123.51318359375,
+        "pseudo": null
+      },
+      {
+        "node": "circle",
+        "ms": 910,
+        "delay": 148,
+        "ease": "cubic-bezier(0.35, 0.02, 0.15, 1)",
+        "frames": [
+          {
+            "strokeDasharray": "0, 100",
+            "computedOffset": 0
+          },
+          {
+            "strokeDasharray": "4.17911, 100",
+            "computedOffset": 1
+          }
+        ],
+        "width": 123.51318359375,
+        "pseudo": null
+      },
+      {
+        "node": "circle",
+        "ms": 910,
+        "delay": 148,
+        "ease": "cubic-bezier(0.35, 0.02, 0.15, 1)",
+        "frames": [
+          {
+            "strokeDasharray": "0, 100",
+            "computedOffset": 0
+          },
+          {
+            "strokeDasharray": "2.88433, 100",
+            "computedOffset": 1
+          }
+        ],
+        "width": 123.51318359375,
+        "pseudo": null
+      },
+      {
+        "node": "DIV",
+        "ms": 320,
+        "delay": 198,
+        "ease": "cubic-bezier(0.2, 0.8, 0.2, 1)",
+        "frames": [
+          {
+            "transform": "translateY(5px)",
+            "opacity": "0.3",
+            "computedOffset": 0
+          },
+          {
+            "transform": "translateY(0px)",
+            "opacity": "1",
+            "computedOffset": 1
+          }
+        ],
+        "width": 58.90625,
+        "pseudo": null
+      },
+      {
+        "node": "spark",
+        "ms": 585,
+        "delay": 148,
+        "ease": "cubic-bezier(0.2, 0.8, 0.2, 1)",
+        "frames": [
+          {
+            "clipPath": "inset(-4px 100% -4px -4px)",
+            "computedOffset": 0
+          },
+          {
+            "clipPath": "inset(-4px)",
+            "computedOffset": 1
+          }
+        ],
+        "width": 94.421875,
+        "pseudo": null
+      },
+      {
+        "node": "spark",
+        "ms": 585,
+        "delay": 186,
+        "ease": "cubic-bezier(0.2, 0.8, 0.2, 1)",
+        "frames": [
+          {
+            "clipPath": "inset(-4px 100% -4px -4px)",
+            "computedOffset": 0
+          },
+          {
+            "clipPath": "inset(-4px)",
+            "computedOffset": 1
+          }
+        ],
+        "width": 94.421875,
+        "pseudo": null
+      },
+      {
+        "node": "spark",
+        "ms": 585,
+        "delay": 224,
+        "ease": "cubic-bezier(0.2, 0.8, 0.2, 1)",
+        "frames": [
+          {
+            "clipPath": "inset(-4px 100% -4px -4px)",
+            "computedOffset": 0
+          },
+          {
+            "clipPath": "inset(-4px)",
+            "computedOffset": 1
+          }
+        ],
+        "width": 94.421875,
+        "pseudo": null
+      },
+      {
+        "node": "spark",
+        "ms": 585,
+        "delay": 262,
+        "ease": "cubic-bezier(0.2, 0.8, 0.2, 1)",
+        "frames": [
+          {
+            "clipPath": "inset(-4px 100% -4px -4px)",
+            "computedOffset": 0
+          },
+          {
+            "clipPath": "inset(-4px)",
+            "computedOffset": 1
+          }
+        ],
+        "width": 94.421875,
+        "pseudo": null
+      }
+    ],
+    "inbox": [
+      {
+        "node": "queue",
+        "ms": 248,
+        "delay": 0,
+        "ease": "cubic-bezier(0.2, 0.8, 0.2, 1)",
+        "frames": [
+          {
+            "transform": "translateY(7px)",
+            "opacity": "0.36",
+            "computedOffset": 0
+          },
+          {
+            "transform": "translateY(0px)",
+            "opacity": "1",
+            "computedOffset": 1
+          }
+        ],
+        "width": 302.390625,
+        "pseudo": null
+      },
+      {
+        "node": "conversation",
+        "ms": 248,
+        "delay": 23,
+        "ease": "cubic-bezier(0.2, 0.8, 0.2, 1)",
+        "frames": [
+          {
+            "transform": "translateY(7px)",
+            "opacity": "0.36",
+            "computedOffset": 0
+          },
+          {
+            "transform": "translateY(0px)",
+            "opacity": "1",
+            "computedOffset": 1
+          }
+        ],
+        "width": 616.21875,
+        "pseudo": null
+      },
+      {
+        "node": "inspector",
+        "ms": 248,
+        "delay": 46,
+        "ease": "cubic-bezier(0.2, 0.8, 0.2, 1)",
+        "frames": [
+          {
+            "transform": "translateY(7px)",
+            "opacity": "0.36",
+            "computedOffset": 0
+          },
+          {
+            "transform": "translateY(0px)",
+            "opacity": "1",
+            "computedOffset": 1
+          }
+        ],
+        "width": 302.390625,
+        "pseudo": null
+      },
+      {
+        "node": "msg ",
+        "ms": 308,
+        "delay": 0,
+        "ease": "cubic-bezier(0.2, 0.8, 0.2, 1)",
+        "frames": [
+          {
+            "transform": "translateY(11px)",
+            "opacity": "0.12",
+            "computedOffset": 0
+          },
+          {
+            "transform": "translateY(0px)",
+            "opacity": "1",
+            "computedOffset": 1
+          }
+        ],
+        "width": 576.21875,
+        "pseudo": null
+      },
+      {
+        "node": "msg out",
+        "ms": 308,
+        "delay": 34,
+        "ease": "cubic-bezier(0.2, 0.8, 0.2, 1)",
+        "frames": [
+          {
+            "transform": "translateY(11px)",
+            "opacity": "0.12",
+            "computedOffset": 0
+          },
+          {
+            "transform": "translateY(0px)",
+            "opacity": "1",
+            "computedOffset": 1
+          }
+        ],
+        "width": 576.21875,
+        "pseudo": null
+      },
+      {
+        "node": "msg out",
+        "ms": 308,
+        "delay": 68,
+        "ease": "cubic-bezier(0.2, 0.8, 0.2, 1)",
+        "frames": [
+          {
+            "transform": "translateY(11px)",
+            "opacity": "0.12",
+            "computedOffset": 0
+          },
+          {
+            "transform": "translateY(0px)",
+            "opacity": "1",
+            "computedOffset": 1
+          }
+        ],
+        "width": 576.21875,
+        "pseudo": null
+      },
+      {
+        "node": "msg ",
+        "ms": 308,
+        "delay": 102,
+        "ease": "cubic-bezier(0.2, 0.8, 0.2, 1)",
+        "frames": [
+          {
+            "transform": "translateY(11px)",
+            "opacity": "0.12",
+            "computedOffset": 0
+          },
+          {
+            "transform": "translateY(0px)",
+            "opacity": "1",
+            "computedOffset": 1
+          }
+        ],
+        "width": 576.21875,
+        "pseudo": null
+      },
+      {
+        "node": "navitem active motion-arriving",
+        "ms": 235,
+        "delay": 0,
+        "ease": "cubic-bezier(0.2, 0.8, 0.2, 1)",
+        "frames": [
+          {
+            "transform": "translate(0px, -35px) scaleX(1)",
+            "computedOffset": 0
+          },
+          {
+            "transform": "translate(0px, 0px) scaleX(1)",
+            "computedOffset": 1
+          }
+        ],
+        "width": 194,
+        "pseudo": "::before"
+      }
+    ],
+    "chat": [
+      {
+        "node": "thread",
+        "ms": 178,
+        "delay": 0,
+        "ease": "cubic-bezier(0.2, 0.8, 0.2, 1)",
+        "frames": [
+          {
+            "transform": "translateY(8px)",
+            "opacity": "0.4",
+            "computedOffset": 0
+          },
+          {
+            "transform": "translateY(0px)",
+            "opacity": "1",
+            "computedOffset": 1
+          }
+        ],
+        "width": 616.21875,
+        "pseudo": null
+      },
+      {
+        "node": "bio",
+        "ms": 175,
+        "delay": 0,
+        "ease": "cubic-bezier(0.2, 0.8, 0.2, 1)",
+        "frames": [
+          {
+            "opacity": "0.45",
+            "computedOffset": 0
+          },
+          {
+            "opacity": "1",
+            "computedOffset": 1
+          }
+        ],
+        "width": 301.390625,
+        "pseudo": null
+      },
+      {
+        "node": "comppad",
+        "ms": 145,
+        "delay": 0,
+        "ease": "cubic-bezier(0.2, 0.8, 0.2, 1)",
+        "frames": [
+          {
+            "opacity": "0.6",
+            "computedOffset": 0
+          },
+          {
+            "opacity": "1",
+            "computedOffset": 1
+          }
+        ],
+        "width": 616.21875,
+        "pseudo": null
+      },
+      {
+        "node": "convo selected motion-arriving",
+        "ms": 235,
+        "delay": 0,
+        "ease": "cubic-bezier(0.2, 0.8, 0.2, 1)",
+        "frames": [
+          {
+            "transform": "translate(0px, -90.0312px) scaleX(1)",
+            "computedOffset": 0
+          },
+          {
+            "transform": "translate(0px, 0px) scaleX(1)",
+            "computedOffset": 1
+          }
+        ],
+        "width": 289.390625,
+        "pseudo": "::before"
+      }
+    ],
+    "panel": [
+      {
+        "node": "shade",
+        "ms": 185,
+        "delay": 0,
+        "ease": "cubic-bezier(0.2, 0.8, 0.2, 1)",
+        "frames": [
+          {
+            "opacity": "0",
+            "computedOffset": 0
+          },
+          {
+            "opacity": "1",
+            "computedOffset": 1
+          }
+        ],
+        "width": 1440,
+        "pseudo": null
+      },
+      {
+        "node": "sheet",
+        "ms": 268,
+        "delay": 0,
+        "ease": "cubic-bezier(0.2, 0.8, 0.2, 1)",
+        "frames": [
+          {
+            "transform": "translateX(66px)",
+            "opacity": "0.25",
+            "computedOffset": 0
+          },
+          {
+            "transform": "translateX(0px)",
+            "opacity": "1",
+            "computedOffset": 1
+          }
+        ],
+        "width": 418,
+        "pseudo": null
+      },
+      {
+        "node": "sheetbody",
+        "ms": 240,
+        "delay": 40,
+        "ease": "cubic-bezier(0.2, 0.8, 0.2, 1)",
+        "frames": [
+          {
+            "transform": "translateY(7px)",
+            "opacity": "0.35",
+            "computedOffset": 0
+          },
+          {
+            "transform": "translateY(0px)",
+            "opacity": "1",
+            "computedOffset": 1
+          }
+        ],
+        "width": 416,
+        "pseudo": null
+      },
+      {
+        "node": "I",
+        "ms": 390,
+        "delay": 110,
+        "ease": "cubic-bezier(0.18, 0.93, 0.29, 1.18)",
+        "frames": [
+          {
+            "transform": "scaleY(0.25)",
+            "computedOffset": 0
+          },
+          {
+            "transform": "scaleY(1)",
+            "computedOffset": 1
+          }
+        ],
+        "width": 3.5,
+        "pseudo": null
+      },
+      {
+        "node": "I",
+        "ms": 390,
+        "delay": 165,
+        "ease": "cubic-bezier(0.18, 0.93, 0.29, 1.18)",
+        "frames": [
+          {
+            "transform": "scaleY(0.25)",
+            "computedOffset": 0
+          },
+          {
+            "transform": "scaleY(1)",
+            "computedOffset": 1
+          }
+        ],
+        "width": 3.5,
+        "pseudo": null
+      },
+      {
+        "node": "I",
+        "ms": 390,
+        "delay": 220,
+        "ease": "cubic-bezier(0.18, 0.93, 0.29, 1.18)",
+        "frames": [
+          {
+            "transform": "scaleY(0.25)",
+            "computedOffset": 0
+          },
+          {
+            "transform": "scaleY(1)",
+            "computedOffset": 1
+          }
+        ],
+        "width": 3.5,
+        "pseudo": null
+      },
+      {
+        "node": "I",
+        "ms": 390,
+        "delay": 275,
+        "ease": "cubic-bezier(0.18, 0.93, 0.29, 1.18)",
+        "frames": [
+          {
+            "transform": "scaleY(0.25)",
+            "computedOffset": 0
+          },
+          {
+            "transform": "scaleY(1)",
+            "computedOffset": 1
+          }
+        ],
+        "width": 3.5,
+        "pseudo": null
+      }
+    ],
+    "close": [
+      {
+        "node": "sheet",
+        "ms": 135,
+        "delay": 0,
+        "ease": "cubic-bezier(0.2, 0.8, 0.2, 1)",
+        "frames": [
+          {
+            "transform": "translateX(0px)",
+            "computedOffset": 0
+          },
+          {
+            "transform": "translateX(24px)",
+            "computedOffset": 1
+          }
+        ],
+        "width": 418,
+        "pseudo": null
+      },
+      {
+        "node": "fd-ghost",
+        "ms": 136,
+        "delay": 0,
+        "ease": "ease-out",
+        "frames": [
+          {
+            "opacity": "1",
+            "computedOffset": 0
+          },
+          {
+            "opacity": "0",
+            "computedOffset": 1
+          }
+        ],
+        "width": 1440,
+        "pseudo": null
+      }
+    ],
+    "dark": [],
+    "back": [
+      {
+        "node": "row between headline wrap",
+        "ms": 210,
+        "delay": 0,
+        "ease": "cubic-bezier(0.2, 0.8, 0.2, 1)",
+        "frames": [
+          {
+            "transform": "translateY(6px)",
+            "opacity": "0.4",
+            "computedOffset": 0
+          },
+          {
+            "transform": "translateY(0px)",
+            "opacity": "1",
+            "computedOffset": 1
+          }
+        ],
+        "width": 1173,
+        "pseudo": null
+      },
+      {
+        "node": "metric",
+        "ms": 300,
+        "delay": 0,
+        "ease": "cubic-bezier(0.2, 0.8, 0.2, 1)",
+        "frames": [
+          {
+            "transform": "translateY(10px)",
+            "opacity": "0.18",
+            "computedOffset": 0
+          },
+          {
+            "transform": "translateY(0px)",
+            "opacity": "1",
+            "computedOffset": 1
+          }
+        ],
+        "width": 279.75,
+        "pseudo": null
+      },
+      {
+        "node": "metric",
+        "ms": 300,
+        "delay": 27,
+        "ease": "cubic-bezier(0.2, 0.8, 0.2, 1)",
+        "frames": [
+          {
+            "transform": "translateY(10px)",
+            "opacity": "0.18",
+            "computedOffset": 0
+          },
+          {
+            "transform": "translateY(0px)",
+            "opacity": "1",
+            "computedOffset": 1
+          }
+        ],
+        "width": 279.75,
+        "pseudo": null
+      },
+      {
+        "node": "metric",
+        "ms": 300,
+        "delay": 54,
+        "ease": "cubic-bezier(0.2, 0.8, 0.2, 1)",
+        "frames": [
+          {
+            "transform": "translateY(10px)",
+            "opacity": "0.18",
+            "computedOffset": 0
+          },
+          {
+            "transform": "translateY(0px)",
+            "opacity": "1",
+            "computedOffset": 1
+          }
+        ],
+        "width": 279.75,
+        "pseudo": null
+      },
+      {
+        "node": "metric",
+        "ms": 300,
+        "delay": 81,
+        "ease": "cubic-bezier(0.2, 0.8, 0.2, 1)",
+        "frames": [
+          {
+            "transform": "translateY(10px)",
+            "opacity": "0.18",
+            "computedOffset": 0
+          },
+          {
+            "transform": "translateY(0px)",
+            "opacity": "1",
+            "computedOffset": 1
+          }
+        ],
+        "width": 279.75,
+        "pseudo": null
+      },
+      {
+        "node": "card chartcard",
+        "ms": 300,
+        "delay": 108,
+        "ease": "cubic-bezier(0.2, 0.8, 0.2, 1)",
+        "frames": [
+          {
+            "transform": "translateY(10px)",
+            "opacity": "0.18",
+            "computedOffset": 0
+          },
+          {
+            "transform": "translateY(0px)",
+            "opacity": "1",
+            "computedOffset": 1
+          }
+        ],
+        "width": 776,
+        "pseudo": null
+      },
+      {
+        "node": "card structure",
+        "ms": 300,
+        "delay": 135,
+        "ease": "cubic-bezier(0.2, 0.8, 0.2, 1)",
+        "frames": [
+          {
+            "transform": "translateY(10px)",
+            "opacity": "0.18",
+            "computedOffset": 0
+          },
+          {
+            "transform": "translateY(0px)",
+            "opacity": "1",
+            "computedOffset": 1
+          }
+        ],
+        "width": 379,
+        "pseudo": null
+      },
+      {
+        "node": "card ",
+        "ms": 300,
+        "delay": 150,
+        "ease": "cubic-bezier(0.2, 0.8, 0.2, 1)",
+        "frames": [
+          {
+            "transform": "translateY(10px)",
+            "opacity": "0.18",
+            "computedOffset": 0
+          },
+          {
+            "transform": "translateY(0px)",
+            "opacity": "1",
+            "computedOffset": 1
+          }
+        ],
+        "width": 577.5,
+        "pseudo": null
+      },
+      {
+        "node": "card ",
+        "ms": 300,
+        "delay": 150,
+        "ease": "cubic-bezier(0.2, 0.8, 0.2, 1)",
+        "frames": [
+          {
+            "transform": "translateY(10px)",
+            "opacity": "0.18",
+            "computedOffset": 0
+          },
+          {
+            "transform": "translateY(0px)",
+            "opacity": "1",
+            "computedOffset": 1
+          }
+        ],
+        "width": 577.5,
+        "pseudo": null
+      },
+      {
+        "node": "graph",
+        "ms": 870,
+        "delay": 148,
+        "ease": "cubic-bezier(0.35, 0.03, 0.17, 1)",
+        "frames": [
+          {
+            "clipPath": "inset(-5px 100% -5px -5px)",
+            "computedOffset": 0
+          },
+          {
+            "clipPath": "inset(-5px)",
+            "computedOffset": 1
+          }
+        ],
+        "width": 666,
+        "pseudo": null
+      },
+      {
+        "node": "path",
+        "ms": 620,
+        "delay": 228,
+        "ease": "cubic-bezier(0.2, 0.8, 0.2, 1)",
+        "frames": [
+          {
+            "opacity": "0.08",
+            "computedOffset": 0
+          },
+          {
+            "opacity": "1",
+            "computedOffset": 1
+          }
+        ],
+        "width": 666,
+        "pseudo": null
+      },
+      {
+        "node": "I",
+        "ms": 240,
+        "delay": 718,
+        "ease": "cubic-bezier(0.18, 0.93, 0.29, 1.18)",
+        "frames": [
+          {
+            "opacity": "0",
+            "scale": "0.4",
+            "computedOffset": 0
+          },
+          {
+            "opacity": "1",
+            "scale": "1",
+            "computedOffset": 1
+          }
+        ],
+        "width": 4,
+        "pseudo": null
+      },
+      {
+        "node": "circle",
+        "ms": 910,
+        "delay": 148,
+        "ease": "cubic-bezier(0.35, 0.02, 0.15, 1)",
+        "frames": [
+          {
+            "strokeDasharray": "0, 100",
+            "computedOffset": 0
+          },
+          {
+            "strokeDasharray": "67.2779, 100",
+            "computedOffset": 1
+          }
+        ],
+        "width": 123.51318359375,
+        "pseudo": null
+      },
+      {
+        "node": "circle",
+        "ms": 910,
+        "delay": 148,
+        "ease": "cubic-bezier(0.35, 0.02, 0.15, 1)",
+        "frames": [
+          {
+            "strokeDasharray": "0, 100",
+            "computedOffset": 0
+          },
+          {
+            "strokeDasharray": "21.6586, 100",
+            "computedOffset": 1
+          }
+        ],
+        "width": 123.51318359375,
+        "pseudo": null
+      },
+      {
+        "node": "circle",
+        "ms": 910,
+        "delay": 148,
+        "ease": "cubic-bezier(0.35, 0.02, 0.15, 1)",
+        "frames": [
+          {
+            "strokeDasharray": "0, 100",
+            "computedOffset": 0
+          },
+          {
+            "strokeDasharray": "4.17911, 100",
+            "computedOffset": 1
+          }
+        ],
+        "width": 123.51318359375,
+        "pseudo": null
+      },
+      {
+        "node": "circle",
+        "ms": 910,
+        "delay": 148,
+        "ease": "cubic-bezier(0.35, 0.02, 0.15, 1)",
+        "frames": [
+          {
+            "strokeDasharray": "0, 100",
+            "computedOffset": 0
+          },
+          {
+            "strokeDasharray": "2.88433, 100",
+            "computedOffset": 1
+          }
+        ],
+        "width": 123.51318359375,
+        "pseudo": null
+      },
+      {
+        "node": "DIV",
+        "ms": 320,
+        "delay": 198,
+        "ease": "cubic-bezier(0.2, 0.8, 0.2, 1)",
+        "frames": [
+          {
+            "transform": "translateY(5px)",
+            "opacity": "0.3",
+            "computedOffset": 0
+          },
+          {
+            "transform": "translateY(0px)",
+            "opacity": "1",
+            "computedOffset": 1
+          }
+        ],
+        "width": 58.90625,
+        "pseudo": null
+      },
+      {
+        "node": "spark",
+        "ms": 585,
+        "delay": 148,
+        "ease": "cubic-bezier(0.2, 0.8, 0.2, 1)",
+        "frames": [
+          {
+            "clipPath": "inset(-4px 100% -4px -4px)",
+            "computedOffset": 0
+          },
+          {
+            "clipPath": "inset(-4px)",
+            "computedOffset": 1
+          }
+        ],
+        "width": 94.421875,
+        "pseudo": null
+      },
+      {
+        "node": "spark",
+        "ms": 585,
+        "delay": 186,
+        "ease": "cubic-bezier(0.2, 0.8, 0.2, 1)",
+        "frames": [
+          {
+            "clipPath": "inset(-4px 100% -4px -4px)",
+            "computedOffset": 0
+          },
+          {
+            "clipPath": "inset(-4px)",
+            "computedOffset": 1
+          }
+        ],
+        "width": 94.421875,
+        "pseudo": null
+      },
+      {
+        "node": "spark",
+        "ms": 585,
+        "delay": 224,
+        "ease": "cubic-bezier(0.2, 0.8, 0.2, 1)",
+        "frames": [
+          {
+            "clipPath": "inset(-4px 100% -4px -4px)",
+            "computedOffset": 0
+          },
+          {
+            "clipPath": "inset(-4px)",
+            "computedOffset": 1
+          }
+        ],
+        "width": 94.421875,
+        "pseudo": null
+      },
+      {
+        "node": "spark",
+        "ms": 585,
+        "delay": 262,
+        "ease": "cubic-bezier(0.2, 0.8, 0.2, 1)",
+        "frames": [
+          {
+            "clipPath": "inset(-4px 100% -4px -4px)",
+            "computedOffset": 0
+          },
+          {
+            "clipPath": "inset(-4px)",
+            "computedOffset": 1
+          }
+        ],
+        "width": 94.421875,
+        "pseudo": null
+      },
+      {
+        "node": "navitem active motion-arriving",
+        "ms": 235,
+        "delay": 0,
+        "ease": "cubic-bezier(0.2, 0.8, 0.2, 1)",
+        "frames": [
+          {
+            "transform": "translate(0px, 35px) scaleX(1)",
+            "computedOffset": 0
+          },
+          {
+            "transform": "translate(0px, 0px) scaleX(1)",
+            "computedOffset": 1
+          }
+        ],
+        "width": 194,
+        "pseudo": "::before"
+      }
+    ],
+    "light": []
+  },
+  "right": {
+    "home": [
+      {
+        "node": "navitem active",
+        "ms": 235.00000000000003,
+        "delay": 0,
+        "ease": "linear",
+        "frames": [
+          {
+            "transform": "translateY(7px)",
+            "opacity": "0.2",
+            "computedOffset": 0
+          },
+          {
+            "transform": "none",
+            "opacity": "1",
+            "computedOffset": 1
+          }
+        ],
+        "width": 194,
+        "pseudo": null
+      },
+      {
+        "node": "row between headline wrap",
+        "ms": 300,
+        "delay": 0,
+        "ease": "linear",
+        "frames": [
+          {
+            "transform": "translateY(7px)",
+            "opacity": "0.2",
+            "computedOffset": 0
+          },
+          {
+            "transform": "none",
+            "opacity": "1",
+            "computedOffset": 1
+          }
+        ],
+        "width": 1173,
+        "pseudo": null
+      },
+      {
+        "node": "graphpath",
+        "ms": 870,
+        "delay": 0,
+        "ease": "linear",
+        "frames": [
+          {
+            "computedOffset": 0
+          },
+          {
+            "computedOffset": 1
+          }
+        ],
+        "width": 666,
+        "pseudo": null
+      },
+      {
+        "node": "dashboard",
+        "ms": 300,
+        "delay": 0,
+        "ease": "linear",
+        "frames": [
+          {
+            "transform": "translateY(7px)",
+            "opacity": "0.2",
+            "computedOffset": 0
+          },
+          {
+            "transform": "none",
+            "opacity": "1",
+            "computedOffset": 1
+          }
+        ],
+        "width": 1173,
+        "pseudo": null
+      }
+    ],
+    "inbox": [
+      {
+        "node": "navitem active",
+        "ms": 235.00000000000003,
+        "delay": 0,
+        "ease": "linear",
+        "frames": [
+          {
+            "transform": "translateY(7px)",
+            "opacity": "0.2",
+            "computedOffset": 0
+          },
+          {
+            "transform": "none",
+            "opacity": "1",
+            "computedOffset": 1
+          }
+        ],
+        "width": 194,
+        "pseudo": null
+      },
+      {
+        "node": "chatroot",
+        "ms": 300,
+        "delay": 0,
+        "ease": "linear",
+        "frames": [
+          {
+            "transform": "translateY(7px)",
+            "opacity": "0.2",
+            "computedOffset": 0
+          },
+          {
+            "transform": "none",
+            "opacity": "1",
+            "computedOffset": 1
+          }
+        ],
+        "width": 1221,
+        "pseudo": null
+      }
+    ],
+    "chat": [],
+    "panel": [
+      {
+        "node": "sheet",
+        "ms": 268,
+        "delay": 0,
+        "ease": "linear",
+        "frames": [
+          {
+            "transform": "translate(100%)",
+            "computedOffset": 0
+          },
+          {
+            "transform": "none",
+            "computedOffset": 1
+          }
+        ],
+        "width": 418,
+        "pseudo": null
+      }
+    ],
+    "close": [],
+    "dark": [],
+    "back": [
+      {
+        "node": "navitem active",
+        "ms": 235.00000000000003,
+        "delay": 0,
+        "ease": "linear",
+        "frames": [
+          {
+            "transform": "translateY(7px)",
+            "opacity": "0.2",
+            "computedOffset": 0
+          },
+          {
+            "transform": "none",
+            "opacity": "1",
+            "computedOffset": 1
+          }
+        ],
+        "width": 194,
+        "pseudo": null
+      },
+      {
+        "node": "row between headline wrap",
+        "ms": 300,
+        "delay": 0,
+        "ease": "linear",
+        "frames": [
+          {
+            "transform": "translateY(7px)",
+            "opacity": "0.2",
+            "computedOffset": 0
+          },
+          {
+            "transform": "none",
+            "opacity": "1",
+            "computedOffset": 1
+          }
+        ],
+        "width": 1173,
+        "pseudo": null
+      },
+      {
+        "node": "graphpath",
+        "ms": 870,
+        "delay": 0,
+        "ease": "linear",
+        "frames": [
+          {
+            "computedOffset": 0
+          },
+          {
+            "computedOffset": 1
+          }
+        ],
+        "width": 666,
+        "pseudo": null
+      },
+      {
+        "node": "dashboard",
+        "ms": 300,
+        "delay": 0,
+        "ease": "linear",
+        "frames": [
+          {
+            "transform": "translateY(7px)",
+            "opacity": "0.2",
+            "computedOffset": 0
+          },
+          {
+            "transform": "none",
+            "opacity": "1",
+            "computedOffset": 1
+          }
+        ],
+        "width": 1173,
+        "pseudo": null
+      }
+    ],
+    "light": []
+  }
+}
