@@ -1,0 +1,11 @@
+*
+!apps
+!packages
+!db
+!ops
+!package*.json
+!tsconfig*.json
+!spec/Fandem-MVP/fixtures
+!spec/Fandem-MVP/design/assets
+**/dist
+**/node_modules

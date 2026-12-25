@@ -1,0 +1,13 @@
+mark 0 restricted routes redirected to /home
+320 720 task assigned, focus returned, analytics → sale → register, themes OK
+390 844 task assigned, focus returned, analytics → sale → register, themes OK
+768 1024 task assigned, focus returned, analytics → sale → register, themes OK
+1366 768 task assigned, focus returned, analytics → sale → register, themes OK
+1440 900 task assigned, focus returned, analytics → sale → register, themes OK
+1920 1080 task assigned, focus returned, analytics → sale → register, themes OK
+nika 1 restricted routes redirected to /home
+sasha 9 restricted routes redirected to /home
+lera 9 restricted routes redirected to /home
+ira 10 restricted routes redirected to /home
+mia 10 restricted routes redirected to /home
+FD-T09,33,36,37 OK

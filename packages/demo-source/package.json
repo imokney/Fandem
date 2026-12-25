@@ -1,0 +1,6 @@
+{
+  "name": "@fandem/demo-source",
+  "private": true,
+  "type": "module",
+  "dependencies": {}
+}

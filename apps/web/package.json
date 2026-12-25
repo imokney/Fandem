@@ -1,0 +1,12 @@
+{
+  "name": "@fandem/web",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "react": "^19.2",
+    "react-dom": "^19.2",
+    "react-router-dom": "^7.9",
+    "@tanstack/react-query": "^5.90",
+    "lucide-react": "^0.552.0"
+  }
+}

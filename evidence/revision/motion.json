@@ -1,0 +1,2752 @@
+{
+  "left": {
+    "home": [
+      {
+        "node": "svg",
+        "ms": 410,
+        "delay": 0,
+        "ease": "cubic-bezier(0.18, 0.93, 0.29, 1.18)",
+        "frames": [
+          {
+            "transform": "translate(-4px, 4px) scale(0.83)",
+            "opacity": "0.4",
+            "computedOffset": 0
+          },
+          {
+            "transform": "translate(0px, 0px) scale(1)",
+            "opacity": "1",
+            "computedOffset": 1
+          }
+        ],
+        "width": 24.900001525878906,
+        "pseudo": null
+      },
+      {
+        "widgets": [
+          151,
+          151,
+          151,
+          151,
+          299,
+          299,
+          666,
+          666,
+          1030.8125
+        ],
+        "node": "row between headline wrap",
+        "ms": 210,
+        "delay": 0,
+        "ease": "cubic-bezier(0.2, 0.8, 0.2, 1)",
+        "frames": [
+          {
+            "transform": "translateY(6px)",
+            "opacity": "0.4",
+            "computedOffset": 0
+          },
+          {
+            "transform": "translateY(0px)",
+            "opacity": "1",
+            "computedOffset": 1
+          }
+        ],
+        "width": 1173,
+        "pseudo": null
+      },
+      {
+        "widgetIndex": 0,
+        "node": "metric",
+        "ms": 300,
+        "delay": 0,
+        "ease": "cubic-bezier(0.2, 0.8, 0.2, 1)",
+        "frames": [
+          {
+            "transform": "translateY(10px)",
+            "opacity": "0.18",
+            "computedOffset": 0
+          },
+          {
+            "transform": "translateY(0px)",
+            "opacity": "1",
+            "computedOffset": 1
+          }
+        ],
+        "width": 279.75,
+        "pseudo": null
+      },
+      {
+        "widgetIndex": 1,
+        "node": "metric",
+        "ms": 300,
+        "delay": 27,
+        "ease": "cubic-bezier(0.2, 0.8, 0.2, 1)",
+        "frames": [
+          {
+            "transform": "translateY(10px)",
+            "opacity": "0.18",
+            "computedOffset": 0
+          },
+          {
+            "transform": "translateY(0px)",
+            "opacity": "1",
+            "computedOffset": 1
+          }
+        ],
+        "width": 279.75,
+        "pseudo": null
+      },
+      {
+        "widgetIndex": 2,
+        "node": "metric",
+        "ms": 300,
+        "delay": 54,
+        "ease": "cubic-bezier(0.2, 0.8, 0.2, 1)",
+        "frames": [
+          {
+            "transform": "translateY(10px)",
+            "opacity": "0.18",
+            "computedOffset": 0
+          },
+          {
+            "transform": "translateY(0px)",
+            "opacity": "1",
+            "computedOffset": 1
+          }
+        ],
+        "width": 279.75,
+        "pseudo": null
+      },
+      {
+        "widgetIndex": 3,
+        "node": "metric",
+        "ms": 300,
+        "delay": 81,
+        "ease": "cubic-bezier(0.2, 0.8, 0.2, 1)",
+        "frames": [
+          {
+            "transform": "translateY(10px)",
+            "opacity": "0.18",
+            "computedOffset": 0
+          },
+          {
+            "transform": "translateY(0px)",
+            "opacity": "1",
+            "computedOffset": 1
+          }
+        ],
+        "width": 279.75,
+        "pseudo": null
+      },
+      {
+        "widgetIndex": 4,
+        "node": "card chartcard",
+        "ms": 300,
+        "delay": 108,
+        "ease": "cubic-bezier(0.2, 0.8, 0.2, 1)",
+        "frames": [
+          {
+            "transform": "translateY(10px)",
+            "opacity": "0.18",
+            "computedOffset": 0
+          },
+          {
+            "transform": "translateY(0px)",
+            "opacity": "1",
+            "computedOffset": 1
+          }
+        ],
+        "width": 776,
+        "pseudo": null
+      },
+      {
+        "widgetIndex": 5,
+        "node": "card structure",
+        "ms": 300,
+        "delay": 135,
+        "ease": "cubic-bezier(0.2, 0.8, 0.2, 1)",
+        "frames": [
+          {
+            "transform": "translateY(10px)",
+            "opacity": "0.18",
+            "computedOffset": 0
+          },
+          {
+            "transform": "translateY(0px)",
+            "opacity": "1",
+            "computedOffset": 1
+          }
+        ],
+        "width": 379,
+        "pseudo": null
+      },
+      {
+        "widgetIndex": 6,
+        "node": "card ",
+        "ms": 300,
+        "delay": 150,
+        "ease": "cubic-bezier(0.2, 0.8, 0.2, 1)",
+        "frames": [
+          {
+            "transform": "translateY(10px)",
+            "opacity": "0.18",
+            "computedOffset": 0
+          },
+          {
+            "transform": "translateY(0px)",
+            "opacity": "1",
+            "computedOffset": 1
+          }
+        ],
+        "width": 577.5,
+        "pseudo": null
+      },
+      {
+        "widgetIndex": 7,
+        "node": "card ",
+        "ms": 300,
+        "delay": 150,
+        "ease": "cubic-bezier(0.2, 0.8, 0.2, 1)",
+        "frames": [
+          {
+            "transform": "translateY(10px)",
+            "opacity": "0.18",
+            "computedOffset": 0
+          },
+          {
+            "transform": "translateY(0px)",
+            "opacity": "1",
+            "computedOffset": 1
+          }
+        ],
+        "width": 577.5,
+        "pseudo": null
+      },
+      {
+        "node": "graph",
+        "ms": 870,
+        "delay": 148,
+        "ease": "cubic-bezier(0.35, 0.03, 0.17, 1)",
+        "frames": [
+          {
+            "clipPath": "inset(-5px 100% -5px -5px)",
+            "computedOffset": 0
+          },
+          {
+            "clipPath": "inset(-5px)",
+            "computedOffset": 1
+          }
+        ],
+        "width": 666,
+        "pseudo": null
+      },
+      {
+        "node": "path",
+        "ms": 620,
+        "delay": 228,
+        "ease": "cubic-bezier(0.2, 0.8, 0.2, 1)",
+        "frames": [
+          {
+            "opacity": "0.08",
+            "computedOffset": 0
+          },
+          {
+            "opacity": "1",
+            "computedOffset": 1
+          }
+        ],
+        "width": 666,
+        "pseudo": null
+      },
+      {
+        "node": "I",
+        "ms": 240,
+        "delay": 718,
+        "ease": "cubic-bezier(0.18, 0.93, 0.29, 1.18)",
+        "frames": [
+          {
+            "opacity": "0",
+            "scale": "0.4",
+            "computedOffset": 0
+          },
+          {
+            "opacity": "1",
+            "scale": "1",
+            "computedOffset": 1
+          }
+        ],
+        "width": 4,
+        "pseudo": null
+      },
+      {
+        "node": "circle",
+        "ms": 910,
+        "delay": 148,
+        "ease": "cubic-bezier(0.35, 0.02, 0.15, 1)",
+        "frames": [
+          {
+            "strokeDasharray": "0, 100",
+            "computedOffset": 0
+          },
+          {
+            "strokeDasharray": "67.2779, 100",
+            "computedOffset": 1
+          }
+        ],
+        "width": 123.51318359375,
+        "pseudo": null
+      },
+      {
+        "node": "circle",
+        "ms": 910,
+        "delay": 148,
+        "ease": "cubic-bezier(0.35, 0.02, 0.15, 1)",
+        "frames": [
+          {
+            "strokeDasharray": "0, 100",
+            "computedOffset": 0
+          },
+          {
+            "strokeDasharray": "21.6586, 100",
+            "computedOffset": 1
+          }
+        ],
+        "width": 123.51318359375,
+        "pseudo": null
+      },
+      {
+        "node": "circle",
+        "ms": 910,
+        "delay": 148,
+        "ease": "cubic-bezier(0.35, 0.02, 0.15, 1)",
+        "frames": [
+          {
+            "strokeDasharray": "0, 100",
+            "computedOffset": 0
+          },
+          {
+            "strokeDasharray": "4.17911, 100",
+            "computedOffset": 1
+          }
+        ],
+        "width": 123.51318359375,
+        "pseudo": null
+      },
+      {
+        "node": "circle",
+        "ms": 910,
+        "delay": 148,
+        "ease": "cubic-bezier(0.35, 0.02, 0.15, 1)",
+        "frames": [
+          {
+            "strokeDasharray": "0, 100",
+            "computedOffset": 0
+          },
+          {
+            "strokeDasharray": "2.88433, 100",
+            "computedOffset": 1
+          }
+        ],
+        "width": 123.51318359375,
+        "pseudo": null
+      },
+      {
+        "node": "DIV",
+        "ms": 320,
+        "delay": 198,
+        "ease": "cubic-bezier(0.2, 0.8, 0.2, 1)",
+        "frames": [
+          {
+            "transform": "translateY(5px)",
+            "opacity": "0.3",
+            "computedOffset": 0
+          },
+          {
+            "transform": "translateY(0px)",
+            "opacity": "1",
+            "computedOffset": 1
+          }
+        ],
+        "width": 58.90625,
+        "pseudo": null
+      },
+      {
+        "node": "spark",
+        "ms": 585,
+        "delay": 148,
+        "ease": "cubic-bezier(0.2, 0.8, 0.2, 1)",
+        "frames": [
+          {
+            "clipPath": "inset(-4px 100% -4px -4px)",
+            "computedOffset": 0
+          },
+          {
+            "clipPath": "inset(-4px)",
+            "computedOffset": 1
+          }
+        ],
+        "width": 94.421875,
+        "pseudo": null
+      },
+      {
+        "node": "spark",
+        "ms": 585,
+        "delay": 186,
+        "ease": "cubic-bezier(0.2, 0.8, 0.2, 1)",
+        "frames": [
+          {
+            "clipPath": "inset(-4px 100% -4px -4px)",
+            "computedOffset": 0
+          },
+          {
+            "clipPath": "inset(-4px)",
+            "computedOffset": 1
+          }
+        ],
+        "width": 94.421875,
+        "pseudo": null
+      },
+      {
+        "node": "spark",
+        "ms": 585,
+        "delay": 224,
+        "ease": "cubic-bezier(0.2, 0.8, 0.2, 1)",
+        "frames": [
+          {
+            "clipPath": "inset(-4px 100% -4px -4px)",
+            "computedOffset": 0
+          },
+          {
+            "clipPath": "inset(-4px)",
+            "computedOffset": 1
+          }
+        ],
+        "width": 94.421875,
+        "pseudo": null
+      },
+      {
+        "node": "spark",
+        "ms": 585,
+        "delay": 262,
+        "ease": "cubic-bezier(0.2, 0.8, 0.2, 1)",
+        "frames": [
+          {
+            "clipPath": "inset(-4px 100% -4px -4px)",
+            "computedOffset": 0
+          },
+          {
+            "clipPath": "inset(-4px)",
+            "computedOffset": 1
+          }
+        ],
+        "width": 94.421875,
+        "pseudo": null
+      }
+    ],
+    "inbox": [
+      {
+        "node": "queue",
+        "ms": 248,
+        "delay": 0,
+        "ease": "cubic-bezier(0.2, 0.8, 0.2, 1)",
+        "frames": [
+          {
+            "transform": "translateY(7px)",
+            "opacity": "0.36",
+            "computedOffset": 0
+          },
+          {
+            "transform": "translateY(0px)",
+            "opacity": "1",
+            "computedOffset": 1
+          }
+        ],
+        "width": 302.390625,
+        "pseudo": null
+      },
+      {
+        "node": "conversation",
+        "ms": 248,
+        "delay": 23,
+        "ease": "cubic-bezier(0.2, 0.8, 0.2, 1)",
+        "frames": [
+          {
+            "transform": "translateY(7px)",
+            "opacity": "0.36",
+            "computedOffset": 0
+          },
+          {
+            "transform": "translateY(0px)",
+            "opacity": "1",
+            "computedOffset": 1
+          }
+        ],
+        "width": 616.21875,
+        "pseudo": null
+      },
+      {
+        "node": "inspector",
+        "ms": 248,
+        "delay": 46,
+        "ease": "cubic-bezier(0.2, 0.8, 0.2, 1)",
+        "frames": [
+          {
+            "transform": "translateY(7px)",
+            "opacity": "0.36",
+            "computedOffset": 0
+          },
+          {
+            "transform": "translateY(0px)",
+            "opacity": "1",
+            "computedOffset": 1
+          }
+        ],
+        "width": 302.390625,
+        "pseudo": null
+      },
+      {
+        "node": "msg ",
+        "ms": 308,
+        "delay": 0,
+        "ease": "cubic-bezier(0.2, 0.8, 0.2, 1)",
+        "frames": [
+          {
+            "transform": "translateY(11px)",
+            "opacity": "0.12",
+            "computedOffset": 0
+          },
+          {
+            "transform": "translateY(0px)",
+            "opacity": "1",
+            "computedOffset": 1
+          }
+        ],
+        "width": 576.21875,
+        "pseudo": null
+      },
+      {
+        "node": "msg out",
+        "ms": 308,
+        "delay": 34,
+        "ease": "cubic-bezier(0.2, 0.8, 0.2, 1)",
+        "frames": [
+          {
+            "transform": "translateY(11px)",
+            "opacity": "0.12",
+            "computedOffset": 0
+          },
+          {
+            "transform": "translateY(0px)",
+            "opacity": "1",
+            "computedOffset": 1
+          }
+        ],
+        "width": 576.21875,
+        "pseudo": null
+      },
+      {
+        "node": "msg out",
+        "ms": 308,
+        "delay": 68,
+        "ease": "cubic-bezier(0.2, 0.8, 0.2, 1)",
+        "frames": [
+          {
+            "transform": "translateY(11px)",
+            "opacity": "0.12",
+            "computedOffset": 0
+          },
+          {
+            "transform": "translateY(0px)",
+            "opacity": "1",
+            "computedOffset": 1
+          }
+        ],
+        "width": 576.21875,
+        "pseudo": null
+      },
+      {
+        "node": "msg ",
+        "ms": 308,
+        "delay": 102,
+        "ease": "cubic-bezier(0.2, 0.8, 0.2, 1)",
+        "frames": [
+          {
+            "transform": "translateY(11px)",
+            "opacity": "0.12",
+            "computedOffset": 0
+          },
+          {
+            "transform": "translateY(0px)",
+            "opacity": "1",
+            "computedOffset": 1
+          }
+        ],
+        "width": 576.21875,
+        "pseudo": null
+      },
+      {
+        "node": "navitem active motion-arriving",
+        "ms": 235,
+        "delay": 0,
+        "ease": "cubic-bezier(0.2, 0.8, 0.2, 1)",
+        "frames": [
+          {
+            "transform": "translate(0px, -35px) scaleX(1)",
+            "computedOffset": 0
+          },
+          {
+            "transform": "translate(0px, 0px) scaleX(1)",
+            "computedOffset": 1
+          }
+        ],
+        "width": 194,
+        "pseudo": "::before"
+      }
+    ],
+    "chat": [
+      {
+        "samples": [
+          {
+            "opacity": "0.4",
+            "transform": "matrix(1, 0, 0, 1, 0, 8)",
+            "progress": 0
+          },
+          {
+            "opacity": "0.967648",
+            "transform": "matrix(1, 0, 0, 1, 0, 0.431364)",
+            "progress": 0.9460794615293411
+          },
+          {
+            "opacity": "1",
+            "transform": "matrix(1, 0, 0, 1, 0, 8.33351e-11)",
+            "progress": 0.9999999999895831
+          }
+        ],
+        "node": "thread",
+        "ms": 178,
+        "delay": 0,
+        "ease": "cubic-bezier(0.2, 0.8, 0.2, 1)",
+        "frames": [
+          {
+            "transform": "translateY(8px)",
+            "opacity": "0.4",
+            "computedOffset": 0
+          },
+          {
+            "transform": "translateY(0px)",
+            "opacity": "1",
+            "computedOffset": 1
+          }
+        ],
+        "width": 616.21875,
+        "pseudo": null
+      },
+      {
+        "node": "bio",
+        "ms": 175,
+        "delay": 0,
+        "ease": "cubic-bezier(0.2, 0.8, 0.2, 1)",
+        "frames": [
+          {
+            "opacity": "0.45",
+            "computedOffset": 0
+          },
+          {
+            "opacity": "1",
+            "computedOffset": 1
+          }
+        ],
+        "width": 301.390625,
+        "pseudo": null
+      },
+      {
+        "node": "comppad",
+        "ms": 145,
+        "delay": 0,
+        "ease": "cubic-bezier(0.2, 0.8, 0.2, 1)",
+        "frames": [
+          {
+            "opacity": "0.6",
+            "computedOffset": 0
+          },
+          {
+            "opacity": "1",
+            "computedOffset": 1
+          }
+        ],
+        "width": 616.21875,
+        "pseudo": null
+      },
+      {
+        "node": "convo selected motion-arriving",
+        "ms": 235,
+        "delay": 0,
+        "ease": "cubic-bezier(0.2, 0.8, 0.2, 1)",
+        "frames": [
+          {
+            "transform": "translate(0px, -90.0312px) scaleX(1)",
+            "computedOffset": 0
+          },
+          {
+            "transform": "translate(0px, 0px) scaleX(1)",
+            "computedOffset": 1
+          }
+        ],
+        "width": 289.390625,
+        "pseudo": "::before"
+      }
+    ],
+    "panel": [
+      {
+        "node": "shade",
+        "ms": 185,
+        "delay": 0,
+        "ease": "cubic-bezier(0.2, 0.8, 0.2, 1)",
+        "frames": [
+          {
+            "opacity": "0",
+            "computedOffset": 0
+          },
+          {
+            "opacity": "1",
+            "computedOffset": 1
+          }
+        ],
+        "width": 1440,
+        "pseudo": null
+      },
+      {
+        "samples": [
+          {
+            "opacity": "0.25",
+            "transform": "matrix(1, 0, 0, 1, 66, 0)",
+            "progress": 0
+          },
+          {
+            "opacity": "0.95956",
+            "transform": "matrix(1, 0, 0, 1, 3.55876, 0)",
+            "progress": 0.9460794615293411
+          },
+          {
+            "opacity": "1",
+            "transform": "matrix(1, 0, 0, 1, 6.87507e-10, 0)",
+            "progress": 0.9999999999895832
+          }
+        ],
+        "node": "sheet",
+        "ms": 268,
+        "delay": 0,
+        "ease": "cubic-bezier(0.2, 0.8, 0.2, 1)",
+        "frames": [
+          {
+            "transform": "translateX(66px)",
+            "opacity": "0.25",
+            "computedOffset": 0
+          },
+          {
+            "transform": "translateX(0px)",
+            "opacity": "1",
+            "computedOffset": 1
+          }
+        ],
+        "width": 418,
+        "pseudo": null
+      },
+      {
+        "node": "sheetbody",
+        "ms": 240,
+        "delay": 40,
+        "ease": "cubic-bezier(0.2, 0.8, 0.2, 1)",
+        "frames": [
+          {
+            "transform": "translateY(7px)",
+            "opacity": "0.35",
+            "computedOffset": 0
+          },
+          {
+            "transform": "translateY(0px)",
+            "opacity": "1",
+            "computedOffset": 1
+          }
+        ],
+        "width": 416,
+        "pseudo": null
+      },
+      {
+        "node": "I",
+        "ms": 390,
+        "delay": 110,
+        "ease": "cubic-bezier(0.18, 0.93, 0.29, 1.18)",
+        "frames": [
+          {
+            "transform": "scaleY(0.25)",
+            "computedOffset": 0
+          },
+          {
+            "transform": "scaleY(1)",
+            "computedOffset": 1
+          }
+        ],
+        "width": 3.5,
+        "pseudo": null
+      },
+      {
+        "node": "I",
+        "ms": 390,
+        "delay": 165,
+        "ease": "cubic-bezier(0.18, 0.93, 0.29, 1.18)",
+        "frames": [
+          {
+            "transform": "scaleY(0.25)",
+            "computedOffset": 0
+          },
+          {
+            "transform": "scaleY(1)",
+            "computedOffset": 1
+          }
+        ],
+        "width": 3.5,
+        "pseudo": null
+      },
+      {
+        "node": "I",
+        "ms": 390,
+        "delay": 220,
+        "ease": "cubic-bezier(0.18, 0.93, 0.29, 1.18)",
+        "frames": [
+          {
+            "transform": "scaleY(0.25)",
+            "computedOffset": 0
+          },
+          {
+            "transform": "scaleY(1)",
+            "computedOffset": 1
+          }
+        ],
+        "width": 3.5,
+        "pseudo": null
+      },
+      {
+        "node": "I",
+        "ms": 390,
+        "delay": 275,
+        "ease": "cubic-bezier(0.18, 0.93, 0.29, 1.18)",
+        "frames": [
+          {
+            "transform": "scaleY(0.25)",
+            "computedOffset": 0
+          },
+          {
+            "transform": "scaleY(1)",
+            "computedOffset": 1
+          }
+        ],
+        "width": 3.5,
+        "pseudo": null
+      }
+    ],
+    "close": [
+      {
+        "samples": [
+          {
+            "opacity": "1",
+            "transform": "matrix(1, 0, 0, 1, 0, 0)",
+            "progress": 0
+          },
+          {
+            "opacity": "1",
+            "transform": "matrix(1, 0, 0, 1, 22.7059, 0)",
+            "progress": 0.9460794615293411
+          },
+          {
+            "opacity": "1",
+            "transform": "matrix(1, 0, 0, 1, 24, 0)",
+            "progress": 0.9999999999895831
+          }
+        ],
+        "node": "sheet",
+        "ms": 135,
+        "delay": 0,
+        "ease": "cubic-bezier(0.2, 0.8, 0.2, 1)",
+        "frames": [
+          {
+            "transform": "translateX(0px)",
+            "computedOffset": 0
+          },
+          {
+            "transform": "translateX(24px)",
+            "computedOffset": 1
+          }
+        ],
+        "width": 418,
+        "pseudo": null
+      },
+      {
+        "samples": [
+          {
+            "opacity": "1",
+            "transform": "none",
+            "progress": 0
+          },
+          {
+            "opacity": "0.315357",
+            "transform": "none",
+            "progress": 0.6846432657346383
+          },
+          {
+            "opacity": "1.88962e-10",
+            "transform": "none",
+            "progress": 0.9999999998110378
+          }
+        ],
+        "node": "fd-ghost",
+        "ms": 136,
+        "delay": 0,
+        "ease": "ease-out",
+        "frames": [
+          {
+            "opacity": "1",
+            "computedOffset": 0
+          },
+          {
+            "opacity": "0",
+            "computedOffset": 1
+          }
+        ],
+        "width": 1440,
+        "pseudo": null
+      }
+    ],
+    "dark": [],
+    "back": [
+      {
+        "widgets": [
+          151,
+          151,
+          151,
+          151,
+          299,
+          299,
+          666,
+          666,
+          1030.8125
+        ],
+        "node": "row between headline wrap",
+        "ms": 210,
+        "delay": 0,
+        "ease": "cubic-bezier(0.2, 0.8, 0.2, 1)",
+        "frames": [
+          {
+            "transform": "translateY(6px)",
+            "opacity": "0.4",
+            "computedOffset": 0
+          },
+          {
+            "transform": "translateY(0px)",
+            "opacity": "1",
+            "computedOffset": 1
+          }
+        ],
+        "width": 1173,
+        "pseudo": null
+      },
+      {
+        "widgetIndex": 0,
+        "node": "metric",
+        "ms": 300,
+        "delay": 0,
+        "ease": "cubic-bezier(0.2, 0.8, 0.2, 1)",
+        "frames": [
+          {
+            "transform": "translateY(10px)",
+            "opacity": "0.18",
+            "computedOffset": 0
+          },
+          {
+            "transform": "translateY(0px)",
+            "opacity": "1",
+            "computedOffset": 1
+          }
+        ],
+        "width": 279.75,
+        "pseudo": null
+      },
+      {
+        "widgetIndex": 1,
+        "node": "metric",
+        "ms": 300,
+        "delay": 27,
+        "ease": "cubic-bezier(0.2, 0.8, 0.2, 1)",
+        "frames": [
+          {
+            "transform": "translateY(10px)",
+            "opacity": "0.18",
+            "computedOffset": 0
+          },
+          {
+            "transform": "translateY(0px)",
+            "opacity": "1",
+            "computedOffset": 1
+          }
+        ],
+        "width": 279.75,
+        "pseudo": null
+      },
+      {
+        "widgetIndex": 2,
+        "node": "metric",
+        "ms": 300,
+        "delay": 54,
+        "ease": "cubic-bezier(0.2, 0.8, 0.2, 1)",
+        "frames": [
+          {
+            "transform": "translateY(10px)",
+            "opacity": "0.18",
+            "computedOffset": 0
+          },
+          {
+            "transform": "translateY(0px)",
+            "opacity": "1",
+            "computedOffset": 1
+          }
+        ],
+        "width": 279.75,
+        "pseudo": null
+      },
+      {
+        "widgetIndex": 3,
+        "node": "metric",
+        "ms": 300,
+        "delay": 81,
+        "ease": "cubic-bezier(0.2, 0.8, 0.2, 1)",
+        "frames": [
+          {
+            "transform": "translateY(10px)",
+            "opacity": "0.18",
+            "computedOffset": 0
+          },
+          {
+            "transform": "translateY(0px)",
+            "opacity": "1",
+            "computedOffset": 1
+          }
+        ],
+        "width": 279.75,
+        "pseudo": null
+      },
+      {
+        "widgetIndex": 4,
+        "node": "card chartcard",
+        "ms": 300,
+        "delay": 108,
+        "ease": "cubic-bezier(0.2, 0.8, 0.2, 1)",
+        "frames": [
+          {
+            "transform": "translateY(10px)",
+            "opacity": "0.18",
+            "computedOffset": 0
+          },
+          {
+            "transform": "translateY(0px)",
+            "opacity": "1",
+            "computedOffset": 1
+          }
+        ],
+        "width": 776,
+        "pseudo": null
+      },
+      {
+        "widgetIndex": 5,
+        "node": "card structure",
+        "ms": 300,
+        "delay": 135,
+        "ease": "cubic-bezier(0.2, 0.8, 0.2, 1)",
+        "frames": [
+          {
+            "transform": "translateY(10px)",
+            "opacity": "0.18",
+            "computedOffset": 0
+          },
+          {
+            "transform": "translateY(0px)",
+            "opacity": "1",
+            "computedOffset": 1
+          }
+        ],
+        "width": 379,
+        "pseudo": null
+      },
+      {
+        "widgetIndex": 6,
+        "node": "card ",
+        "ms": 300,
+        "delay": 150,
+        "ease": "cubic-bezier(0.2, 0.8, 0.2, 1)",
+        "frames": [
+          {
+            "transform": "translateY(10px)",
+            "opacity": "0.18",
+            "computedOffset": 0
+          },
+          {
+            "transform": "translateY(0px)",
+            "opacity": "1",
+            "computedOffset": 1
+          }
+        ],
+        "width": 577.5,
+        "pseudo": null
+      },
+      {
+        "widgetIndex": 7,
+        "node": "card ",
+        "ms": 300,
+        "delay": 150,
+        "ease": "cubic-bezier(0.2, 0.8, 0.2, 1)",
+        "frames": [
+          {
+            "transform": "translateY(10px)",
+            "opacity": "0.18",
+            "computedOffset": 0
+          },
+          {
+            "transform": "translateY(0px)",
+            "opacity": "1",
+            "computedOffset": 1
+          }
+        ],
+        "width": 577.5,
+        "pseudo": null
+      },
+      {
+        "node": "graph",
+        "ms": 870,
+        "delay": 148,
+        "ease": "cubic-bezier(0.35, 0.03, 0.17, 1)",
+        "frames": [
+          {
+            "clipPath": "inset(-5px 100% -5px -5px)",
+            "computedOffset": 0
+          },
+          {
+            "clipPath": "inset(-5px)",
+            "computedOffset": 1
+          }
+        ],
+        "width": 666,
+        "pseudo": null
+      },
+      {
+        "node": "path",
+        "ms": 620,
+        "delay": 228,
+        "ease": "cubic-bezier(0.2, 0.8, 0.2, 1)",
+        "frames": [
+          {
+            "opacity": "0.08",
+            "computedOffset": 0
+          },
+          {
+            "opacity": "1",
+            "computedOffset": 1
+          }
+        ],
+        "width": 666,
+        "pseudo": null
+      },
+      {
+        "node": "I",
+        "ms": 240,
+        "delay": 718,
+        "ease": "cubic-bezier(0.18, 0.93, 0.29, 1.18)",
+        "frames": [
+          {
+            "opacity": "0",
+            "scale": "0.4",
+            "computedOffset": 0
+          },
+          {
+            "opacity": "1",
+            "scale": "1",
+            "computedOffset": 1
+          }
+        ],
+        "width": 4,
+        "pseudo": null
+      },
+      {
+        "node": "circle",
+        "ms": 910,
+        "delay": 148,
+        "ease": "cubic-bezier(0.35, 0.02, 0.15, 1)",
+        "frames": [
+          {
+            "strokeDasharray": "0, 100",
+            "computedOffset": 0
+          },
+          {
+            "strokeDasharray": "67.2779, 100",
+            "computedOffset": 1
+          }
+        ],
+        "width": 123.51318359375,
+        "pseudo": null
+      },
+      {
+        "node": "circle",
+        "ms": 910,
+        "delay": 148,
+        "ease": "cubic-bezier(0.35, 0.02, 0.15, 1)",
+        "frames": [
+          {
+            "strokeDasharray": "0, 100",
+            "computedOffset": 0
+          },
+          {
+            "strokeDasharray": "21.6586, 100",
+            "computedOffset": 1
+          }
+        ],
+        "width": 123.51318359375,
+        "pseudo": null
+      },
+      {
+        "node": "circle",
+        "ms": 910,
+        "delay": 148,
+        "ease": "cubic-bezier(0.35, 0.02, 0.15, 1)",
+        "frames": [
+          {
+            "strokeDasharray": "0, 100",
+            "computedOffset": 0
+          },
+          {
+            "strokeDasharray": "4.17911, 100",
+            "computedOffset": 1
+          }
+        ],
+        "width": 123.51318359375,
+        "pseudo": null
+      },
+      {
+        "node": "circle",
+        "ms": 910,
+        "delay": 148,
+        "ease": "cubic-bezier(0.35, 0.02, 0.15, 1)",
+        "frames": [
+          {
+            "strokeDasharray": "0, 100",
+            "computedOffset": 0
+          },
+          {
+            "strokeDasharray": "2.88433, 100",
+            "computedOffset": 1
+          }
+        ],
+        "width": 123.51318359375,
+        "pseudo": null
+      },
+      {
+        "node": "DIV",
+        "ms": 320,
+        "delay": 198,
+        "ease": "cubic-bezier(0.2, 0.8, 0.2, 1)",
+        "frames": [
+          {
+            "transform": "translateY(5px)",
+            "opacity": "0.3",
+            "computedOffset": 0
+          },
+          {
+            "transform": "translateY(0px)",
+            "opacity": "1",
+            "computedOffset": 1
+          }
+        ],
+        "width": 58.90625,
+        "pseudo": null
+      },
+      {
+        "node": "spark",
+        "ms": 585,
+        "delay": 148,
+        "ease": "cubic-bezier(0.2, 0.8, 0.2, 1)",
+        "frames": [
+          {
+            "clipPath": "inset(-4px 100% -4px -4px)",
+            "computedOffset": 0
+          },
+          {
+            "clipPath": "inset(-4px)",
+            "computedOffset": 1
+          }
+        ],
+        "width": 94.421875,
+        "pseudo": null
+      },
+      {
+        "node": "spark",
+        "ms": 585,
+        "delay": 186,
+        "ease": "cubic-bezier(0.2, 0.8, 0.2, 1)",
+        "frames": [
+          {
+            "clipPath": "inset(-4px 100% -4px -4px)",
+            "computedOffset": 0
+          },
+          {
+            "clipPath": "inset(-4px)",
+            "computedOffset": 1
+          }
+        ],
+        "width": 94.421875,
+        "pseudo": null
+      },
+      {
+        "node": "spark",
+        "ms": 585,
+        "delay": 224,
+        "ease": "cubic-bezier(0.2, 0.8, 0.2, 1)",
+        "frames": [
+          {
+            "clipPath": "inset(-4px 100% -4px -4px)",
+            "computedOffset": 0
+          },
+          {
+            "clipPath": "inset(-4px)",
+            "computedOffset": 1
+          }
+        ],
+        "width": 94.421875,
+        "pseudo": null
+      },
+      {
+        "node": "spark",
+        "ms": 585,
+        "delay": 262,
+        "ease": "cubic-bezier(0.2, 0.8, 0.2, 1)",
+        "frames": [
+          {
+            "clipPath": "inset(-4px 100% -4px -4px)",
+            "computedOffset": 0
+          },
+          {
+            "clipPath": "inset(-4px)",
+            "computedOffset": 1
+          }
+        ],
+        "width": 94.421875,
+        "pseudo": null
+      },
+      {
+        "node": "navitem active motion-arriving",
+        "ms": 235,
+        "delay": 0,
+        "ease": "cubic-bezier(0.2, 0.8, 0.2, 1)",
+        "frames": [
+          {
+            "transform": "translate(0px, 35px) scaleX(1)",
+            "computedOffset": 0
+          },
+          {
+            "transform": "translate(0px, 0px) scaleX(1)",
+            "computedOffset": 1
+          }
+        ],
+        "width": 194,
+        "pseudo": "::before"
+      }
+    ],
+    "light": []
+  },
+  "right": {
+    "home": [
+      {
+        "node": "svg",
+        "ms": 410,
+        "delay": 0,
+        "ease": "cubic-bezier(0.18, 0.93, 0.29, 1.18)",
+        "frames": [
+          {
+            "transform": "translate(-4px, 4px) scale(0.83)",
+            "opacity": "0.4",
+            "computedOffset": 0
+          },
+          {
+            "transform": "translate(0px, 0px) scale(1)",
+            "opacity": "1",
+            "computedOffset": 1
+          }
+        ],
+        "width": 24.900001525878906,
+        "pseudo": null
+      },
+      {
+        "widgets": [
+          195.875,
+          195.875,
+          195.875,
+          195.875,
+          343.875,
+          343.875,
+          710.875,
+          710.875,
+          929.75
+        ],
+        "node": "row between headline wrap",
+        "ms": 210,
+        "delay": 0,
+        "ease": "cubic-bezier(0.2, 0.8, 0.2, 1)",
+        "frames": [
+          {
+            "transform": "translateY(6px)",
+            "opacity": "0.4",
+            "computedOffset": 0
+          },
+          {
+            "transform": "translateY(0px)",
+            "opacity": "1",
+            "computedOffset": 1
+          }
+        ],
+        "width": 1173,
+        "pseudo": null
+      },
+      {
+        "widgetIndex": 0,
+        "node": "metric",
+        "ms": 300,
+        "delay": 0,
+        "ease": "cubic-bezier(0.2, 0.8, 0.2, 1)",
+        "frames": [
+          {
+            "transform": "translateY(10px)",
+            "opacity": "0.18",
+            "computedOffset": 0
+          },
+          {
+            "transform": "translateY(0px)",
+            "opacity": "1",
+            "computedOffset": 1
+          }
+        ],
+        "width": 279.75,
+        "pseudo": null
+      },
+      {
+        "widgetIndex": 1,
+        "node": "metric",
+        "ms": 300,
+        "delay": 27,
+        "ease": "cubic-bezier(0.2, 0.8, 0.2, 1)",
+        "frames": [
+          {
+            "transform": "translateY(10px)",
+            "opacity": "0.18",
+            "computedOffset": 0
+          },
+          {
+            "transform": "translateY(0px)",
+            "opacity": "1",
+            "computedOffset": 1
+          }
+        ],
+        "width": 279.75,
+        "pseudo": null
+      },
+      {
+        "widgetIndex": 2,
+        "node": "metric",
+        "ms": 300,
+        "delay": 54,
+        "ease": "cubic-bezier(0.2, 0.8, 0.2, 1)",
+        "frames": [
+          {
+            "transform": "translateY(10px)",
+            "opacity": "0.18",
+            "computedOffset": 0
+          },
+          {
+            "transform": "translateY(0px)",
+            "opacity": "1",
+            "computedOffset": 1
+          }
+        ],
+        "width": 279.75,
+        "pseudo": null
+      },
+      {
+        "widgetIndex": 3,
+        "node": "metric",
+        "ms": 300,
+        "delay": 81,
+        "ease": "cubic-bezier(0.2, 0.8, 0.2, 1)",
+        "frames": [
+          {
+            "transform": "translateY(10px)",
+            "opacity": "0.18",
+            "computedOffset": 0
+          },
+          {
+            "transform": "translateY(0px)",
+            "opacity": "1",
+            "computedOffset": 1
+          }
+        ],
+        "width": 279.75,
+        "pseudo": null
+      },
+      {
+        "widgetIndex": 4,
+        "node": "card chartcard",
+        "ms": 300,
+        "delay": 108,
+        "ease": "cubic-bezier(0.2, 0.8, 0.2, 1)",
+        "frames": [
+          {
+            "transform": "translateY(10px)",
+            "opacity": "0.18",
+            "computedOffset": 0
+          },
+          {
+            "transform": "translateY(0px)",
+            "opacity": "1",
+            "computedOffset": 1
+          }
+        ],
+        "width": 776,
+        "pseudo": null
+      },
+      {
+        "widgetIndex": 5,
+        "node": "card structure",
+        "ms": 300,
+        "delay": 135,
+        "ease": "cubic-bezier(0.2, 0.8, 0.2, 1)",
+        "frames": [
+          {
+            "transform": "translateY(10px)",
+            "opacity": "0.18",
+            "computedOffset": 0
+          },
+          {
+            "transform": "translateY(0px)",
+            "opacity": "1",
+            "computedOffset": 1
+          }
+        ],
+        "width": 379,
+        "pseudo": null
+      },
+      {
+        "widgetIndex": 6,
+        "node": "card ",
+        "ms": 300,
+        "delay": 150,
+        "ease": "cubic-bezier(0.2, 0.8, 0.2, 1)",
+        "frames": [
+          {
+            "transform": "translateY(10px)",
+            "opacity": "0.18",
+            "computedOffset": 0
+          },
+          {
+            "transform": "translateY(0px)",
+            "opacity": "1",
+            "computedOffset": 1
+          }
+        ],
+        "width": 577.5,
+        "pseudo": null
+      },
+      {
+        "widgetIndex": 7,
+        "node": "card ",
+        "ms": 300,
+        "delay": 150,
+        "ease": "cubic-bezier(0.2, 0.8, 0.2, 1)",
+        "frames": [
+          {
+            "transform": "translateY(10px)",
+            "opacity": "0.18",
+            "computedOffset": 0
+          },
+          {
+            "transform": "translateY(0px)",
+            "opacity": "1",
+            "computedOffset": 1
+          }
+        ],
+        "width": 577.5,
+        "pseudo": null
+      },
+      {
+        "node": "graph",
+        "ms": 870,
+        "delay": 148,
+        "ease": "cubic-bezier(0.35, 0.03, 0.17, 1)",
+        "frames": [
+          {
+            "clipPath": "inset(-5px 100% -5px -5px)",
+            "computedOffset": 0
+          },
+          {
+            "clipPath": "inset(-5px)",
+            "computedOffset": 1
+          }
+        ],
+        "width": 666,
+        "pseudo": null
+      },
+      {
+        "node": "path",
+        "ms": 620,
+        "delay": 228,
+        "ease": "cubic-bezier(0.2, 0.8, 0.2, 1)",
+        "frames": [
+          {
+            "opacity": "0.08",
+            "computedOffset": 0
+          },
+          {
+            "opacity": "1",
+            "computedOffset": 1
+          }
+        ],
+        "width": 666,
+        "pseudo": null
+      },
+      {
+        "node": "I",
+        "ms": 240,
+        "delay": 718,
+        "ease": "cubic-bezier(0.18, 0.93, 0.29, 1.18)",
+        "frames": [
+          {
+            "opacity": "0",
+            "scale": "0.4",
+            "computedOffset": 0
+          },
+          {
+            "opacity": "1",
+            "scale": "1",
+            "computedOffset": 1
+          }
+        ],
+        "width": 4,
+        "pseudo": null
+      },
+      {
+        "node": "circle",
+        "ms": 910,
+        "delay": 148,
+        "ease": "cubic-bezier(0.35, 0.02, 0.15, 1)",
+        "frames": [
+          {
+            "strokeDasharray": "0, 100",
+            "computedOffset": 0
+          },
+          {
+            "strokeDasharray": "67.2779, 100",
+            "computedOffset": 1
+          }
+        ],
+        "width": 123.51318359375,
+        "pseudo": null
+      },
+      {
+        "node": "circle",
+        "ms": 910,
+        "delay": 148,
+        "ease": "cubic-bezier(0.35, 0.02, 0.15, 1)",
+        "frames": [
+          {
+            "strokeDasharray": "0, 100",
+            "computedOffset": 0
+          },
+          {
+            "strokeDasharray": "21.6586, 100",
+            "computedOffset": 1
+          }
+        ],
+        "width": 123.51318359375,
+        "pseudo": null
+      },
+      {
+        "node": "circle",
+        "ms": 910,
+        "delay": 148,
+        "ease": "cubic-bezier(0.35, 0.02, 0.15, 1)",
+        "frames": [
+          {
+            "strokeDasharray": "0, 100",
+            "computedOffset": 0
+          },
+          {
+            "strokeDasharray": "2.88433, 100",
+            "computedOffset": 1
+          }
+        ],
+        "width": 123.51318359375,
+        "pseudo": null
+      },
+      {
+        "node": "circle",
+        "ms": 910,
+        "delay": 148,
+        "ease": "cubic-bezier(0.35, 0.02, 0.15, 1)",
+        "frames": [
+          {
+            "strokeDasharray": "0, 100",
+            "computedOffset": 0
+          },
+          {
+            "strokeDasharray": "4.17911, 100",
+            "computedOffset": 1
+          }
+        ],
+        "width": 123.51318359375,
+        "pseudo": null
+      },
+      {
+        "node": "DIV",
+        "ms": 320,
+        "delay": 198,
+        "ease": "cubic-bezier(0.2, 0.8, 0.2, 1)",
+        "frames": [
+          {
+            "transform": "translateY(5px)",
+            "opacity": "0.3",
+            "computedOffset": 0
+          },
+          {
+            "transform": "translateY(0px)",
+            "opacity": "1",
+            "computedOffset": 1
+          }
+        ],
+        "width": 58.90625,
+        "pseudo": null
+      },
+      {
+        "node": "spark",
+        "ms": 585,
+        "delay": 148,
+        "ease": "cubic-bezier(0.2, 0.8, 0.2, 1)",
+        "frames": [
+          {
+            "clipPath": "inset(-4px 100% -4px -4px)",
+            "computedOffset": 0
+          },
+          {
+            "clipPath": "inset(-4px)",
+            "computedOffset": 1
+          }
+        ],
+        "width": 94.421875,
+        "pseudo": null
+      },
+      {
+        "node": "spark",
+        "ms": 585,
+        "delay": 186,
+        "ease": "cubic-bezier(0.2, 0.8, 0.2, 1)",
+        "frames": [
+          {
+            "clipPath": "inset(-4px 100% -4px -4px)",
+            "computedOffset": 0
+          },
+          {
+            "clipPath": "inset(-4px)",
+            "computedOffset": 1
+          }
+        ],
+        "width": 94.421875,
+        "pseudo": null
+      },
+      {
+        "node": "spark",
+        "ms": 585,
+        "delay": 224,
+        "ease": "cubic-bezier(0.2, 0.8, 0.2, 1)",
+        "frames": [
+          {
+            "clipPath": "inset(-4px 100% -4px -4px)",
+            "computedOffset": 0
+          },
+          {
+            "clipPath": "inset(-4px)",
+            "computedOffset": 1
+          }
+        ],
+        "width": 94.421875,
+        "pseudo": null
+      },
+      {
+        "node": "spark",
+        "ms": 585,
+        "delay": 262,
+        "ease": "cubic-bezier(0.2, 0.8, 0.2, 1)",
+        "frames": [
+          {
+            "clipPath": "inset(-4px 100% -4px -4px)",
+            "computedOffset": 0
+          },
+          {
+            "clipPath": "inset(-4px)",
+            "computedOffset": 1
+          }
+        ],
+        "width": 94.421875,
+        "pseudo": null
+      }
+    ],
+    "inbox": [
+      {
+        "node": "queue",
+        "ms": 248,
+        "delay": 0,
+        "ease": "cubic-bezier(0.2, 0.8, 0.2, 1)",
+        "frames": [
+          {
+            "transform": "translateY(7px)",
+            "opacity": "0.36",
+            "computedOffset": 0
+          },
+          {
+            "transform": "translateY(0px)",
+            "opacity": "1",
+            "computedOffset": 1
+          }
+        ],
+        "width": 302.390625,
+        "pseudo": null
+      },
+      {
+        "node": "conversation",
+        "ms": 248,
+        "delay": 23,
+        "ease": "cubic-bezier(0.2, 0.8, 0.2, 1)",
+        "frames": [
+          {
+            "transform": "translateY(7px)",
+            "opacity": "0.36",
+            "computedOffset": 0
+          },
+          {
+            "transform": "translateY(0px)",
+            "opacity": "1",
+            "computedOffset": 1
+          }
+        ],
+        "width": 616.21875,
+        "pseudo": null
+      },
+      {
+        "node": "inspector",
+        "ms": 248,
+        "delay": 46,
+        "ease": "cubic-bezier(0.2, 0.8, 0.2, 1)",
+        "frames": [
+          {
+            "transform": "translateY(7px)",
+            "opacity": "0.36",
+            "computedOffset": 0
+          },
+          {
+            "transform": "translateY(0px)",
+            "opacity": "1",
+            "computedOffset": 1
+          }
+        ],
+        "width": 302.390625,
+        "pseudo": null
+      },
+      {
+        "node": "msg ",
+        "ms": 308,
+        "delay": 0,
+        "ease": "cubic-bezier(0.2, 0.8, 0.2, 1)",
+        "frames": [
+          {
+            "transform": "translateY(11px)",
+            "opacity": "0.12",
+            "computedOffset": 0
+          },
+          {
+            "transform": "translateY(0px)",
+            "opacity": "1",
+            "computedOffset": 1
+          }
+        ],
+        "width": 576.21875,
+        "pseudo": null
+      },
+      {
+        "node": "msg out",
+        "ms": 308,
+        "delay": 34,
+        "ease": "cubic-bezier(0.2, 0.8, 0.2, 1)",
+        "frames": [
+          {
+            "transform": "translateY(11px)",
+            "opacity": "0.12",
+            "computedOffset": 0
+          },
+          {
+            "transform": "translateY(0px)",
+            "opacity": "1",
+            "computedOffset": 1
+          }
+        ],
+        "width": 576.21875,
+        "pseudo": null
+      },
+      {
+        "node": "msg out",
+        "ms": 308,
+        "delay": 68,
+        "ease": "cubic-bezier(0.2, 0.8, 0.2, 1)",
+        "frames": [
+          {
+            "transform": "translateY(11px)",
+            "opacity": "0.12",
+            "computedOffset": 0
+          },
+          {
+            "transform": "translateY(0px)",
+            "opacity": "1",
+            "computedOffset": 1
+          }
+        ],
+        "width": 576.21875,
+        "pseudo": null
+      },
+      {
+        "node": "msg ",
+        "ms": 308,
+        "delay": 102,
+        "ease": "cubic-bezier(0.2, 0.8, 0.2, 1)",
+        "frames": [
+          {
+            "transform": "translateY(11px)",
+            "opacity": "0.12",
+            "computedOffset": 0
+          },
+          {
+            "transform": "translateY(0px)",
+            "opacity": "1",
+            "computedOffset": 1
+          }
+        ],
+        "width": 576.21875,
+        "pseudo": null
+      },
+      {
+        "node": "navitem active motion-arriving",
+        "ms": 235,
+        "delay": 0,
+        "ease": "cubic-bezier(0.2, 0.8, 0.2, 1)",
+        "frames": [
+          {
+            "transform": "translate(0px, -35px) scaleX(1)",
+            "computedOffset": 0
+          },
+          {
+            "transform": "translate(0px, 0px) scaleX(1)",
+            "computedOffset": 1
+          }
+        ],
+        "width": 194,
+        "pseudo": "::before"
+      }
+    ],
+    "chat": [
+      {
+        "samples": [
+          {
+            "opacity": "0.4",
+            "transform": "matrix(1, 0, 0, 1, 0, 8)",
+            "progress": 0
+          },
+          {
+            "opacity": "0.967648",
+            "transform": "matrix(1, 0, 0, 1, 0, 0.431364)",
+            "progress": 0.9460794615293411
+          },
+          {
+            "opacity": "1",
+            "transform": "matrix(1, 0, 0, 1, 0, 8.33351e-11)",
+            "progress": 0.9999999999895831
+          }
+        ],
+        "node": "thread",
+        "ms": 178,
+        "delay": 0,
+        "ease": "cubic-bezier(0.2, 0.8, 0.2, 1)",
+        "frames": [
+          {
+            "transform": "translateY(8px)",
+            "opacity": "0.4",
+            "computedOffset": 0
+          },
+          {
+            "transform": "translateY(0px)",
+            "opacity": "1",
+            "computedOffset": 1
+          }
+        ],
+        "width": 616.21875,
+        "pseudo": null
+      },
+      {
+        "node": "bio",
+        "ms": 175,
+        "delay": 0,
+        "ease": "cubic-bezier(0.2, 0.8, 0.2, 1)",
+        "frames": [
+          {
+            "opacity": "0.45",
+            "computedOffset": 0
+          },
+          {
+            "opacity": "1",
+            "computedOffset": 1
+          }
+        ],
+        "width": 301.390625,
+        "pseudo": null
+      },
+      {
+        "node": "comppad",
+        "ms": 145,
+        "delay": 0,
+        "ease": "cubic-bezier(0.2, 0.8, 0.2, 1)",
+        "frames": [
+          {
+            "opacity": "0.6",
+            "computedOffset": 0
+          },
+          {
+            "opacity": "1",
+            "computedOffset": 1
+          }
+        ],
+        "width": 616.21875,
+        "pseudo": null
+      },
+      {
+        "node": "convo selected motion-arriving",
+        "ms": 235,
+        "delay": 0,
+        "ease": "cubic-bezier(0.2, 0.8, 0.2, 1)",
+        "frames": [
+          {
+            "transform": "translate(0px, -90.0312px) scaleX(1)",
+            "computedOffset": 0
+          },
+          {
+            "transform": "translate(0px, 0px) scaleX(1)",
+            "computedOffset": 1
+          }
+        ],
+        "width": 289.390625,
+        "pseudo": "::before"
+      }
+    ],
+    "panel": [
+      {
+        "node": "drawer",
+        "ms": 185,
+        "delay": 0,
+        "ease": "cubic-bezier(0.2, 0.8, 0.2, 1)",
+        "frames": [
+          {
+            "opacity": "0",
+            "computedOffset": 0
+          },
+          {
+            "opacity": "1",
+            "computedOffset": 1
+          }
+        ],
+        "width": 418,
+        "pseudo": "::backdrop"
+      },
+      {
+        "samples": [
+          {
+            "opacity": "0.25",
+            "transform": "matrix(1, 0, 0, 1, 66, 0)",
+            "progress": 0
+          },
+          {
+            "opacity": "0.95956",
+            "transform": "matrix(1, 0, 0, 1, 3.55876, 0)",
+            "progress": 0.9460794615293411
+          },
+          {
+            "opacity": "1",
+            "transform": "matrix(1, 0, 0, 1, 6.87507e-10, 0)",
+            "progress": 0.9999999999895832
+          }
+        ],
+        "node": "sheet",
+        "ms": 268,
+        "delay": 0,
+        "ease": "cubic-bezier(0.2, 0.8, 0.2, 1)",
+        "frames": [
+          {
+            "transform": "translateX(66px)",
+            "opacity": "0.25",
+            "computedOffset": 0
+          },
+          {
+            "transform": "translateX(0px)",
+            "opacity": "1",
+            "computedOffset": 1
+          }
+        ],
+        "width": 418,
+        "pseudo": null
+      },
+      {
+        "node": "sheetbody",
+        "ms": 240,
+        "delay": 40,
+        "ease": "cubic-bezier(0.2, 0.8, 0.2, 1)",
+        "frames": [
+          {
+            "transform": "translateY(7px)",
+            "opacity": "0.35",
+            "computedOffset": 0
+          },
+          {
+            "transform": "translateY(0px)",
+            "opacity": "1",
+            "computedOffset": 1
+          }
+        ],
+        "width": 416,
+        "pseudo": null
+      },
+      {
+        "node": "I",
+        "ms": 390,
+        "delay": 110,
+        "ease": "cubic-bezier(0.18, 0.93, 0.29, 1.18)",
+        "frames": [
+          {
+            "transform": "scaleY(0.25)",
+            "computedOffset": 0
+          },
+          {
+            "transform": "scaleY(1)",
+            "computedOffset": 1
+          }
+        ],
+        "width": 3.5,
+        "pseudo": null
+      },
+      {
+        "node": "I",
+        "ms": 390,
+        "delay": 165,
+        "ease": "cubic-bezier(0.18, 0.93, 0.29, 1.18)",
+        "frames": [
+          {
+            "transform": "scaleY(0.25)",
+            "computedOffset": 0
+          },
+          {
+            "transform": "scaleY(1)",
+            "computedOffset": 1
+          }
+        ],
+        "width": 3.5,
+        "pseudo": null
+      },
+      {
+        "node": "I",
+        "ms": 390,
+        "delay": 220,
+        "ease": "cubic-bezier(0.18, 0.93, 0.29, 1.18)",
+        "frames": [
+          {
+            "transform": "scaleY(0.25)",
+            "computedOffset": 0
+          },
+          {
+            "transform": "scaleY(1)",
+            "computedOffset": 1
+          }
+        ],
+        "width": 3.5,
+        "pseudo": null
+      },
+      {
+        "node": "I",
+        "ms": 390,
+        "delay": 275,
+        "ease": "cubic-bezier(0.18, 0.93, 0.29, 1.18)",
+        "frames": [
+          {
+            "transform": "scaleY(0.25)",
+            "computedOffset": 0
+          },
+          {
+            "transform": "scaleY(1)",
+            "computedOffset": 1
+          }
+        ],
+        "width": 3.5,
+        "pseudo": null
+      }
+    ],
+    "close": [
+      {
+        "samples": [
+          {
+            "opacity": "1",
+            "transform": "matrix(1, 0, 0, 1, 0, 0)",
+            "progress": 0
+          },
+          {
+            "opacity": "1",
+            "transform": "matrix(1, 0, 0, 1, 22.7059, 0)",
+            "progress": 0.9460794615293411
+          },
+          {
+            "opacity": "1",
+            "transform": "matrix(1, 0, 0, 1, 24, 0)",
+            "progress": 0.9999999999895831
+          }
+        ],
+        "node": "sheet",
+        "ms": 135,
+        "delay": 0,
+        "ease": "cubic-bezier(0.2, 0.8, 0.2, 1)",
+        "frames": [
+          {
+            "transform": "translateX(0px)",
+            "computedOffset": 0
+          },
+          {
+            "transform": "translateX(24px)",
+            "computedOffset": 1
+          }
+        ],
+        "width": 418,
+        "pseudo": null
+      },
+      {
+        "samples": [
+          {
+            "opacity": "1",
+            "transform": "none",
+            "progress": 0
+          },
+          {
+            "opacity": "0.315357",
+            "transform": "none",
+            "progress": 0.6846432657346383
+          },
+          {
+            "opacity": "1.88962e-10",
+            "transform": "none",
+            "progress": 0.9999999998110378
+          }
+        ],
+        "node": "fd-ghost",
+        "ms": 136,
+        "delay": 0,
+        "ease": "ease-out",
+        "frames": [
+          {
+            "opacity": "1",
+            "computedOffset": 0
+          },
+          {
+            "opacity": "0",
+            "computedOffset": 1
+          }
+        ],
+        "width": 1440,
+        "pseudo": null
+      }
+    ],
+    "dark": [],
+    "back": [
+      {
+        "widgets": [
+          151,
+          151,
+          151,
+          151,
+          299,
+          299,
+          666,
+          666,
+          1030.8125
+        ],
+        "node": "row between headline wrap",
+        "ms": 210,
+        "delay": 0,
+        "ease": "cubic-bezier(0.2, 0.8, 0.2, 1)",
+        "frames": [
+          {
+            "transform": "translateY(6px)",
+            "opacity": "0.4",
+            "computedOffset": 0
+          },
+          {
+            "transform": "translateY(0px)",
+            "opacity": "1",
+            "computedOffset": 1
+          }
+        ],
+        "width": 1173,
+        "pseudo": null
+      },
+      {
+        "widgetIndex": 0,
+        "node": "metric",
+        "ms": 300,
+        "delay": 0,
+        "ease": "cubic-bezier(0.2, 0.8, 0.2, 1)",
+        "frames": [
+          {
+            "transform": "translateY(10px)",
+            "opacity": "0.18",
+            "computedOffset": 0
+          },
+          {
+            "transform": "translateY(0px)",
+            "opacity": "1",
+            "computedOffset": 1
+          }
+        ],
+        "width": 279.75,
+        "pseudo": null
+      },
+      {
+        "widgetIndex": 1,
+        "node": "metric",
+        "ms": 300,
+        "delay": 27,
+        "ease": "cubic-bezier(0.2, 0.8, 0.2, 1)",
+        "frames": [
+          {
+            "transform": "translateY(10px)",
+            "opacity": "0.18",
+            "computedOffset": 0
+          },
+          {
+            "transform": "translateY(0px)",
+            "opacity": "1",
+            "computedOffset": 1
+          }
+        ],
+        "width": 279.75,
+        "pseudo": null
+      },
+      {
+        "widgetIndex": 2,
+        "node": "metric",
+        "ms": 300,
+        "delay": 54,
+        "ease": "cubic-bezier(0.2, 0.8, 0.2, 1)",
+        "frames": [
+          {
+            "transform": "translateY(10px)",
+            "opacity": "0.18",
+            "computedOffset": 0
+          },
+          {
+            "transform": "translateY(0px)",
+            "opacity": "1",
+            "computedOffset": 1
+          }
+        ],
+        "width": 279.75,
+        "pseudo": null
+      },
+      {
+        "widgetIndex": 3,
+        "node": "metric",
+        "ms": 300,
+        "delay": 81,
+        "ease": "cubic-bezier(0.2, 0.8, 0.2, 1)",
+        "frames": [
+          {
+            "transform": "translateY(10px)",
+            "opacity": "0.18",
+            "computedOffset": 0
+          },
+          {
+            "transform": "translateY(0px)",
+            "opacity": "1",
+            "computedOffset": 1
+          }
+        ],
+        "width": 279.75,
+        "pseudo": null
+      },
+      {
+        "widgetIndex": 4,
+        "node": "card chartcard",
+        "ms": 300,
+        "delay": 108,
+        "ease": "cubic-bezier(0.2, 0.8, 0.2, 1)",
+        "frames": [
+          {
+            "transform": "translateY(10px)",
+            "opacity": "0.18",
+            "computedOffset": 0
+          },
+          {
+            "transform": "translateY(0px)",
+            "opacity": "1",
+            "computedOffset": 1
+          }
+        ],
+        "width": 776,
+        "pseudo": null
+      },
+      {
+        "widgetIndex": 5,
+        "node": "card structure",
+        "ms": 300,
+        "delay": 135,
+        "ease": "cubic-bezier(0.2, 0.8, 0.2, 1)",
+        "frames": [
+          {
+            "transform": "translateY(10px)",
+            "opacity": "0.18",
+            "computedOffset": 0
+          },
+          {
+            "transform": "translateY(0px)",
+            "opacity": "1",
+            "computedOffset": 1
+          }
+        ],
+        "width": 379,
+        "pseudo": null
+      },
+      {
+        "widgetIndex": 6,
+        "node": "card ",
+        "ms": 300,
+        "delay": 150,
+        "ease": "cubic-bezier(0.2, 0.8, 0.2, 1)",
+        "frames": [
+          {
+            "transform": "translateY(10px)",
+            "opacity": "0.18",
+            "computedOffset": 0
+          },
+          {
+            "transform": "translateY(0px)",
+            "opacity": "1",
+            "computedOffset": 1
+          }
+        ],
+        "width": 577.5,
+        "pseudo": null
+      },
+      {
+        "widgetIndex": 7,
+        "node": "card ",
+        "ms": 300,
+        "delay": 150,
+        "ease": "cubic-bezier(0.2, 0.8, 0.2, 1)",
+        "frames": [
+          {
+            "transform": "translateY(10px)",
+            "opacity": "0.18",
+            "computedOffset": 0
+          },
+          {
+            "transform": "translateY(0px)",
+            "opacity": "1",
+            "computedOffset": 1
+          }
+        ],
+        "width": 577.5,
+        "pseudo": null
+      },
+      {
+        "node": "graph",
+        "ms": 870,
+        "delay": 148,
+        "ease": "cubic-bezier(0.35, 0.03, 0.17, 1)",
+        "frames": [
+          {
+            "clipPath": "inset(-5px 100% -5px -5px)",
+            "computedOffset": 0
+          },
+          {
+            "clipPath": "inset(-5px)",
+            "computedOffset": 1
+          }
+        ],
+        "width": 666,
+        "pseudo": null
+      },
+      {
+        "node": "path",
+        "ms": 620,
+        "delay": 228,
+        "ease": "cubic-bezier(0.2, 0.8, 0.2, 1)",
+        "frames": [
+          {
+            "opacity": "0.08",
+            "computedOffset": 0
+          },
+          {
+            "opacity": "1",
+            "computedOffset": 1
+          }
+        ],
+        "width": 666,
+        "pseudo": null
+      },
+      {
+        "node": "I",
+        "ms": 240,
+        "delay": 718,
+        "ease": "cubic-bezier(0.18, 0.93, 0.29, 1.18)",
+        "frames": [
+          {
+            "opacity": "0",
+            "scale": "0.4",
+            "computedOffset": 0
+          },
+          {
+            "opacity": "1",
+            "scale": "1",
+            "computedOffset": 1
+          }
+        ],
+        "width": 4,
+        "pseudo": null
+      },
+      {
+        "node": "circle",
+        "ms": 910,
+        "delay": 148,
+        "ease": "cubic-bezier(0.35, 0.02, 0.15, 1)",
+        "frames": [
+          {
+            "strokeDasharray": "0, 100",
+            "computedOffset": 0
+          },
+          {
+            "strokeDasharray": "67.2779, 100",
+            "computedOffset": 1
+          }
+        ],
+        "width": 123.51318359375,
+        "pseudo": null
+      },
+      {
+        "node": "circle",
+        "ms": 910,
+        "delay": 148,
+        "ease": "cubic-bezier(0.35, 0.02, 0.15, 1)",
+        "frames": [
+          {
+            "strokeDasharray": "0, 100",
+            "computedOffset": 0
+          },
+          {
+            "strokeDasharray": "21.6586, 100",
+            "computedOffset": 1
+          }
+        ],
+        "width": 123.51318359375,
+        "pseudo": null
+      },
+      {
+        "node": "circle",
+        "ms": 910,
+        "delay": 148,
+        "ease": "cubic-bezier(0.35, 0.02, 0.15, 1)",
+        "frames": [
+          {
+            "strokeDasharray": "0, 100",
+            "computedOffset": 0
+          },
+          {
+            "strokeDasharray": "2.88433, 100",
+            "computedOffset": 1
+          }
+        ],
+        "width": 123.51318359375,
+        "pseudo": null
+      },
+      {
+        "node": "circle",
+        "ms": 910,
+        "delay": 148,
+        "ease": "cubic-bezier(0.35, 0.02, 0.15, 1)",
+        "frames": [
+          {
+            "strokeDasharray": "0, 100",
+            "computedOffset": 0
+          },
+          {
+            "strokeDasharray": "4.17911, 100",
+            "computedOffset": 1
+          }
+        ],
+        "width": 123.51318359375,
+        "pseudo": null
+      },
+      {
+        "node": "DIV",
+        "ms": 320,
+        "delay": 198,
+        "ease": "cubic-bezier(0.2, 0.8, 0.2, 1)",
+        "frames": [
+          {
+            "transform": "translateY(5px)",
+            "opacity": "0.3",
+            "computedOffset": 0
+          },
+          {
+            "transform": "translateY(0px)",
+            "opacity": "1",
+            "computedOffset": 1
+          }
+        ],
+        "width": 58.90625,
+        "pseudo": null
+      },
+      {
+        "node": "spark",
+        "ms": 585,
+        "delay": 148,
+        "ease": "cubic-bezier(0.2, 0.8, 0.2, 1)",
+        "frames": [
+          {
+            "clipPath": "inset(-4px 100% -4px -4px)",
+            "computedOffset": 0
+          },
+          {
+            "clipPath": "inset(-4px)",
+            "computedOffset": 1
+          }
+        ],
+        "width": 94.421875,
+        "pseudo": null
+      },
+      {
+        "node": "spark",
+        "ms": 585,
+        "delay": 186,
+        "ease": "cubic-bezier(0.2, 0.8, 0.2, 1)",
+        "frames": [
+          {
+            "clipPath": "inset(-4px 100% -4px -4px)",
+            "computedOffset": 0
+          },
+          {
+            "clipPath": "inset(-4px)",
+            "computedOffset": 1
+          }
+        ],
+        "width": 94.421875,
+        "pseudo": null
+      },
+      {
+        "node": "spark",
+        "ms": 585,
+        "delay": 224,
+        "ease": "cubic-bezier(0.2, 0.8, 0.2, 1)",
+        "frames": [
+          {
+            "clipPath": "inset(-4px 100% -4px -4px)",
+            "computedOffset": 0
+          },
+          {
+            "clipPath": "inset(-4px)",
+            "computedOffset": 1
+          }
+        ],
+        "width": 94.421875,
+        "pseudo": null
+      },
+      {
+        "node": "spark",
+        "ms": 585,
+        "delay": 262,
+        "ease": "cubic-bezier(0.2, 0.8, 0.2, 1)",
+        "frames": [
+          {
+            "clipPath": "inset(-4px 100% -4px -4px)",
+            "computedOffset": 0
+          },
+          {
+            "clipPath": "inset(-4px)",
+            "computedOffset": 1
+          }
+        ],
+        "width": 94.421875,
+        "pseudo": null
+      },
+      {
+        "node": "navitem active motion-arriving",
+        "ms": 235,
+        "delay": 0,
+        "ease": "cubic-bezier(0.2, 0.8, 0.2, 1)",
+        "frames": [
+          {
+            "transform": "translate(0px, 35px) scaleX(1)",
+            "computedOffset": 0
+          },
+          {
+            "transform": "translate(0px, 0px) scaleX(1)",
+            "computedOffset": 1
+          }
+        ],
+        "width": 194,
+        "pseudo": "::before"
+      }
+    ],
+    "light": []
+  },
+  "circles": [
+    [
+      {
+        "duration": 420,
+        "x": "1171.5px",
+        "y": "32.5px",
+        "radius": "1458px",
+        "ease": "cubic-bezier(0.36, 0.1, 0.18, 1)"
+      },
+      {
+        "duration": 420,
+        "x": "1171.5px",
+        "y": "32.5px",
+        "radius": "1458px",
+        "ease": "cubic-bezier(0.36, 0.1, 0.18, 1)"
+      }
+    ],
+    [
+      {
+        "duration": 420,
+        "x": "1171.5px",
+        "y": "32.5px",
+        "radius": "1458px",
+        "ease": "cubic-bezier(0.36, 0.1, 0.18, 1)"
+      },
+      {
+        "duration": 420,
+        "x": "1171.5px",
+        "y": "32.5px",
+        "radius": "1458px",
+        "ease": "cubic-bezier(0.36, 0.1, 0.18, 1)"
+      }
+    ]
+  ]
+}

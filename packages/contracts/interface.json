@@ -1,0 +1,861 @@
+{
+  "roles": [
+    {
+      "id": "owner",
+      "label": "Владелец",
+      "sections": [
+        "home",
+        "inbox",
+        "fans",
+        "tasks",
+        "vault",
+        "calendar",
+        "campaigns",
+        "scripts",
+        "rules",
+        "stats",
+        "traffic",
+        "money",
+        "accounts",
+        "team",
+        "shifts",
+        "audit",
+        "settings"
+      ]
+    },
+    {
+      "id": "manager",
+      "label": "Менеджер",
+      "sections": [
+        "home",
+        "inbox",
+        "fans",
+        "tasks",
+        "vault",
+        "calendar",
+        "campaigns",
+        "scripts",
+        "rules",
+        "stats",
+        "traffic",
+        "accounts",
+        "team",
+        "shifts",
+        "audit",
+        "settings"
+      ]
+    },
+    {
+      "id": "operator",
+      "label": "Оператор",
+      "sections": [
+        "home",
+        "inbox",
+        "fans",
+        "tasks",
+        "vault",
+        "scripts",
+        "shifts",
+        "settings"
+      ]
+    },
+    {
+      "id": "content",
+      "label": "Контент-менеджер",
+      "sections": [
+        "home",
+        "tasks",
+        "vault",
+        "calendar",
+        "campaigns",
+        "scripts",
+        "settings"
+      ]
+    },
+    {
+      "id": "model",
+      "label": "Модель",
+      "sections": [
+        "home",
+        "tasks",
+        "vault",
+        "calendar",
+        "stats",
+        "money",
+        "settings"
+      ]
+    }
+  ],
+  "profiles": [
+    {
+      "id": "mark",
+      "name": "Марк",
+      "role": "owner",
+      "accounts": [
+        "studio-a",
+        "studio-b"
+      ],
+      "start": "home"
+    },
+    {
+      "id": "nika",
+      "name": "Ника",
+      "role": "manager",
+      "accounts": [
+        "studio-a",
+        "studio-b"
+      ],
+      "start": "home"
+    },
+    {
+      "id": "sasha",
+      "name": "Саша",
+      "role": "operator",
+      "accounts": [
+        "studio-a"
+      ],
+      "start": "inbox"
+    },
+    {
+      "id": "lera",
+      "name": "Лера",
+      "role": "operator",
+      "accounts": [
+        "studio-a"
+      ],
+      "start": "inbox"
+    },
+    {
+      "id": "ira",
+      "name": "Ира",
+      "role": "content",
+      "accounts": [
+        "studio-a",
+        "studio-b"
+      ],
+      "start": "calendar"
+    },
+    {
+      "id": "mia",
+      "name": "Mia Vale",
+      "role": "model",
+      "accounts": [
+        "studio-a"
+      ],
+      "start": "home"
+    }
+  ],
+  "navigation": [
+    {
+      "id": "home",
+      "label": "Обзор",
+      "icon": "LayoutDashboard",
+      "group": "Работа",
+      "route": "/home"
+    },
+    {
+      "id": "inbox",
+      "label": "Чаты",
+      "icon": "MessagesSquare",
+      "group": "Работа",
+      "route": "/inbox"
+    },
+    {
+      "id": "fans",
+      "label": "Подписчики",
+      "icon": "UsersRound",
+      "group": "Работа",
+      "route": "/fans"
+    },
+    {
+      "id": "tasks",
+      "label": "Задачи",
+      "icon": "ListChecks",
+      "group": "Работа",
+      "route": "/tasks"
+    },
+    {
+      "id": "vault",
+      "label": "Медиатека",
+      "icon": "Images",
+      "group": "Контент",
+      "route": "/vault"
+    },
+    {
+      "id": "calendar",
+      "label": "Календарь",
+      "icon": "CalendarDays",
+      "group": "Контент",
+      "route": "/calendar"
+    },
+    {
+      "id": "campaigns",
+      "label": "Рассылки",
+      "icon": "Megaphone",
+      "group": "Контент",
+      "route": "/campaigns"
+    },
+    {
+      "id": "scripts",
+      "label": "Шаблоны",
+      "icon": "Zap",
+      "group": "Контент",
+      "route": "/scripts"
+    },
+    {
+      "id": "rules",
+      "label": "Автоматизации",
+      "icon": "Workflow",
+      "group": "Контент",
+      "route": "/rules"
+    },
+    {
+      "id": "stats",
+      "label": "Аналитика",
+      "icon": "ChartNoAxesCombined",
+      "group": "Показатели",
+      "route": "/stats"
+    },
+    {
+      "id": "traffic",
+      "label": "Трафик",
+      "icon": "Link2",
+      "group": "Показатели",
+      "route": "/traffic"
+    },
+    {
+      "id": "money",
+      "label": "Финансы",
+      "icon": "Wallet",
+      "group": "Показатели",
+      "route": "/money"
+    },
+    {
+      "id": "accounts",
+      "label": "Аккаунты",
+      "icon": "CircleUserRound",
+      "group": "Управление",
+      "route": "/accounts"
+    },
+    {
+      "id": "team",
+      "label": "Команда",
+      "icon": "Users",
+      "group": "Управление",
+      "route": "/team"
+    },
+    {
+      "id": "shifts",
+      "label": "Смены",
+      "icon": "Clock3",
+      "group": "Управление",
+      "route": "/shifts"
+    },
+    {
+      "id": "audit",
+      "label": "Журнал",
+      "icon": "History",
+      "group": "Управление",
+      "route": "/audit"
+    },
+    {
+      "id": "settings",
+      "label": "Настройки",
+      "icon": "Settings",
+      "group": "Личное",
+      "route": "/settings"
+    }
+  ],
+  "widgets": [
+    "Сводка",
+    "Динамика",
+    "Структура продаж",
+    "Очередь чатов",
+    "Задачи",
+    "План публикаций",
+    "Команда в смене"
+  ],
+  "tools": [
+    "Суммы в очереди",
+    "Метки VIP",
+    "Профиль справа",
+    "Показатели подписчика",
+    "Заметки команды",
+    "Миниатюры альбомов",
+    "Перевод",
+    "Шаблоны",
+    "ИИ-подсказки",
+    "Горячие клавиши"
+  ],
+  "accents": [
+    "#6356ed",
+    "#147bc3",
+    "#087f70",
+    "#c14c73",
+    "#ad6222"
+  ],
+  "presets": {
+    "owner": [
+      {
+        "mode": 0,
+        "motion": 0,
+        "theme": "light",
+        "accent": "#6356ed",
+        "compact": false,
+        "start": "home",
+        "widgets": [
+          0,
+          3,
+          4,
+          5
+        ],
+        "metrics": [
+          0,
+          1
+        ],
+        "aids": [
+          false,
+          false,
+          true,
+          false,
+          true,
+          false,
+          false,
+          false,
+          false,
+          true
+        ],
+        "hidden": [
+          "fans",
+          "campaigns",
+          "scripts",
+          "rules",
+          "stats",
+          "traffic",
+          "accounts",
+          "team",
+          "shifts",
+          "audit"
+        ],
+        "alerts": true,
+        "fold": false
+      },
+      {
+        "mode": 1,
+        "motion": 0,
+        "theme": "light",
+        "accent": "#6356ed",
+        "compact": false,
+        "start": "home",
+        "widgets": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "metrics": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "aids": [
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          false,
+          true
+        ],
+        "hidden": [],
+        "alerts": true,
+        "fold": false
+      },
+      {
+        "mode": 2,
+        "motion": 0,
+        "theme": "light",
+        "accent": "#6356ed",
+        "compact": false,
+        "start": "home",
+        "widgets": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "metrics": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "aids": [
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true
+        ],
+        "hidden": [],
+        "alerts": true,
+        "fold": false
+      }
+    ],
+    "manager": [
+      {
+        "mode": 0,
+        "motion": 0,
+        "theme": "light",
+        "accent": "#6356ed",
+        "compact": false,
+        "start": "home",
+        "widgets": [
+          3,
+          4,
+          5,
+          0
+        ],
+        "metrics": [
+          0,
+          1
+        ],
+        "aids": [
+          false,
+          false,
+          true,
+          false,
+          true,
+          false,
+          false,
+          false,
+          false,
+          true
+        ],
+        "hidden": [
+          "fans",
+          "campaigns",
+          "scripts",
+          "rules",
+          "stats",
+          "traffic",
+          "accounts",
+          "team",
+          "shifts",
+          "audit"
+        ],
+        "alerts": true,
+        "fold": false
+      },
+      {
+        "mode": 1,
+        "motion": 0,
+        "theme": "light",
+        "accent": "#6356ed",
+        "compact": false,
+        "start": "home",
+        "widgets": [
+          3,
+          6,
+          4,
+          5,
+          0,
+          1,
+          2
+        ],
+        "metrics": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "aids": [
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          false,
+          true
+        ],
+        "hidden": [],
+        "alerts": true,
+        "fold": false
+      },
+      {
+        "mode": 2,
+        "motion": 0,
+        "theme": "light",
+        "accent": "#6356ed",
+        "compact": false,
+        "start": "home",
+        "widgets": [
+          3,
+          6,
+          4,
+          5,
+          0,
+          1,
+          2
+        ],
+        "metrics": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "aids": [
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true
+        ],
+        "hidden": [],
+        "alerts": true,
+        "fold": false
+      }
+    ],
+    "operator": [
+      {
+        "mode": 0,
+        "motion": 0,
+        "theme": "light",
+        "accent": "#6356ed",
+        "compact": false,
+        "start": "inbox",
+        "widgets": [
+          0,
+          3,
+          4
+        ],
+        "metrics": [
+          0,
+          1
+        ],
+        "aids": [
+          false,
+          false,
+          true,
+          false,
+          true,
+          false,
+          false,
+          false,
+          false,
+          true
+        ],
+        "hidden": [
+          "fans",
+          "scripts",
+          "shifts"
+        ],
+        "alerts": true,
+        "fold": false
+      },
+      {
+        "mode": 1,
+        "motion": 0,
+        "theme": "light",
+        "accent": "#6356ed",
+        "compact": false,
+        "start": "inbox",
+        "widgets": [
+          0,
+          3,
+          4
+        ],
+        "metrics": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "aids": [
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          false,
+          true
+        ],
+        "hidden": [],
+        "alerts": true,
+        "fold": false
+      },
+      {
+        "mode": 2,
+        "motion": 0,
+        "theme": "light",
+        "accent": "#6356ed",
+        "compact": false,
+        "start": "inbox",
+        "widgets": [
+          0,
+          3,
+          4
+        ],
+        "metrics": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "aids": [
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true
+        ],
+        "hidden": [],
+        "alerts": true,
+        "fold": false
+      }
+    ],
+    "content": [
+      {
+        "mode": 0,
+        "motion": 0,
+        "theme": "light",
+        "accent": "#6356ed",
+        "compact": false,
+        "start": "calendar",
+        "widgets": [
+          0,
+          4,
+          5
+        ],
+        "metrics": [
+          0,
+          1
+        ],
+        "aids": [
+          false,
+          false,
+          true,
+          false,
+          true,
+          false,
+          false,
+          false,
+          false,
+          true
+        ],
+        "hidden": [
+          "campaigns",
+          "scripts"
+        ],
+        "alerts": true,
+        "fold": false
+      },
+      {
+        "mode": 1,
+        "motion": 0,
+        "theme": "light",
+        "accent": "#6356ed",
+        "compact": false,
+        "start": "calendar",
+        "widgets": [
+          0,
+          4,
+          5
+        ],
+        "metrics": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "aids": [
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          false,
+          true
+        ],
+        "hidden": [],
+        "alerts": true,
+        "fold": false
+      },
+      {
+        "mode": 2,
+        "motion": 0,
+        "theme": "light",
+        "accent": "#6356ed",
+        "compact": false,
+        "start": "calendar",
+        "widgets": [
+          0,
+          4,
+          5
+        ],
+        "metrics": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "aids": [
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true
+        ],
+        "hidden": [],
+        "alerts": true,
+        "fold": false
+      }
+    ],
+    "model": [
+      {
+        "mode": 0,
+        "motion": 0,
+        "theme": "light",
+        "accent": "#6356ed",
+        "compact": false,
+        "start": "home",
+        "widgets": [
+          0,
+          5,
+          4
+        ],
+        "metrics": [
+          0,
+          1
+        ],
+        "aids": [
+          false,
+          false,
+          true,
+          false,
+          true,
+          false,
+          false,
+          false,
+          false,
+          true
+        ],
+        "hidden": [
+          "stats"
+        ],
+        "alerts": true,
+        "fold": false
+      },
+      {
+        "mode": 1,
+        "motion": 0,
+        "theme": "light",
+        "accent": "#6356ed",
+        "compact": false,
+        "start": "home",
+        "widgets": [
+          0,
+          5,
+          4,
+          1,
+          2
+        ],
+        "metrics": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "aids": [
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          false,
+          true
+        ],
+        "hidden": [],
+        "alerts": true,
+        "fold": false
+      },
+      {
+        "mode": 2,
+        "motion": 0,
+        "theme": "light",
+        "accent": "#6356ed",
+        "compact": false,
+        "start": "home",
+        "widgets": [
+          0,
+          5,
+          4,
+          1,
+          2
+        ],
+        "metrics": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "aids": [
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true
+        ],
+        "hidden": [],
+        "alerts": true,
+        "fold": false
+      }
+    ]
+  }
+}

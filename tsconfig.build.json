@@ -1,0 +1,12 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "rootDir": ".",
+    "outDir": "apps/api/dist"
+  },
+  "include": [
+    "apps/api",
+    "packages",
+    "db"
+  ]
+}

@@ -1,0 +1,6 @@
+{
+  "name": "@fandem/contracts",
+  "private": true,
+  "type": "module",
+  "dependencies": {}
+}
