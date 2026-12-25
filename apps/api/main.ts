@@ -18,6 +18,7 @@ import type {Member} from '../../packages/contracts/types.ts'
 import {accounts,demo,identity,login,personal,viewer} from './identity.ts'
 import {Problem,allow,check,found,active,event,type Ctx,type Params} from './context.ts'
 import {domain} from './domains.ts'
+import {worker,heartbeat} from './source.ts'
 import {stream} from './stream.ts'
 const ajv=new Ajv2020({strict:false});formats(ajv)
 const origin=new URL(env.APP_ORIGIN||'http://127.0.0.1:4173')
@@ -53,7 +54,7 @@ allow(headers.host===origin.host&&(!write||headers.origin===origin.origin)&&head
 if(name==='ready'){
  await access(media,constants.R_OK|constants.W_OK)
  const res=await pool.query('select max(version) v from schema_migrations')
- check(res.rows[0].v,'Схема недоступна',503)
+ check(Date.now()-heartbeat<8000&&res.rows[0].v,'Схема недоступна',503)
  return {requestId,data:{status:'ready',worker:'online',media:'ok',database:'ok',migrations:String(res.rows[0].v)}}
 }
 if(name==='demoProfiles'){allow(demo());return {requestId,data:(await pool.query('select id,name,role from people order by id')).rows}}
@@ -138,5 +139,6 @@ for(const [path,methods] of Object.entries(spec.paths))for(const [method,op] of 
 server.route({method:method.toUpperCase() as HTTPMethods,url:'/api/v1'+path.replace(/\{(\w+)\}/g,':$1'),handler:app.get(Gateway).handler(op)})
 }
 for(const route of ['/',...ui.navigation.map(n=>n.route)])server.get(route,(_req,reply)=>reply.sendFile('index.html'))
+if(!env.PAUSE_WORKER)worker()
 await app.listen(Number(env.PORT||4173),env.IN_CONTAINER?'0.0.0.0':'127.0.0.1')
 console.log('Fandem',origin.origin)

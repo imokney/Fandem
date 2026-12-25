@@ -1,0 +1,106 @@
+import {accounts,createSandbox,UnknownResult,type Account,type ChatPort} from '../../packages/demo-source/adapter.mts'
+import {now,transaction,id,env,type Tx,pool} from '../../db/connection.ts'
+import {load,save,snapshot,type Data} from '../../db/store.ts'
+import type * as D from '../../packages/contracts/types.ts'
+import {active,allow,check,found,event,type Ctx} from './context.ts'
+import {demo} from './identity.ts'
+type Command=Data['commands'][number]
+export function status(d:Data,lead=true){
+const {gap:_gap,...s}=d.source[0]
+return {...s,unknownCount:d.commands.filter(x=>x.state==='unknown'||x.state==='review').length,paused:lead?s.paused:undefined,loseNext:lead?s.loseNext:undefined,calls:lead?s.calls:undefined}
+}
+async function provider(db:Tx){
+const raw=(await db.query("select snapshot::text raw from simulator where org_id='fd' for update")).rows[0].raw
+return createSandbox(raw)
+}
+function ingest(d:Data,port:ChatPort){
+ const s=d.source[0]
+ let rows
+ try{rows=port.changesSince(s.lastSeq)}catch{rows=port.changesSince(0);s.lastSeq=0}
+ for(const m of rows){
+ if(m.seq!==s.lastSeq+1){s.state='error';return}
+ const old=d.messages.find(x=>x.seq===m.seq||x.id===m.messageId)
+ if(old&&(old.text!==m.text||old.seq!==m.seq||old.chatId!==m.chatId)){s.state='error';return}
+ if(!old)d.messages.push({id:m.messageId,kind:'message',seq:m.seq,direction:m.direction,at:m.sentAt,text:m.text,chatId:m.chatId,commandId:m.commandId,receivedAt:now()})
+ s.lastSeq=m.seq
+ }
+ s.state='online';s.lastSyncAt=now();delete s.gap
+}
+function reconcile(port:ChatPort,d:Data,cmd:Command){
+ const m=port.receipt(cmd.commandId)
+ if(!m||m.chatId!==cmd.chatId||m.text!==cmd.text){cmd.state='review';cmd.version++;return}
+ ingest(d,port)
+ if(d.source[0].state==='error'){cmd.state='review';return}
+ cmd.messageId=m.messageId;cmd.version++;cmd.state='confirmed'
+ const shift=found(d.shifts.find(s=>s.id===cmd.shiftId));shift.sentCount++
+ const draft=d.drafts.find(x=>x.userId===cmd.userId&&x.chatId===cmd.chatId)
+ if(draft?.text===cmd.text){draft.text='';draft.version++}
+}
+export async function source(c:Ctx){
+ const {d,a,db,op,p,lead,u}=c,s=d.source[0]
+ if(op==='sourceStatus')return status(d,lead)
+ if(p.commandId){
+ const cmd=found(d.commands.find(x=>x.commandId===p.commandId&&(lead||x.userId===u.id)))
+ if(op==='reconcile'&&['unknown','review'].includes(cmd.state)&&!s.paused&&s.state==='online')reconcile((await provider(db)).channel(a),d,cmd)
+ const {state,version,commandId,messageId,calls}=cmd;return {state,version,commandId,messageId,calls}
+ }
+ if(op!=='sourceControl')return
+ allow(demo())
+ const b=c.body<D.SourceControlInput>()
+ switch(b.action){
+ case 'disconnect':s.state='offline';break
+ case 'connect':case 'sync':{
+ const box=await provider(db);ingest(d,box.channel(a));break
+ }
+ case 'gap':{
+ found(d.chats.find(x=>x.chatId===b.chatId))
+ const box=await provider(db)
+ const gap=box.simulateGap(a,b.chatId)
+ s.gap=Math.min(...gap.map(m=>m.seq));s.state='stale'
+ await db.query("update simulator set snapshot=$1 where org_id='fd'",[box.save()]);break
+ }
+ case 'loseNextResponse':s.loseNext=true;break
+ case 'pauseReconcile':s.paused=true;break
+ case 'resumeReconcile':s.paused=false;break
+ default:return
+ }
+ return status(d)
+}
+async function tick(db:Tx,a:Account){
+ const d=await load(db,a,false),s=d.source[0],before=snapshot(d)
+ const grants=(await db.query("select user_id from grants where enabled and account_id=$1",[a])).rows.map(x=>x.user_id as string)
+ if(s.state==='stale'&&s.gap&&!s.paused)ingest(d,(await provider(db)).channel(a))
+ const cmd=d.commands.find(x=>x.state==='queued'||(x.state==='unknown'&&!s.paused))
+ if(cmd&&s.state==='online'){
+ const ch=found(d.chats.find(x=>x.chatId===cmd.chatId)),box=await provider(db),port=box.channel(a)
+ if(cmd.state==='unknown')reconcile(port,d,cmd)
+ else if(!grants.includes(cmd.userId)||active(d,cmd.userId)?.id!==cmd.shiftId||ch.shiftId!==cmd.shiftId||ch.assignmentVersion!==cmd.assignmentVersion){cmd.state='blocked';cmd.version++}
+ else if(!env.TEST_PAUSE_SEND){
+ const receipt=port.receipt(cmd.commandId)
+ if(!receipt){
+ if(s.loseNext)box.loseNextResponse(a)
+ let lost=false
+ try{port.send({commandId:cmd.commandId,chatId:cmd.chatId,text:cmd.text})}catch(e){if(!(e instanceof UnknownResult))throw e;lost=true}
+ await db.query("insert into calls(org_id,account_id,command_id,lost) values('fd',$1,$2,$3)",[a,cmd.commandId,lost])
+ await db.query("update simulator set snapshot=$1 where org_id='fd'",[box.save()])
+ s.loseNext=false;s.calls=(s.calls||0)+1
+ }
+ cmd.calls=1;cmd.state='unknown';cmd.version++
+ }
+ }
+ if(await save(db,a,d,before,'worker'))await event(db,a,'worker',cmd?.state||'sync',cmd?.commandId||a,cmd?.requestId||id(),cmd?[cmd.userId,...grants.filter(u=>['mark','nika'].includes(u))]:grants)
+}
+export let heartbeat=Date.now()
+export function worker(){
+ let busy=false
+ const timer=setInterval(async()=>{
+ if(busy)return
+ busy=true
+ try{
+ const pending=await pool.query(`select distinct account_id from documents where (kind='commands' and payload->>'state' in ('queued','unknown')) or (kind='source' and payload->>'state'='stale')`)
+ for(const a of accounts)if(pending.rows.some(r=>r.account_id===a))await transaction(db=>tick(db,a))
+ heartbeat=Date.now()
+ }catch(e){console.error('worker', (e as Error).name)}finally{busy=false}
+ },180)
+ timer.unref()
+}

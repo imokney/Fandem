@@ -35,7 +35,7 @@ export async function user(profileId:string){
  const raw=async(path:string,body?:unknown,v?:number,method='POST',key:string=crypto.randomUUID())=>{
  const form=body instanceof FormData
  const r=await fetch(base+path,{method:body===undefined?'GET':method,headers:{cookie,origin,'Idempotency-Key':key,...form?{}:{'content-type':'application/json'},...v?{'If-Match':'"'+v+'"'}:{}},body:form?body:JSON.stringify(body)})
- if(path==='/demo/sessions')cookie=r.headers.get('set-cookie')?.split(';')[0]||''
+ if(r.ok&&path==='/demo/sessions')cookie=r.headers.get('set-cookie')?.split(';')[0]||''
  return r
  }
  async function api(path:string,body?:unknown,v?:number,method='POST',status=200,key?:string){
