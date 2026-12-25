@@ -46,11 +46,13 @@ const extra = {
       required: ['shiftId', 'name'],
     }),
     pending: ref('Command'),
+    blockedText: str,
     contact: ref('Contact'),
   },
   WorkTask: { needsAssignment: bool },
   Album: { favoriteVersion: num },
-  Entry: { version: num, receivedAt: str, imageId: str },
+  Entry: { version: num, receivedAt: str, imageId: str, albumName: str, translation: str },
+  NoteText: { receipt: ref('Command') },
   Command: { calls: num, draftVersion: num },
   SendInput: { draftVersion: num },
   OfferView: { repeated: list(str), recipient: str },
@@ -68,6 +70,7 @@ for (const route of Object.values(spec.paths)) {
   const op = route.get
   if (!op) continue
   const extra = []
+  if (op.operationId === 'draft') extra.push('submission')
   if (['auditCsv', 'ledgerCsv'].includes(op.operationId)) extra.push('from', 'to', 'filter')
   if (['audit', 'auditCsv'].includes(op.operationId)) extra.push('actor', 'object')
   for (const name of extra) op.parameters.push({ name, in: 'query', required: false, schema: str })

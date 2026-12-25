@@ -24,8 +24,10 @@ export function entries(d: Data, ch: Chat) {
   // Older showcase databases predate seedMessageId. The original source
   // record remains the replay anchor, represented once by the sample thread.
   const anchor = samples.length ? (source.find((m) => m.id === ch.seedMessageId) ?? source[0]) : undefined
-  if (anchor)
-    samples[samples.length - 1] = { ...samples.at(-1)!, seq: anchor.seq, receivedAt: anchor.receivedAt }
+  if (anchor) {
+    const index = samples.findLastIndex((m) => m.direction === 'in')
+    if (index >= 0) samples[index] = { ...samples[index], seq: anchor.seq, receivedAt: anchor.receivedAt }
+  }
   let i = 0
   return [
     ...samples,
@@ -68,6 +70,9 @@ export function queue(c: Ctx) {
       lastText: last.text || (last.fileIds?.length ? 'Альбом · ' + last.fileIds.length : 'Вложение'),
       lastAt: last.at,
       pending,
+      blockedText: d.commands.findLast(
+        (x) => x.chatId === ch.chatId && x.userId === u.id && x.state === 'blocked',
+      )?.text,
       contact: f,
     }
   })

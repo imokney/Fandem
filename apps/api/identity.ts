@@ -4,10 +4,11 @@ import { preset, sections, ui } from '../../packages/contracts/index.ts'
 import type * as D from '../../packages/contracts/types.ts'
 import { allow, check, found, match, type Ctx } from './context.ts'
 export const demo = () => env.APP_MODE === 'local' && env.DEMO_LOGIN === 'true'
-export async function identity(db: Tx, token: string) {
+export async function identity(db: Tx, token: string, lock = false) {
   const user = (
     await db.query<D.DemoIdentity>(
-      'select p.id,p.role,p.name from sessions s join people p on p.org_id=s.org_id and p.id=s.user_id where token=$1 and expires>now()',
+      'select p.id,p.role,p.name from sessions s join people p on p.org_id=s.org_id and p.id=s.user_id where token=$1 and expires>now()' +
+        (lock ? ' for share of s' : ''),
       [hash(token)],
     )
   ).rows[0]

@@ -129,7 +129,14 @@ export async function work(c: Ctx) {
         chatIds: d.chats.filter((ch) => ch.shiftId === s.id).map((ch) => ch.chatId),
         bps: u.role === 'manager' && s.userId !== user ? undefined : rate(d, s.userId, s.startedAt || now()),
         transfers: d.chats
-          .flatMap((x) => x.handovers)
+          .flatMap((x) =>
+            x.handovers.filter((h, i) => {
+              // Legacy rows are newest first. The next older recipient tells
+              // whether the actor really held the chat before this change.
+              const earlier = x.handovers[i + 1]
+              return !!h.kind || !earlier || earlier.to === h.actor
+            }),
+          )
           .filter((h) =>
             h.kind
               ? h.kind === 'transfer' && h.fromShiftId === s.id

@@ -124,12 +124,6 @@ class Gateway {
         if (write) check(key.length > 0 && key.length <= 128, 'Требуется ключ запроса', 400)
         if (op.parameters.some((x) => x.name === 'If-Match'))
           check(Number.isSafeInteger(version) && version > 0, 'Нужна версия записи', 428)
-        for (const field of ['from', 'to'])
-          if (q[field]) {
-            check(Number.isFinite(Date.parse(q[field])))
-            q[field] = new Date(q[field]).toISOString()
-          }
-        if (q.from && q.to) check(q.from < q.to)
         if (name === 'ledgerCsv' && headers['x-fd-search']) {
           try {
             q.search = decodeURIComponent(String(headers['x-fd-search']))
@@ -166,7 +160,7 @@ class Gateway {
               )
               return viewer(db, u)
             }
-            const u = await identity(db, token)
+            const u = await identity(db, token, personalDraft && write)
             allow(op['x-roles'].includes(u.role))
             if (headers['x-fd-user']) allow(headers['x-fd-user'] === u.id)
             if (name === 'logout') {
@@ -174,7 +168,22 @@ class Gateway {
               reply.header('set-cookie', 'fd_session=; Path=/; HttpOnly; SameSite=Strict; Max-Age=0')
               return { ok: true }
             }
-            if (a) allow((await accounts(db, u.id)).some((x) => x.id === a))
+            if (personalDraft && write) {
+              // A concurrent revoke, logout, transfer or shift close must
+              // linearize on these rows before or after this private save.
+              allow(
+                (
+                  await db.query(
+                    "select 1 from grants where org_id='fd' and account_id=$1 and user_id=$2 and enabled for share",
+                    [a, u.id],
+                  )
+                ).rowCount,
+              )
+              await db.query(
+                "select 1 from documents where org_id='fd' and account_id=$1 and kind='chats' and id=$2 for share",
+                [a, p.chatId],
+              )
+            } else if (a) allow((await accounts(db, u.id)).some((x) => x.id === a))
             if (name === 'events') return { streamUser: u.id }
             const lead = ['owner', 'manager'].includes(u.role)
             if (u.role === 'model' && ['overview', 'stats', 'statement'].includes(name))
@@ -182,6 +191,12 @@ class Gateway {
                 !('x-fd-search' in headers) &&
                   Object.keys(q).every((k) => ['from', 'to', 'cursor', 'limit'].includes(k)),
               )
+            for (const field of ['from', 'to'])
+              if (q[field]) {
+                check(Number.isFinite(Date.parse(q[field])))
+                q[field] = new Date(q[field]).toISOString()
+              }
+            if (q.from && q.to) check(q.from < q.to)
             const d = personalDraft
               ? await loadDraft(db, a, u.id, p.chatId)
               : a
@@ -237,10 +252,13 @@ class Gateway {
             const r = found(a ? await domain(ctx) : await personal(ctx))
             if (name === 'draft' && q.submission) {
               const receipt = (
-                await db.query("select result from requests where org_id='fd' and user_id=$1 and key=$2", [
-                  u.id,
-                  q.submission,
-                ])
+                await db.query(
+                  `select r.result from requests r join documents d
+                  on d.org_id=r.org_id and d.kind='commands' and d.id=r.result->>'commandId'
+                  where r.org_id='fd' and r.user_id=$1 and r.key=$2 and d.account_id=$3
+                    and d.payload->>'chatId'=$4 and d.payload->>'userId'=$1`,
+                  [u.id, q.submission, a, p.chatId],
+                )
               ).rows[0]?.result
               if (receipt?.commandId && receipt.draftVersion) Object.assign(r, { receipt })
             }
@@ -275,7 +293,10 @@ class Gateway {
             return r
           },
           write,
-          personalDraft ? JSON.stringify([a, p.chatId]) : undefined,
+          personalDraft || name === 'send' || name === 'sourceControl'
+            ? JSON.stringify([a, p.chatId ?? (body as { chatId?: string }).chatId])
+            : undefined,
+          personalDraft,
         )
         if (name === 'events')
           return stream(reply, token, a, result.streamUser, headers['last-event-id'] as string)

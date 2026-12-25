@@ -3403,6 +3403,14 @@
               "type": "string",
               "minLength": 1
             }
+          },
+          {
+            "name": "submission",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
           }
         ],
         "responses": {
@@ -10708,6 +10716,9 @@
           "pending": {
             "$ref": "#/components/schemas/Command"
           },
+          "blockedText": {
+            "type": "string"
+          },
           "contact": {
             "$ref": "#/components/schemas/Contact"
           }
@@ -10784,6 +10795,12 @@
           },
           "imageId": {
             "type": "string"
+          },
+          "albumName": {
+            "type": "string"
+          },
+          "translation": {
+            "type": "string"
           }
         },
         "required": [
@@ -10843,6 +10860,9 @@
           "version": {
             "type": "integer",
             "minimum": 1
+          },
+          "receipt": {
+            "$ref": "#/components/schemas/Command"
           }
         },
         "required": [

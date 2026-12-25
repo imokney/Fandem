@@ -81,11 +81,12 @@ export async function seed(db: Tx) {
         fanId: c.fanId,
         assignmentVersion: 1,
         seedMessageId: show ? m.messageId : undefined,
-        reads: Object.fromEntries(profiles.map((p) => [p.id, c.unread ? 0 : m.seq])),
+        reads: Object.fromEntries(profiles.map((p) => [p.id, (show ? f.unread : c.unread) ? 0 : m.seq])),
         handovers: [],
         shiftId,
       })
       if (show) {
+        const pack = s.media[f.pack]
         f.phrases.slice(0, 3).forEach((text, n) =>
           d.messages.push({
             id: 'sample-' + i + '-' + n,
@@ -93,10 +94,34 @@ export async function seed(db: Tx) {
             kind: 'sample',
             text,
             direction: n === 1 ? 'out' : 'in',
-            at: iso('2026-12-25', '17:0' + n),
-            imageId: n === 1 ? s.media[6].ids[0] : undefined,
+            at: new Date(
+              Date.parse(iso('2026-12-25', '17:30')) - ((f.wait || 12) + [16, 11, 0][n]) * 60000,
+            ).toISOString(),
+            translation: f.phrases[n + 3],
+            ...(n === 1
+              ? {
+                  // Motion uses a separate conversation preview for the Amalfi pack.
+                  imageId:
+                    (pack.img === 'm1' ? s.media.find((x) => x.img === 'photo')?.ids[0] : undefined) ??
+                    pack.ids[0],
+                  fileIds: pack.ids,
+                  albumName: pack.name,
+                  priceMinor: pack.price * 100,
+                  state: f.bought.includes(f.pack) ? 'bought' : 'sent',
+                }
+              : {}),
           }),
         )
+        if (!f.wait)
+          d.messages.push({
+            id: 'sample-' + i + '-3',
+            chatId: c.id,
+            kind: 'sample',
+            text: 'Thank you!',
+            translation: 'Спасибо!',
+            direction: 'out',
+            at: iso('2026-12-25', '17:26'),
+          })
       }
       d.messages.push({
         id: m.messageId,
