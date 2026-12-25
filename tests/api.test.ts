@@ -22,3 +22,19 @@ assert.equal((await fetch(base+'/demo/profiles')).status,403)
 assert.equal((await s.raw('/demo/sessions',{profileId:'mark'})).status,403)
 assert.deepEqual(Object.keys(await s.api('/ready')).sort(),['database','media','migrations','status','worker'])
 })
+
+test('FD-T06–08 персональные конфигурации, конфликт и восстановление',async()=>{
+await stop();await fresh();await start()
+const s=await user('sasha'),l=await user('lera'),path='/me/preferences'
+const cfg=(await s.api(path)).config
+await s.api(path,{...cfg,theme:'dark'},1,'PUT')
+await s.api(path,cfg,1,'PUT',412)
+assert.equal((await l.api(path)).config.theme,'light')
+const first=await s.api('/me/layouts',{name:'один',config:cfg})
+await s.api('/me/layouts',{name:'два',config:cfg})
+await s.api('/me/layouts/'+first.id+'/remove',{},1)
+await stop();await start()
+assert.equal((await s.api(path)).config.theme,'dark')
+assert.equal((await s.api('/me/layouts')).length,1)
+assert.equal((await l.api('/me/layouts')).length,0)
+})

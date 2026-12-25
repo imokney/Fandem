@@ -1,0 +1,28 @@
+dialog{border:none;background:none;color:inherit;padding:0;max-width:100%;max-height:100dvh;overflow:visible}
+dialog::backdrop{background:rgba(15,21,47,.33)}
+dialog.drawer{margin:0 0 0 auto}
+dialog .modal,dialog .sheet{position:relative;inset:auto;margin:0;transform:none;width:min(470px,calc(100vw - 20px))}
+dialog .sheet{height:100dvh;width:min(418px,100vw)}
+.signin{margin:auto;padding:16px;width:min(420px,100%);max-height:100%;overflow:auto}
+.signin .brand{margin:24px 20px 0}
+.sort{padding:0;font:inherit;min-height:auto}
+.widgetrow .switchrow{flex:1}
+.chatroot{height:100%;min-height:0}
+.page,.page>*{min-width:0}
+#toast{z-index:100}
+:root{--mult:1}
+:root[data-motion=fast]{--mult:.49}
+:root[data-motion=off]{--mult:0}
+@keyframes arrive{from{transform:translateY(7px);opacity:.2}}
+@keyframes slideIn{from{transform:translateX(100%)}}
+@keyframes draw{from{stroke-dashoffset:1}}
+@media(prefers-reduced-motion:no-preference){
+.page>* ,.chatroot{animation:arrive calc(300ms * var(--mult)) var(--spring)}
+dialog .modal{animation:arrive calc(225ms * var(--mult)) var(--spring)}
+dialog .sheet{animation:slideIn calc(268ms * var(--mult)) var(--spring)}
+.pop{animation:arrive calc(175ms * var(--mult))}
+.graphpath{stroke-dasharray:1;animation:draw calc(870ms * var(--mult)) ease}
+.navitem.active{animation:arrive calc(235ms * var(--mult))}
+}
+@media(prefers-reduced-motion:reduce){*,*::after,*::before{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
+[data-motion=off] *,[data-motion=off] *::after,[data-motion=off] *::before{transition:none!important;animation:none!important}
