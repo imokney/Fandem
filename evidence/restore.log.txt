@@ -1,3 +1,7 @@
+
+> fandem@0.1.0 test:restore
+> node tests/restore.ts
+
 Backup {
   schema: 1,
   chats: '60',

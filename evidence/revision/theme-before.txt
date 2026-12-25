@@ -1,0 +1,4 @@
+ExpectError: expect(locator).toHaveValue(expected) failed
+Locator:  locator('dialog').getByRole('combobox')
+Expected: "tasks"
+Received: "home"

@@ -1,29 +1,34 @@
-✔ FD-T01 FD-T02 запуск, повторная миграция, сессия и выход (4197.5036ms)
-✔ FD-T06–08 персональные конфигурации, конфликт и восстановление (2608.9871ms)
-send INVALID b34d2db7-cc5b-4821-a52b-5d884d9103ff
-✔ FD-T03,04,10–14,17,18,19,20,21 общая смена (2061.6856ms)
-✔ FD-T15 потеря ответа, рестарт, receipt (3071.5202ms)
+
+> fandem@0.1.0 test:integration
+> node --test tests/api.test.ts
+
+✔ FD-T01 FD-T02 запуск, повторная миграция, сессия и выход (6031.5473ms)
+✔ FD-T06–08 персональные конфигурации, конфликт и восстановление (3447.7371ms)
+send INVALID 85c16e2f-1234-4240-b9aa-87ce0be73e96
+✔ FD-T03,04,10–14,17,18,19,20,21 общая смена (2932.9033ms)
+✔ FD-T15 потеря ответа, рестарт, receipt (3587.3086ms)
 revoked: no accounts, closed SSE, 403, reassignment, sends 0
-✔ FD-T16 отзыв доступа до принятия команды (2012.3022ms)
-✔ FD-T22–24 медиатека, состав, цена, отмена и покупка (3031.6403ms)
+✔ FD-T16 отзыв доступа до принятия команды (2176.6961ms)
+✔ FD-T22–24 медиатека, состав, цена, отмена и покупка (3321.3561ms)
 campaign 28 planned, 2 excluded, 1 opt-out before execution, 27 executed
-✔ FD-T25–28 редакции, задания, аудитория, правила (10132.7434ms)
+✔ FD-T25–28 редакции, задания, аудитория, правила (9819.361ms)
 A 4000 - 2000 = 2000, earnings 400 → 200, B 7000, conversion 20%, ROI 300%
 15 / 10 / 0 cents → 2 / 1 / 0 commission, 200 + 409, three reassigned rows
-✔ FD-T29–35 CSV, сверка, распределение, возврат, трафик (2549.4634ms)
-gap recovery ms 224
+✔ FD-T29–35 CSV, сверка, распределение, возврат, трафик (2065.9187ms)
+gap recovery ms 225
 first response 1342834 s, sample 1 waiting 29
-✔ FD-T14 и T15 остановка между сохранением снимка и проекцией (3721.7799ms)
-✔ FD-T28 в 14 минут нет напоминания, в 15 ровно одно на событие (8794.2568ms)
+✔ FD-T14 и T15 остановка между сохранением снимка и проекцией (3510.4105ms)
+✔ FD-T28 в 14 минут нет напоминания, в 15 ровно одно на событие (7453.5411ms)
 database disconnected
 database disconnected
 database disconnected
 database disconnected
 database disconnected
-ready 57P01 6d3f2774-0953-4826-9fd7-52734e20a22b
-savePreferences 55000 bfeaf866-c158-4d3f-bc58-7ece5b11f218
-✔ FD-T08,39 недоступность и восстановление тестовой базы (2372.538ms)
-✔ FD-T17,39 повреждённый снимок сохраняется для восстановления (5497.9931ms)
+database disconnected
+ready 55000 36828b2d-d388-43d0-b270-c5c9e57cc8b6
+savePreferences 55000 b121ae9f-578a-4d22-b938-6591b5bb2bc7
+✔ FD-T08,39 недоступность и восстановление тестовой базы (1620.4279ms)
+✔ FD-T17,39 повреждённый снимок сохраняется для восстановления (4405.0421ms)
 ℹ tests 12
 ℹ suites 0
 ℹ pass 12
@@ -31,4 +36,4 @@ savePreferences 55000 bfeaf866-c158-4d3f-bc58-7ece5b11f218
 ℹ cancelled 0
 ℹ skipped 0
 ℹ todo 0
-ℹ duration_ms 50238.8169
+ℹ duration_ms 50598.414

@@ -14,27 +14,27 @@ v24.22.3
 
 vite v7.3.8 building client environment for production...
 transforming...
-✓ 1744 modules transformed.
+✓ 1746 modules transformed.
 rendering chunks...
 computing gzip size...
-dist/index.html                   0.43 kB │ gzip:   0.28 kB
-dist/assets/index-Be8xHTCe.css   41.46 kB │ gzip:  10.76 kB
-dist/assets/index-Drc15b84.js   404.11 kB │ gzip: 128.20 kB
-✓ built in 3.18s
+dist/index.html                   0.43 kB │ gzip:   0.27 kB
+dist/assets/index-CJcou60a.css   40.78 kB │ gzip:  10.62 kB
+dist/assets/index-CoG9oiDy.js   428.26 kB │ gzip: 137.59 kB
+✓ built in 3.58s
 SHA-256 · 98 файлов
 Эталон совпал. 17 страниц, 31 снимок, 5 ролей, 6 профилей. 68 ссылок, 86 операций, 41 критерий.
-✔ Профили и настройки согласованы с эталоном (2.1549ms)
-✔ Backstage для первого контакта оставляет 10 новых файлов (0.2122ms)
-✔ Восстановление ленты при C, C сохраняет непрерывную позицию (1.6137ms)
-✔ Сверка после восстановления снимка без повторного send (1.0513ms)
-✔ Контрольный импорт двух аккаунтов, возврат, дубль и откат (2.0546ms)
-✔ Округление начисления по остатку и показатели трафика (0.2093ms)
-✔ each studio has 30 independent conversations, including old unread messages (4.5818ms)
-✔ same local identifiers in different accounts stay separate (0.4503ms)
-✔ one lost acknowledgement, one provider message even after restart (0.9957ms)
-✔ gap sends C twice but the history has A, B and C only once (0.3481ms)
-✔ bad commands and impossible cursors do not change the provider (0.3911ms)
-✔ fixture control totals, repeats, cross-account collision and negative imports (1.8716ms)
+✔ Профили и настройки согласованы с эталоном (2.0396ms)
+✔ Backstage для первого контакта оставляет 10 новых файлов (0.1938ms)
+✔ Восстановление ленты при C, C сохраняет непрерывную позицию (1.5674ms)
+✔ Сверка после восстановления снимка без повторного send (1.1145ms)
+✔ Контрольный импорт двух аккаунтов, возврат, дубль и откат (1.7163ms)
+✔ Округление начисления по остатку и показатели трафика (0.1992ms)
+✔ each studio has 30 independent conversations, including old unread messages (7.0834ms)
+✔ same local identifiers in different accounts stay separate (0.4726ms)
+✔ one lost acknowledgement, one provider message even after restart (0.9989ms)
+✔ gap sends C twice but the history has A, B and C only once (0.3647ms)
+✔ bad commands and impossible cursors do not change the provider (0.3853ms)
+✔ fixture control totals, repeats, cross-account collision and negative imports (2.9445ms)
 ℹ tests 12
 ℹ suites 0
 ℹ pass 12
@@ -42,5 +42,5 @@ SHA-256 · 98 файлов
 ℹ cancelled 0
 ℹ skipped 0
 ℹ todo 0
-ℹ duration_ms 172.677
+ℹ duration_ms 177.7028
 Проверен только комплект разработки. Готовность CRM оценивается отдельно.

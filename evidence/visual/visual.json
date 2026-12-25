@@ -4,16 +4,16 @@
     "width": 1440,
     "height": 900,
     "overflow": [],
-    "different": 25690,
-    "percent": 1.98
+    "different": 25360,
+    "percent": 1.96
   },
   {
     "file": "inbox.png",
     "width": 1440,
     "height": 900,
     "overflow": [],
-    "different": 54765,
-    "percent": 4.23
+    "different": 42488,
+    "percent": 3.28
   },
   {
     "file": "fans.png",
@@ -28,8 +28,8 @@
     "width": 1440,
     "height": 900,
     "overflow": [],
-    "different": 13141,
-    "percent": 1.01
+    "different": 13159,
+    "percent": 1.02
   },
   {
     "file": "vault.png",
@@ -76,7 +76,7 @@
     "width": 1440,
     "height": 900,
     "overflow": [],
-    "different": 18188,
+    "different": 18203,
     "percent": 1.4
   },
   {
@@ -108,16 +108,16 @@
     "width": 1440,
     "height": 900,
     "overflow": [],
-    "different": 19447,
-    "percent": 1.5
+    "different": 15737,
+    "percent": 1.21
   },
   {
     "file": "shifts.png",
     "width": 1440,
     "height": 900,
     "overflow": [],
-    "different": 15781,
-    "percent": 1.22
+    "different": 9469,
+    "percent": 0.73
   },
   {
     "file": "audit.png",
@@ -140,24 +140,24 @@
     "width": 1440,
     "height": 900,
     "overflow": [],
-    "different": 28798,
-    "percent": 2.22
+    "different": 28114,
+    "percent": 2.17
   },
   {
     "file": "operator.png",
     "width": 1440,
     "height": 900,
     "overflow": [],
-    "different": 45304,
-    "percent": 3.5
+    "different": 36752,
+    "percent": 2.84
   },
   {
     "file": "operator-dark.png",
     "width": 1440,
     "height": 900,
     "overflow": [],
-    "different": 45199,
-    "percent": 3.49
+    "different": 38246,
+    "percent": 2.95
   },
   {
     "file": "content.png",
@@ -172,48 +172,48 @@
     "width": 1440,
     "height": 900,
     "overflow": [],
-    "different": 27371,
-    "percent": 2.11
+    "different": 27249,
+    "percent": 2.1
   },
   {
     "file": "handoff.png",
     "width": 1440,
     "height": 900,
     "overflow": [],
-    "different": 65266,
-    "percent": 5.04
+    "different": 31091,
+    "percent": 2.4
   },
   {
     "file": "overlap.png",
     "width": 1440,
     "height": 900,
     "overflow": [],
-    "different": 37688,
-    "percent": 2.91
+    "different": 30023,
+    "percent": 2.32
   },
   {
     "file": "personal.png",
     "width": 1440,
     "height": 900,
     "overflow": [],
-    "different": 29150,
-    "percent": 2.25
+    "different": 11033,
+    "percent": 0.85
   },
   {
     "file": "widgets.png",
     "width": 1440,
     "height": 900,
     "overflow": [],
-    "different": 29843,
-    "percent": 2.3
+    "different": 29395,
+    "percent": 2.27
   },
   {
     "file": "phone-chat.png",
     "width": 390,
     "height": 844,
     "overflow": [],
-    "different": 3477,
-    "percent": 1.06
+    "different": 1689,
+    "percent": 0.51
   },
   {
     "file": "phone-calendar.png",
@@ -228,23 +228,23 @@
     "width": 768,
     "height": 1024,
     "overflow": [],
-    "different": 14842,
-    "percent": 1.89
+    "different": 6118,
+    "percent": 0.78
   },
   {
     "file": "compact.png",
     "width": 1366,
     "height": 768,
     "overflow": [],
-    "different": 21335,
-    "percent": 2.03
+    "different": 21478,
+    "percent": 2.05
   },
   {
     "file": "large.png",
     "width": 1920,
     "height": 1080,
     "overflow": [],
-    "different": 54179,
-    "percent": 2.61
+    "different": 42972,
+    "percent": 2.07
   }
 ]
