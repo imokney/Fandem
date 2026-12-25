@@ -156,6 +156,7 @@ function Workspace({ me, choose }: { me: D.Viewer; choose: (s: string) => Promis
     [status, say] = useState('изменения сохраняются сразу')
   const queue = useRef<{
     version: number
+    current?: D.Config
     latest?: D.Config
     pending?: D.Config
     key?: string
@@ -337,7 +338,10 @@ function Workspace({ me, choose }: { me: D.Viewer; choose: (s: string) => Promis
   function set(change: Partial<D.Config>, exact = false) {
     const x = queue.current
     if (!x.version) x.version = pref!.version
-    const next = { ...(x.latest || v!), ...change, ...(exact ? {} : { mode: 3 }) }
+    // A view-transition callback may run after a later edit has already
+    // left the save queue. Always merge against the last local selection.
+    const next = { ...(x.current || v!), ...change, ...(exact ? {} : { mode: 3 }) }
+    x.current = next
     update(next)
     x.latest = next
     void flush()

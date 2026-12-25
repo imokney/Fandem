@@ -21,6 +21,7 @@ type Capture = {
 }
 declare global {
   interface Window {
+    releaseTheme?: () => void
     trace: Capture[]
     circles: { duration: number; x: string; y: string; radius: string; ease?: string }[]
   }
@@ -355,6 +356,32 @@ try {
   await button('Профиль подписчика').click()
   await check('mobile-profile', [235])
   await app.setViewportSize(viewport)
+  // A deferred View Transition must merge its theme with preferences
+  // already changed while the browser was preparing the old snapshot.
+  await tune()
+  await app.evaluate(() => {
+    const native = document.startViewTransition.bind(document)
+    document.startViewTransition = (update) => {
+      const gate = new Promise<void>((resolve) => {
+        window.releaseTheme = resolve
+      })
+      document.startViewTransition = native
+      return native(async () => {
+        await gate
+        if (typeof update === 'function') await update()
+      })
+    }
+  })
+  await button('Тёмная').click()
+  await app.locator('dialog').getByRole('combobox').selectOption('tasks')
+  await app.evaluate(() => window.releaseTheme?.())
+  await expect(app.locator('html')).toHaveAttribute('data-theme', 'dark')
+  await expect(app.locator('dialog').getByRole('combobox')).toHaveValue('tasks')
+  await expect
+    .poll(async () => (await (await app.request.get(base + '/me/preferences')).json()).data.config.start)
+    .toBe('tasks')
+  await esc()
+  await wait(app, 550)
   const beforeRapid = await app.locator('html').getAttribute('data-theme')
   await app.evaluate(() => {
     const el = document.querySelector<HTMLButtonElement>('.themebtn')!
