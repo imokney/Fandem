@@ -1,0 +1,3 @@
+account,external_id,kind,parent_id,occurred_at,currency,amount_minor
+studio-a,s03,sale,,2026-12-17T09:15:00Z,USD,1500
+studio-b,s04,sale,,2026-12-17T09:19:00Z,USD,500

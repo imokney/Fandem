@@ -1,0 +1,743 @@
+[
+  {
+    "id": "FD-T01",
+    "gate": "G1",
+    "level": "infra",
+    "sections": [
+      "home",
+      "accounts"
+    ],
+    "operations": [
+      "ready",
+      "demoProfiles",
+      "demoLogin",
+      "me",
+      "accounts"
+    ],
+    "steps": "Поднять чистую БД, войти и открыть A, перезапустить",
+    "expected": "Миграции однократны, 6 профилей, 2 аккаунта у Марка, данные пережили рестарт"
+  },
+  {
+    "id": "FD-T02",
+    "gate": "G1",
+    "level": "api",
+    "sections": [
+      "accounts",
+      "settings"
+    ],
+    "operations": [
+      "logout",
+      "events",
+      "sourceStatus"
+    ],
+    "steps": "Выйти и повторить запрос со старой cookie, попробовать вход с выключенным деморежимом",
+    "expected": "401, поток закрыт, вход отключён, у готовности нет данных пользователей"
+  },
+  {
+    "id": "FD-T03",
+    "gate": "G1",
+    "level": "api",
+    "sections": [
+      "inbox",
+      "fans",
+      "vault",
+      "team"
+    ],
+    "operations": [
+      "chats",
+      "fan",
+      "file",
+      "members"
+    ],
+    "steps": "От Саши в смене прочитать c01 и f01 из A, подставить B в списке, файле, запросе и подписке",
+    "expected": "В A 30 чатов и 10 непрочитанных, от B нет данных или событий даже при совпадающем ID"
+  },
+  {
+    "id": "FD-T04",
+    "gate": "G1",
+    "level": "api",
+    "sections": [
+      "money",
+      "audit",
+      "team",
+      "stats"
+    ],
+    "operations": [
+      "ledger",
+      "statement",
+      "audit",
+      "members",
+      "stats"
+    ],
+    "steps": "Запросить закрытые операции от пяти ролей напрямую и изменить роль в теле",
+    "expected": "Модель получает только свои суммы, менеджер без реестра, сотрудникам недоступны чужие поля, подмена отвергнута"
+  },
+  {
+    "id": "FD-T05",
+    "gate": "G2",
+    "level": "browser",
+    "sections": [
+      "home",
+      "settings"
+    ],
+    "operations": [
+      "me",
+      "preferences"
+    ],
+    "steps": "Переключить все шесть профилей, открыть прямой запрещённый маршрут",
+    "expected": "Старт и набор страниц соответствуют матрице, закрытая страница не загружает данные"
+  },
+  {
+    "id": "FD-T06",
+    "gate": "G2",
+    "level": "browser",
+    "sections": [
+      "home",
+      "settings",
+      "inbox"
+    ],
+    "operations": [
+      "preferences",
+      "savePreferences"
+    ],
+    "steps": "Саша включает Фокус и затем вручную меняет виджеты, инструменты, тему и старт, Лера выбирает Максимум",
+    "expected": "Раскладки независимы, переход в пользовательский режим, после перезапуска каждый видит свой выбор"
+  },
+  {
+    "id": "FD-T07",
+    "gate": "G2",
+    "level": "browser",
+    "sections": [
+      "settings",
+      "home"
+    ],
+    "operations": [
+      "layouts",
+      "createLayout",
+      "removeLayout",
+      "savePreferences"
+    ],
+    "steps": "Сохранить две раскладки, скрыть страницу, вернуть её, сбросить активную и удалить одну копию",
+    "expected": "Сброс не удалил копии и бизнес-данные, вторая копия восстанавливается"
+  },
+  {
+    "id": "FD-T08",
+    "gate": "G2",
+    "level": "api",
+    "sections": [
+      "settings"
+    ],
+    "operations": [
+      "savePreferences"
+    ],
+    "steps": "Из двух вкладок записать разные виджеты с одной версией и эмулировать недоступность БД",
+    "expected": "Потери первой записи нет, вторая видит конфликт и свой ввод, при недоступности виден повтор"
+  },
+  {
+    "id": "FD-T09",
+    "gate": "G2",
+    "level": "browser",
+    "sections": [
+      "inbox",
+      "settings"
+    ],
+    "operations": [
+      "preferences"
+    ],
+    "steps": "Пройти клавиатурой диалог и панель, включить три скорости и системное сокращение движения",
+    "expected": "Фокус возвращается, скрытые инструменты не мешают ответу, reduced motion выключает эффекты"
+  },
+  {
+    "id": "FD-T10",
+    "gate": "G3",
+    "level": "browser",
+    "sections": [
+      "shifts",
+      "team"
+    ],
+    "operations": [
+      "scheduleShift",
+      "startShift",
+      "shifts",
+      "endShift"
+    ],
+    "steps": "Создать пересекающиеся и смежные слоты в A, дважды открыть одну смену и завершить",
+    "expected": "Пересечение заблокировано, смежный слот принят, одна активная смена, чаты освобождены"
+  },
+  {
+    "id": "FD-T11",
+    "gate": "G3",
+    "level": "api",
+    "sections": [
+      "inbox",
+      "shifts"
+    ],
+    "operations": [
+      "claim",
+      "chats"
+    ],
+    "steps": "Одновременно захватить свободный c01 из смен Саши и Леры с одной версией",
+    "expected": "Одна успешная смена владельца, один отказ, история и оба клиента согласованы"
+  },
+  {
+    "id": "FD-T12",
+    "gate": "G3",
+    "level": "browser",
+    "sections": [
+      "inbox",
+      "fans"
+    ],
+    "operations": [
+      "readChat",
+      "history",
+      "draft",
+      "saveDraft",
+      "transfer",
+      "release",
+      "send"
+    ],
+    "steps": "Прочитать входящее, оставить черновик, передать с заметкой и попробовать отправить из старой вкладки",
+    "expected": "Ожидание сохраняется до ответа, заметка видна Лере, чужой черновик скрыт, у старой вкладки ноль вызовов send"
+  },
+  {
+    "id": "FD-T13",
+    "gate": "G3",
+    "level": "api",
+    "sections": [
+      "inbox"
+    ],
+    "operations": [
+      "send",
+      "command"
+    ],
+    "steps": "Послать два одинаковых запроса с одним ключом, затем изменить текст под тем же ключом",
+    "expected": "Одна команда, один фактический вызов, одна запись, на другой текст 409"
+  },
+  {
+    "id": "FD-T14",
+    "gate": "G3",
+    "level": "recovery",
+    "sections": [
+      "accounts",
+      "inbox"
+    ],
+    "operations": [
+      "sourceControl",
+      "history",
+      "events"
+    ],
+    "steps": "На чистой A выполнить gap, отключить SSE, вернуть связь и проверить B",
+    "expected": "Курсор 30 до сверки, затем 33, в c01 четыре записи без повтора C, в B по-прежнему 30"
+  },
+  {
+    "id": "FD-T15",
+    "gate": "G3",
+    "level": "recovery",
+    "sections": [
+      "inbox",
+      "accounts"
+    ],
+    "operations": [
+      "send",
+      "command",
+      "reconcile",
+      "sourceControl"
+    ],
+    "steps": "Потерять подтверждение c02, остановиться до сверки, рестарт, запросить receipt. Повторить с остановкой до записи проекции",
+    "expected": "Виден unknown, затем confirmed по исходному ID, в каждом опыте один вызов и одно сообщение"
+  },
+  {
+    "id": "FD-T16",
+    "gate": "G3",
+    "level": "browser",
+    "sections": [
+      "team",
+      "accounts",
+      "inbox",
+      "tasks"
+    ],
+    "operations": [
+      "grant",
+      "members",
+      "events"
+    ],
+    "steps": "Отозвать последний доступ оператора с открытым чатом, ожидающей командой и задачей, вернуть право",
+    "expected": "Смена закрыта, поток и кэш очищены, поздний запрос не применён, до принятия ноль вызовов, задача ждёт переназначения"
+  },
+  {
+    "id": "FD-T17",
+    "gate": "G3",
+    "level": "browser",
+    "sections": [
+      "inbox",
+      "accounts"
+    ],
+    "operations": [
+      "sourceControl",
+      "saveDraft",
+      "sourceStatus"
+    ],
+    "steps": "Отключить канал, ввести ответ, сменить аккаунт у Марка и восстановить канал",
+    "expected": "Устаревшие данные отмечены, ввод не уходит сам, старый ответ не попадает в другой аккаунт"
+  },
+  {
+    "id": "FD-T18",
+    "gate": "G3",
+    "level": "browser",
+    "sections": [
+      "fans",
+      "inbox"
+    ],
+    "operations": [
+      "fans",
+      "fan",
+      "editFan",
+      "saveNote",
+      "fansCsv"
+    ],
+    "steps": "Найти по тегу, включить VIP, одновременно править заметку, экспортировать от руководителя и оператора",
+    "expected": "Изменения видны в чате, версия защищена, экспорт только у руководства"
+  },
+  {
+    "id": "FD-T19",
+    "gate": "G3",
+    "level": "browser",
+    "sections": [
+      "tasks",
+      "fans",
+      "home"
+    ],
+    "operations": [
+      "tasks",
+      "createTask",
+      "editTask",
+      "notifications",
+      "readNotification"
+    ],
+    "steps": "Назначить связанную задачу, открыть просроченные, завершить, вернуть, прочитать уведомление",
+    "expected": "Получатель видит задачу и статус, контент и модель не получают данные контакта"
+  },
+  {
+    "id": "FD-T20",
+    "gate": "G3",
+    "level": "browser",
+    "sections": [
+      "scripts",
+      "inbox"
+    ],
+    "operations": [
+      "templates",
+      "createTemplate",
+      "editTemplate",
+      "saveDraft"
+    ],
+    "steps": "Создать общий и личный шаблоны, изменить, скопировать, вставить, архивировать и проверить другого пользователя",
+    "expected": "Личный скрыт у коллеги, архив не меняет текст, без ручной отправки нет вызова"
+  },
+  {
+    "id": "FD-T21",
+    "gate": "G3",
+    "level": "api",
+    "sections": [
+      "audit",
+      "team"
+    ],
+    "operations": [
+      "audit",
+      "auditCsv",
+      "grant"
+    ],
+    "steps": "Попробовать отозвать доступ владельца и модели, затем отфильтровать разрешённые записи аудита и экспорт",
+    "expected": "Отказ неизменяемым ролям, есть requestId, результат и автор, нет тел переписок и секретов"
+  },
+  {
+    "id": "FD-T22",
+    "gate": "G4",
+    "level": "browser",
+    "sections": [
+      "vault"
+    ],
+    "operations": [
+      "upload",
+      "file",
+      "albums",
+      "createAlbum",
+      "editAlbum",
+      "favorite"
+    ],
+    "steps": "Загрузить две фотографии и ошибочный файл, изменить обложку и цены, отметить избранное, перезагрузить",
+    "expected": "Корректные доступны после рестарта, неверный отклонён, избранное личное, оператор не меняет цен"
+  },
+  {
+    "id": "FD-T23",
+    "gate": "G4",
+    "level": "browser",
+    "sections": [
+      "vault",
+      "inbox"
+    ],
+    "operations": [
+      "previewOffer",
+      "confirmOffer"
+    ],
+    "steps": "Предложить Алексу Backstage, проверить $19,99 и $20, сменить ревизию после предпросмотра",
+    "expected": "Из 12 исключены два, ниже минимума отказ, старая версия требует повторного подтверждения, указан адресат"
+  },
+  {
+    "id": "FD-T24",
+    "gate": "G4",
+    "level": "api",
+    "sections": [
+      "vault",
+      "inbox",
+      "money"
+    ],
+    "operations": [
+      "confirmOffer",
+      "cancelOffer",
+      "sourceControl"
+    ],
+    "steps": "На отдельной БД отменить предложение, создать другое, дважды имитировать одну покупку и повторить подбор",
+    "expected": "До покупки денег нет, затем одна операция, десять новых прав, повторный пустой состав заблокирован"
+  },
+  {
+    "id": "FD-T25",
+    "gate": "G4",
+    "level": "browser",
+    "sections": [
+      "calendar",
+      "vault"
+    ],
+    "operations": [
+      "posts",
+      "createPost",
+      "submitPost",
+      "reviewPost",
+      "editPost"
+    ],
+    "steps": "Ира подаёт пост, Mia возвращает с причиной, затем одобряет исправленное. Ира правит дату",
+    "expected": "Разрешения и комментарии сохранены, новая редакция без согласования, устаревшее одобрение отвергнуто"
+  },
+  {
+    "id": "FD-T26",
+    "gate": "G4",
+    "level": "recovery",
+    "sections": [
+      "calendar",
+      "audit"
+    ],
+    "operations": [
+      "reviewPost",
+      "posts",
+      "executions"
+    ],
+    "steps": "Одобрить актуальную версию, перезапустить на сроке исполнения и повторить запуск",
+    "expected": "Один локальный результат, старые версии не опубликованы, история связана с решением"
+  },
+  {
+    "id": "FD-T27",
+    "gate": "G4",
+    "level": "browser",
+    "sections": [
+      "campaigns",
+      "vault"
+    ],
+    "operations": [
+      "campaigns",
+      "createCampaign",
+      "editCampaign",
+      "previewCampaign",
+      "scheduleCampaign",
+      "cancelCampaign"
+    ],
+    "steps": "Проверить три сегмента, скопировать, отменить копию, исключить подписчика и добавить нового до запуска оригинала",
+    "expected": "Пересечение проверено, новый не добавлен, отменённый запуск пуст, у Иры нет имён, счётчики сходятся"
+  },
+  {
+    "id": "FD-T28",
+    "gate": "G4",
+    "level": "api",
+    "sections": [
+      "rules",
+      "tasks"
+    ],
+    "operations": [
+      "rules",
+      "createRule",
+      "editRule",
+      "testRule",
+      "executions"
+    ],
+    "steps": "Протестировать без записи, затем подписку, 14 и 15 минут ожидания, первую покупку дважды, выключение",
+    "expected": "По одному черновику, напоминанию и тегу. Раньше срока, при ответе и после отключения эффектов нет"
+  },
+  {
+    "id": "FD-T29",
+    "gate": "G5",
+    "level": "browser",
+    "sections": [
+      "money"
+    ],
+    "operations": [
+      "previewCsv",
+      "commitCsv",
+      "imports",
+      "ledger"
+    ],
+    "steps": "Загрузить 01 в A, просмотреть до подтверждения, провести и повторить с другим ключом",
+    "expected": "До подтверждения ноль, затем две продажи и один дубль, после повтора $40, новых ноль"
+  },
+  {
+    "id": "FD-T30",
+    "gate": "G5",
+    "level": "api",
+    "sections": [
+      "money"
+    ],
+    "operations": [
+      "previewCsv",
+      "commitCsv",
+      "ledger"
+    ],
+    "steps": "После 01 импортировать 04 и 05, проверить неверные даты, валюту, знак и родителя",
+    "expected": "У каждой ошибки номер строки, s03 отсутствует, s01 сохранена исходной, партия целиком отклонена"
+  },
+  {
+    "id": "FD-T31",
+    "gate": "G5",
+    "level": "browser",
+    "sections": [
+      "money",
+      "accounts",
+      "shifts"
+    ],
+    "operations": [
+      "setRate",
+      "allocate",
+      "commitCsv",
+      "statement",
+      "shifts"
+    ],
+    "steps": "Назначить обе продажи Саше по 10%, внести 02 в A и 03 в B, поменять будущую ставку",
+    "expected": "A продажи $40, возврат $20, итог $20, начисления $4 затем $2. B имеет независимые $70"
+  },
+  {
+    "id": "FD-T32",
+    "gate": "G5",
+    "level": "api",
+    "sections": [
+      "money",
+      "shifts"
+    ],
+    "operations": [
+      "allocate",
+      "commitCsv"
+    ],
+    "steps": "Проверить частичные возвраты из 08, гонку двух возвратов выше остатка и переназначение",
+    "expected": "Для 15 центов начисление 2, затем 1 и 0 центов. Превышение заблокировано, сохранена история сторно"
+  },
+  {
+    "id": "FD-T33",
+    "gate": "G5",
+    "level": "browser",
+    "sections": [
+      "stats",
+      "home",
+      "money"
+    ],
+    "operations": [
+      "overview",
+      "stats",
+      "target",
+      "statement",
+      "ledgerCsv"
+    ],
+    "steps": "Сверить 17 и 18 декабря по UTC, границу суток, цель, предыдущий период, перейти к строкам и экспортировать",
+    "expected": "Дни +40 и −20, правильный период и аккаунт, нет двойного вычета. Модель получает агрегат, опасное текстовое поле обезврежено"
+  },
+  {
+    "id": "FD-T34",
+    "gate": "G5",
+    "level": "browser",
+    "sections": [
+      "traffic",
+      "stats"
+    ],
+    "operations": [
+      "sources",
+      "addSource",
+      "track",
+      "attribute"
+    ],
+    "steps": "В A завести источник, 10 переходов, 2 подписки, $5 затрат и привязать s02. Повторить событие",
+    "expected": "20% конверсии, ROI 300%, без дубля. При нулевых затратах процента нет. Ссылка только локальная"
+  },
+  {
+    "id": "FD-T35",
+    "gate": "G5",
+    "level": "api",
+    "sections": [
+      "stats",
+      "home",
+      "shifts"
+    ],
+    "operations": [
+      "stats",
+      "overview",
+      "shifts"
+    ],
+    "steps": "Сравнить время первого ответа, медиану, касания без ответа и группировку без распределения",
+    "expected": "Чтение не закрывает ожидание, за серию один ответ, пустая выборка без вымышленного нуля, суммы сходятся"
+  },
+  {
+    "id": "FD-T36",
+    "gate": "G6",
+    "level": "visual",
+    "sections": [
+      "home",
+      "inbox",
+      "fans",
+      "tasks",
+      "vault",
+      "calendar",
+      "campaigns",
+      "scripts",
+      "rules",
+      "stats",
+      "traffic",
+      "money",
+      "accounts",
+      "team",
+      "shifts",
+      "audit",
+      "settings"
+    ],
+    "operations": [
+      "preferences"
+    ],
+    "steps": "Снять 31 состояние по индексу, проверить матрицу размеров и обе темы, сравнить с отключёнными анимациями",
+    "expected": "Есть пары снимков и разбор отличий, нет обрезанных действий и горизонтальной прокрутки страницы"
+  },
+  {
+    "id": "FD-T37",
+    "gate": "G6",
+    "level": "browser",
+    "sections": [
+      "home",
+      "inbox",
+      "fans",
+      "tasks",
+      "vault",
+      "calendar",
+      "campaigns",
+      "scripts",
+      "rules",
+      "stats",
+      "traffic",
+      "money",
+      "accounts",
+      "team",
+      "shifts",
+      "audit",
+      "settings"
+    ],
+    "operations": [
+      "me"
+    ],
+    "steps": "Открыть все маршруты и прямые ссылки для каждой роли, проверить видимые действия и пустые состояния",
+    "expected": "Все 17 разделов работают по 01, нет недоступных обязательных действий и обходов роли"
+  },
+  {
+    "id": "FD-T38",
+    "gate": "G6",
+    "level": "infra",
+    "sections": [
+      "accounts",
+      "audit",
+      "vault",
+      "money"
+    ],
+    "operations": [
+      "ready",
+      "sourceStatus",
+      "ledger",
+      "file"
+    ],
+    "steps": "Сделать копию, поднять отдельную БД и том, сравнить контрольные записи, файл и назначения",
+    "expected": "Содержимое совпало, снимок читается, повтор заданий не создаёт дубли, исходный экземпляр сохранён"
+  },
+  {
+    "id": "FD-T39",
+    "gate": "G6",
+    "level": "infra",
+    "sections": [
+      "home",
+      "inbox"
+    ],
+    "operations": [
+      "ready",
+      "chats",
+      "events"
+    ],
+    "steps": "Прогнать измерения по 09, проверить разрыв БД, восстановление и журналы",
+    "expected": "Замеры в бюджете, недоступная БД снимает готовность, после восстановления данные целы, чувствительных полей в логах нет"
+  },
+  {
+    "id": "FD-T40",
+    "gate": "G6",
+    "level": "infra",
+    "sections": [
+      "home",
+      "inbox",
+      "fans",
+      "tasks",
+      "vault",
+      "calendar",
+      "campaigns",
+      "scripts",
+      "rules",
+      "stats",
+      "traffic",
+      "money",
+      "accounts",
+      "team",
+      "shifts",
+      "audit",
+      "settings"
+    ],
+    "operations": [
+      "ready"
+    ],
+    "steps": "Из чистой копии выполнить установку, типизацию, линтер, сборку, unit, интеграционные и E2E тесты",
+    "expected": "Успешные команды с версиями, чистая и обновлённая БД, сохранены результаты, актуальный рабочий OpenAPI"
+  },
+  {
+    "id": "FD-T41",
+    "gate": "G6",
+    "level": "browser",
+    "sections": [
+      "home",
+      "inbox",
+      "fans",
+      "tasks",
+      "vault",
+      "calendar",
+      "campaigns",
+      "scripts",
+      "rules",
+      "stats",
+      "traffic",
+      "money",
+      "accounts",
+      "team",
+      "shifts",
+      "audit",
+      "settings"
+    ],
+    "operations": [
+      "me"
+    ],
+    "steps": "Пройти маршрут владельца по 10 на чистой базе, собрать результаты и сверить ограничения",
+    "expected": "Подтверждена смена от входа до отчёта, отдельно перечислены имитации и открытые вопросы, критических дефектов нет"
+  }
+]

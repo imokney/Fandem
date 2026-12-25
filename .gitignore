@@ -1,0 +1,52 @@
+# Local configuration and credentials
+.env
+.env.*
+!.env.example
+!.env.*.example
+*.key
+*.pem
+*.p12
+*.pfx
+*.local
+.auth/
+playwright/.auth/
+storageState*.json
+cookies*.json
+*.session
+
+# Dependencies and build output
+node_modules/
+dist/
+build/
+.cache/
+.vite/
+.turbo/
+*.tsbuildinfo
+coverage/
+test-results/
+playwright-report/
+blob-report/
+*.log
+
+# Local services, database backups and private media
+/.data/
+/data/
+/var/
+/storage/
+/media/
+/uploads/
+/backups/
+/tmp/
+*.dump
+*.sqlite
+*.sqlite3
+*.sql.gz
+*.tar.gz
+
+# Editor and OS
+.DS_Store
+Thumbs.db
+desktop.ini
+.idea/
+.vscode/
+*.swp

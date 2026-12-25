@@ -1,0 +1,378 @@
+[
+  {
+    "file": "home.png",
+    "width": 1440,
+    "height": 900,
+    "profile": "mark",
+    "section": "home",
+    "theme": "light",
+    "panel": "",
+    "actions": [
+      "go:home"
+    ]
+  },
+  {
+    "file": "inbox.png",
+    "width": 1440,
+    "height": 900,
+    "profile": "mark",
+    "section": "inbox",
+    "theme": "light",
+    "panel": "",
+    "actions": [
+      "go:inbox"
+    ]
+  },
+  {
+    "file": "fans.png",
+    "width": 1440,
+    "height": 900,
+    "profile": "mark",
+    "section": "fans",
+    "theme": "light",
+    "panel": "",
+    "actions": [
+      "go:fans"
+    ]
+  },
+  {
+    "file": "tasks.png",
+    "width": 1440,
+    "height": 900,
+    "profile": "mark",
+    "section": "tasks",
+    "theme": "light",
+    "panel": "",
+    "actions": [
+      "go:tasks"
+    ]
+  },
+  {
+    "file": "vault.png",
+    "width": 1440,
+    "height": 900,
+    "profile": "mark",
+    "section": "vault",
+    "theme": "light",
+    "panel": "",
+    "actions": [
+      "go:vault"
+    ]
+  },
+  {
+    "file": "calendar.png",
+    "width": 1440,
+    "height": 900,
+    "profile": "mark",
+    "section": "calendar",
+    "theme": "light",
+    "panel": "",
+    "actions": [
+      "go:calendar"
+    ]
+  },
+  {
+    "file": "campaigns.png",
+    "width": 1440,
+    "height": 900,
+    "profile": "mark",
+    "section": "campaigns",
+    "theme": "light",
+    "panel": "",
+    "actions": [
+      "go:campaigns"
+    ]
+  },
+  {
+    "file": "scripts.png",
+    "width": 1440,
+    "height": 900,
+    "profile": "mark",
+    "section": "scripts",
+    "theme": "light",
+    "panel": "",
+    "actions": [
+      "go:scripts"
+    ]
+  },
+  {
+    "file": "rules.png",
+    "width": 1440,
+    "height": 900,
+    "profile": "mark",
+    "section": "rules",
+    "theme": "light",
+    "panel": "",
+    "actions": [
+      "go:rules"
+    ]
+  },
+  {
+    "file": "stats.png",
+    "width": 1440,
+    "height": 900,
+    "profile": "mark",
+    "section": "stats",
+    "theme": "light",
+    "panel": "",
+    "actions": [
+      "go:stats"
+    ]
+  },
+  {
+    "file": "traffic.png",
+    "width": 1440,
+    "height": 900,
+    "profile": "mark",
+    "section": "traffic",
+    "theme": "light",
+    "panel": "",
+    "actions": [
+      "go:traffic"
+    ]
+  },
+  {
+    "file": "money.png",
+    "width": 1440,
+    "height": 900,
+    "profile": "mark",
+    "section": "money",
+    "theme": "light",
+    "panel": "",
+    "actions": [
+      "go:money"
+    ]
+  },
+  {
+    "file": "accounts.png",
+    "width": 1440,
+    "height": 900,
+    "profile": "mark",
+    "section": "accounts",
+    "theme": "light",
+    "panel": "",
+    "actions": [
+      "go:accounts"
+    ]
+  },
+  {
+    "file": "team.png",
+    "width": 1440,
+    "height": 900,
+    "profile": "mark",
+    "section": "team",
+    "theme": "light",
+    "panel": "",
+    "actions": [
+      "go:team"
+    ]
+  },
+  {
+    "file": "shifts.png",
+    "width": 1440,
+    "height": 900,
+    "profile": "mark",
+    "section": "shifts",
+    "theme": "light",
+    "panel": "",
+    "actions": [
+      "go:shifts"
+    ]
+  },
+  {
+    "file": "audit.png",
+    "width": 1440,
+    "height": 900,
+    "profile": "mark",
+    "section": "audit",
+    "theme": "light",
+    "panel": "",
+    "actions": [
+      "go:audit"
+    ]
+  },
+  {
+    "file": "settings.png",
+    "width": 1440,
+    "height": 900,
+    "profile": "mark",
+    "section": "settings",
+    "theme": "light",
+    "panel": "",
+    "actions": [
+      "go:settings"
+    ]
+  },
+  {
+    "file": "manager.png",
+    "width": 1440,
+    "height": 900,
+    "profile": "nika",
+    "section": "home",
+    "theme": "light",
+    "panel": "",
+    "actions": [
+      "as:1"
+    ]
+  },
+  {
+    "file": "operator.png",
+    "width": 1440,
+    "height": 900,
+    "profile": "sasha",
+    "section": "inbox",
+    "theme": "light",
+    "panel": "",
+    "actions": [
+      "as:2"
+    ]
+  },
+  {
+    "file": "operator-dark.png",
+    "width": 1440,
+    "height": 900,
+    "profile": "sasha",
+    "section": "inbox",
+    "theme": "dark",
+    "panel": "",
+    "actions": [
+      "as:2",
+      "theme"
+    ]
+  },
+  {
+    "file": "content.png",
+    "width": 1440,
+    "height": 900,
+    "profile": "ira",
+    "section": "calendar",
+    "theme": "light",
+    "panel": "",
+    "actions": [
+      "as:4"
+    ]
+  },
+  {
+    "file": "creator.png",
+    "width": 1440,
+    "height": 900,
+    "profile": "mia",
+    "section": "home",
+    "theme": "light",
+    "panel": "",
+    "actions": [
+      "as:5"
+    ]
+  },
+  {
+    "file": "handoff.png",
+    "width": 1440,
+    "height": 900,
+    "profile": "sasha",
+    "section": "inbox",
+    "theme": "light",
+    "panel": "give",
+    "actions": [
+      "as:2",
+      "modal:give"
+    ]
+  },
+  {
+    "file": "overlap.png",
+    "width": 1440,
+    "height": 900,
+    "profile": "sasha",
+    "section": "inbox",
+    "theme": "light",
+    "panel": "album",
+    "actions": [
+      "as:2",
+      "album:0"
+    ]
+  },
+  {
+    "file": "personal.png",
+    "width": 1440,
+    "height": 900,
+    "profile": "sasha",
+    "section": "inbox",
+    "theme": "light",
+    "panel": "custom",
+    "actions": [
+      "as:2",
+      "drawer:custom"
+    ]
+  },
+  {
+    "file": "widgets.png",
+    "width": 1440,
+    "height": 900,
+    "profile": "mark",
+    "section": "home",
+    "theme": "light",
+    "panel": "custom",
+    "actions": [
+      "drawer:widgets"
+    ]
+  },
+  {
+    "file": "phone-chat.png",
+    "width": 390,
+    "height": 844,
+    "profile": "sasha",
+    "section": "inbox",
+    "theme": "light",
+    "panel": "",
+    "actions": [
+      "as:2"
+    ]
+  },
+  {
+    "file": "phone-calendar.png",
+    "width": 390,
+    "height": 844,
+    "profile": "ira",
+    "section": "calendar",
+    "theme": "light",
+    "panel": "",
+    "actions": [
+      "as:4"
+    ]
+  },
+  {
+    "file": "tablet.png",
+    "width": 768,
+    "height": 1024,
+    "profile": "sasha",
+    "section": "inbox",
+    "theme": "light",
+    "panel": "",
+    "actions": [
+      "as:2"
+    ]
+  },
+  {
+    "file": "compact.png",
+    "width": 1366,
+    "height": 768,
+    "profile": "mark",
+    "section": "home",
+    "theme": "light",
+    "panel": "",
+    "actions": [
+      "compact"
+    ]
+  },
+  {
+    "file": "large.png",
+    "width": 1920,
+    "height": 1080,
+    "profile": "sasha",
+    "section": "inbox",
+    "theme": "light",
+    "panel": "",
+    "actions": [
+      "as:2"
+    ]
+  }
+]

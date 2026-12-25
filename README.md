@@ -1,0 +1,73 @@
+<p align="center">
+  <img src="spec/Fandem-MVP/design/assets/mark.svg" width="56" alt="Fandem">
+</p>
+
+<h1 align="center">Fandem</h1>
+
+<p align="center">
+  CRM для команды авторов и операторов.<br>
+  Переписка, контент и финансовые отчёты в одном рабочем пространстве.
+</p>
+
+<p align="center">
+  <a href="spec/Fandem-MVP/Fandem-Brief.pdf">Обзор проекта</a> ·
+  <a href="spec/Fandem-MVP/Fandem-MVP.md">Задание FD-001</a> ·
+  <a href="spec/Fandem-MVP/README.md">Документация</a> ·
+  <a href="spec/Fandem-MVP/docs/10-acceptance.md">Приёмка</a>
+</p>
+
+[![Обзор владельца в Fandem](spec/Fandem-MVP/design/screens/home.png)](spec/Fandem-MVP/design/screens/home.png)
+
+**Статус проекта** · Зафиксированы дизайн и требования к MVP 0.1. Уже можно открыть автономный прототип, переключаться между шестью демопрофилями и проверить примеры данных. Сервер, общая база и совместная работа операторов входят в задание на реализацию.
+
+## Посмотреть интерфейс
+
+Скачайте [автономный HTML](spec/Fandem-MVP/design/Fandem-Motion.html) через кнопку **Download raw file** на странице файла и откройте его в браузере. Внутри уже есть стили, иллюстрации и тестовые данные. Установка зависимостей для просмотра не нужна.
+
+1. В профиле Саши откройте «Чаты» и посмотрите, как устроена передача диалога Лере.
+2. В настройках вида сравните «Фокус», «Баланс» и «Максимум». Измените порядок виджетов и скорость анимаций.
+3. Переключитесь на Иру и Mia, чтобы сравнить календарь контент-менеджера и рабочее место модели.
+
+| [Чаты оператора](spec/Fandem-MVP/design/screens/operator-dark.png) | [Календарь контента](spec/Fandem-MVP/design/screens/content.png) |
+|:---:|:---:|
+| [![Тёмная тема](spec/Fandem-MVP/design/screens/operator-dark.png)](spec/Fandem-MVP/design/screens/operator-dark.png) | [![Контент-менеджер](spec/Fandem-MVP/design/screens/content.png)](spec/Fandem-MVP/design/screens/content.png) |
+
+[Мобильный чат](spec/Fandem-MVP/design/screens/phone-chat.png) · [Настройки вида](spec/Fandem-MVP/design/screens/personal.png) · [Проверка альбома](spec/Fandem-MVP/design/screens/overlap.png) · [Все 31 состояние](spec/Fandem-MVP/design/screens)
+
+## Что войдёт в MVP
+
+| Этап | Результат | Критерии |
+|---|---|---|
+| G1 · Основа | Два тестовых аккаунта, пять ролей, сессии, миграции и постоянное хранение | T01–T04 |
+| G2 · Интерфейс | Настройки каждого пользователя, адаптивность, темы и анимации | T05–T09 |
+| G3 · Смена | Передача чатов, контакты, задачи, восстановление после потери связи | T10–T21 |
+| G4 · Контент | Альбомы, согласование, календарь, деморассылки и правила | T22–T28 |
+| G5 · Расчёты | CSV, возвраты, начисления, источники трафика и отчёты | T29–T35 |
+| G6 · Приёмка | Сквозные проверки 17 разделов, сравнение экранов и восстановление копии | T36–T41 |
+
+Полный объём описан в [продуктовой спецификации](spec/Fandem-MVP/docs/01-product.md). Для первой версии выбран локальный режим с серверным имитатором. Реальные аккаунты, платежи и отправки на сторонние платформы вынесены в [отдельный пилот](spec/Fandem-MVP/docs/12-pilot.md).
+
+## Начать разработку
+
+Для проверки комплекта нужен **Node.js 24**. Из корня рабочей копии выполните одну команду.
+
+```sh
+node spec/Fandem-MVP/tools/verify.mjs
+```
+
+Скрипт сверяет контрольные суммы, сборку HTML, снимки, ссылки, роли и маршруты API, затем запускает 12 тестов демоисточника и контрольных примеров. Готовность приложения оценивается отдельно по [41 критерию](spec/Fandem-MVP/docs/11-traceability.md).
+
+Разработку ведём по [единому заданию FD-001](spec/Fandem-MVP/Fandem-MVP.md) в ветке `feature/fandem-mvp`. В [AGENTS.md](AGENTS.md) описаны порядок работы и команды для Codex.
+
+## Где искать детали
+
+| Область | Материалы |
+|---|---|
+| Дизайн | [Компоненты и анимации](spec/Fandem-MVP/docs/02-design.md) · [Токены](spec/Fandem-MVP/design/tokens.json) · [Раскладки](spec/Fandem-MVP/design/interface.json) |
+| Доступ | [Профили и разрешения](spec/Fandem-MVP/docs/03-access.md) · [Поведение при конфликтах](spec/Fandem-MVP/docs/06-behavior.md) |
+| Архитектура | [React, NestJS и PostgreSQL](spec/Fandem-MVP/docs/04-architecture.md) · [Модель данных](spec/Fandem-MVP/docs/05-data.md) |
+| API | [Правила взаимодействия](spec/Fandem-MVP/docs/07-api.md) · [OpenAPI 3.1](spec/Fandem-MVP/contracts/openapi.json) · [Имитатор](spec/Fandem-MVP/sandbox/adapter.mts) |
+| Финансы | [Формулы и контрольные суммы](spec/Fandem-MVP/docs/08-metrics.md) · [Тестовые CSV](spec/Fandem-MVP/fixtures) |
+| Выпуск | [Запуск и резервирование](spec/Fandem-MVP/docs/09-operations.md) · [Сценарии проверки](spec/Fandem-MVP/checks/cases.json) |
+
+В коммиты, задачи и отчёты включайте только демонстрационные данные. Ключи, файлы сессий, переписка и выгрузки реальных пользователей должны оставаться вне репозитория.
