@@ -1,0 +1,209 @@
+{
+  "run": "https://github.com/imokney/Fandem/actions/runs/51806102521",
+  "jobs": [
+    {
+      "id": 160160257424,
+      "name": "verify",
+      "html_url": "https://github.com/imokney/Fandem/actions/runs/51806102521/job/160160257424",
+      "head_sha": "7722f1830ca84cd1196d71dac7cb08c2f6e25b7d",
+      "status": "completed",
+      "conclusion": "success",
+      "started_at": "2026-12-25T15:20:13Z",
+      "completed_at": "2026-12-25T15:24:06Z",
+      "steps": [
+        {
+          "name": "Set up job",
+          "conclusion": "success",
+          "started_at": "2026-12-25T15:20:14Z",
+          "completed_at": "2026-12-25T15:20:15Z"
+        },
+        {
+          "name": "Initialize containers",
+          "conclusion": "success",
+          "started_at": "2026-12-25T15:20:15Z",
+          "completed_at": "2026-12-25T15:20:33Z"
+        },
+        {
+          "name": "Run actions/checkout@v6",
+          "conclusion": "success",
+          "started_at": "2026-12-25T15:20:33Z",
+          "completed_at": "2026-12-25T15:20:34Z"
+        },
+        {
+          "name": "Run actions/setup-node@v6",
+          "conclusion": "success",
+          "started_at": "2026-12-25T15:20:34Z",
+          "completed_at": "2026-12-25T15:20:36Z"
+        },
+        {
+          "name": "Run node spec/Fandem-MVP/tools/verify.mjs",
+          "conclusion": "success",
+          "started_at": "2026-12-25T15:20:36Z",
+          "completed_at": "2026-12-25T15:20:36Z"
+        },
+        {
+          "name": "Run npm ci",
+          "conclusion": "success",
+          "started_at": "2026-12-25T15:20:36Z",
+          "completed_at": "2026-12-25T15:20:40Z"
+        },
+        {
+          "name": "Run npm run typecheck",
+          "conclusion": "success",
+          "started_at": "2026-12-25T15:20:40Z",
+          "completed_at": "2026-12-25T15:20:44Z"
+        },
+        {
+          "name": "Run npm run lint",
+          "conclusion": "success",
+          "started_at": "2026-12-25T15:20:44Z",
+          "completed_at": "2026-12-25T15:20:45Z"
+        },
+        {
+          "name": "Run npm run build",
+          "conclusion": "success",
+          "started_at": "2026-12-25T15:20:45Z",
+          "completed_at": "2026-12-25T15:20:50Z"
+        },
+        {
+          "name": "Run npm test",
+          "conclusion": "success",
+          "started_at": "2026-12-25T15:20:50Z",
+          "completed_at": "2026-12-25T15:20:51Z"
+        },
+        {
+          "name": "Run npm run test:integration",
+          "conclusion": "success",
+          "started_at": "2026-12-25T15:20:51Z",
+          "completed_at": "2026-12-25T15:21:20Z"
+        },
+        {
+          "name": "Run npx playwright install --with-deps chromium",
+          "conclusion": "success",
+          "started_at": "2026-12-25T15:21:20Z",
+          "completed_at": "2026-12-25T15:21:37Z"
+        },
+        {
+          "name": "Run npm run test:e2e",
+          "conclusion": "success",
+          "started_at": "2026-12-25T15:21:37Z",
+          "completed_at": "2026-12-25T15:23:23Z"
+        },
+        {
+          "name": "Run psql \"$TEST_DATABASE_URL\" -c 'CREATE DATABASE fandem_test_showcase'",
+          "conclusion": "success",
+          "started_at": "2026-12-25T15:23:23Z",
+          "completed_at": "2026-12-25T15:23:24Z"
+        },
+        {
+          "name": "Run node tests/visual.ts",
+          "conclusion": "success",
+          "started_at": "2026-12-25T15:23:24Z",
+          "completed_at": "2026-12-25T15:24:02Z"
+        },
+        {
+          "name": "Run actions/upload-artifact@v6",
+          "conclusion": "success",
+          "started_at": "2026-12-25T15:24:02Z",
+          "completed_at": "2026-12-25T15:24:03Z"
+        },
+        {
+          "name": "Post Run actions/setup-node@v6",
+          "conclusion": "success",
+          "started_at": "2026-12-25T15:24:03Z",
+          "completed_at": "2026-12-25T15:24:03Z"
+        },
+        {
+          "name": "Post Run actions/checkout@v6",
+          "conclusion": "success",
+          "started_at": "2026-12-25T15:24:03Z",
+          "completed_at": "2026-12-25T15:24:04Z"
+        },
+        {
+          "name": "Stop containers",
+          "conclusion": "success",
+          "started_at": "2026-12-25T15:24:04Z",
+          "completed_at": "2026-12-25T15:24:04Z"
+        },
+        {
+          "name": "Complete job",
+          "conclusion": "success",
+          "started_at": "2026-12-25T15:24:04Z",
+          "completed_at": "2026-12-25T15:24:04Z"
+        }
+      ]
+    },
+    {
+      "id": 160160257689,
+      "name": "compose",
+      "html_url": "https://github.com/imokney/Fandem/actions/runs/51806102521/job/160160257689",
+      "head_sha": "7722f1830ca84cd1196d71dac7cb08c2f6e25b7d",
+      "status": "completed",
+      "conclusion": "success",
+      "started_at": "2026-12-25T15:20:14Z",
+      "completed_at": "2026-12-25T15:21:25Z",
+      "steps": [
+        {
+          "name": "Set up job",
+          "conclusion": "success",
+          "started_at": "2026-12-25T15:20:15Z",
+          "completed_at": "2026-12-25T15:20:16Z"
+        },
+        {
+          "name": "Run actions/checkout@v6",
+          "conclusion": "success",
+          "started_at": "2026-12-25T15:20:16Z",
+          "completed_at": "2026-12-25T15:20:17Z"
+        },
+        {
+          "name": "Run docker compose up --build -d",
+          "conclusion": "success",
+          "started_at": "2026-12-25T15:20:17Z",
+          "completed_at": "2026-12-25T15:20:56Z"
+        },
+        {
+          "name": "Run curl --retry 20 --retry-delay 3 --retry-all-errors -fsS http://127.0.0.1:4173/api/v1/ready",
+          "conclusion": "success",
+          "started_at": "2026-12-25T15:20:56Z",
+          "completed_at": "2026-12-25T15:20:59Z"
+        },
+        {
+          "name": "Run docker compose restart app",
+          "conclusion": "success",
+          "started_at": "2026-12-25T15:20:59Z",
+          "completed_at": "2026-12-25T15:21:09Z"
+        },
+        {
+          "name": "Run curl --retry 20 --retry-delay 3 --retry-all-errors -fsS http://127.0.0.1:4173/api/v1/demo/profiles",
+          "conclusion": "success",
+          "started_at": "2026-12-25T15:21:09Z",
+          "completed_at": "2026-12-25T15:21:12Z"
+        },
+        {
+          "name": "Run docker compose logs app",
+          "conclusion": "skipped",
+          "started_at": "2026-12-25T15:21:12Z",
+          "completed_at": "2026-12-25T15:21:12Z"
+        },
+        {
+          "name": "Run docker compose down",
+          "conclusion": "success",
+          "started_at": "2026-12-25T15:21:12Z",
+          "completed_at": "2026-12-25T15:21:23Z"
+        },
+        {
+          "name": "Post Run actions/checkout@v6",
+          "conclusion": "success",
+          "started_at": "2026-12-25T15:21:23Z",
+          "completed_at": "2026-12-25T15:21:23Z"
+        },
+        {
+          "name": "Complete job",
+          "conclusion": "success",
+          "started_at": "2026-12-25T15:21:23Z",
+          "completed_at": "2026-12-25T15:21:23Z"
+        }
+      ]
+    }
+  ]
+}

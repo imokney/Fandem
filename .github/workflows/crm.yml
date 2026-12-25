@@ -44,6 +44,8 @@ jobs:
       - run: npm run test:e2e
       - run: psql "$TEST_DATABASE_URL" -c 'CREATE DATABASE fandem_test_showcase'
       - run: node tests/visual.ts
+      - run: node tests/controls.ts
+      - run: node ops/contact-sheets.mjs
       - uses: actions/upload-artifact@v6
         if: always()
         with:

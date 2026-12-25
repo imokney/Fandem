@@ -1,0 +1,21 @@
+Backup {
+  schema: 1,
+  chats: '60',
+  ledger: '2',
+  total: '4000',
+  preference: '2',
+  calls: '1',
+  effects: '1',
+  assignments: '1'
+} 145 files
+Verified restore {
+  schema: 1,
+  chats: '60',
+  ledger: '2',
+  total: '4000',
+  preference: '2',
+  calls: '1',
+  effects: '1',
+  assignments: '1'
+} 145 files. Sessions invalidated.
+FD-T38 PASS: original intact, restored source, file, assignment, preference, ledger, sessions and effects checked

@@ -1,0 +1,48 @@
+200
+{
+  "status": "ready",
+  "worker": "online",
+  "media": "ok",
+  "database": "ok",
+  "migrations": "1"
+}
+[
+  {
+    "id": "ira",
+    "role": "content"
+  },
+  {
+    "id": "lera",
+    "role": "operator"
+  },
+  {
+    "id": "mark",
+    "role": "owner"
+  },
+  {
+    "id": "mia",
+    "role": "model"
+  },
+  {
+    "id": "nika",
+    "role": "manager"
+  },
+  {
+    "id": "sasha",
+    "role": "operator"
+  }
+]
+[
+  {
+    version: 'PostgreSQL 17.12 on x86_64-windows, compiled by msvc-19.44.35229, 64-bit',
+    bytes: '8918707',
+    ledger: '0',
+    chats: '60'
+  }
+]
+Generated media bytes
+2540384
+Production dist bytes
+1581577
+API working set bytes at idle
+99368960
