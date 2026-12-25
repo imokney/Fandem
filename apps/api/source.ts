@@ -16,6 +16,12 @@ export function status(d: Data, lead = true) {
   const { gap: _gap, ...s } = d.source[0]
   return {
     ...s,
+    oldestJobAt: lead
+      ? d.jobs
+          .filter((j) => j.state === 'scheduled')
+          .map((j) => j.scheduledAt)
+          .sort()[0]
+      : undefined,
     unknownCount: d.commands.filter((x) => x.state === 'unknown' || x.state === 'review').length,
     paused: lead ? s.paused : undefined,
     loseNext: lead ? s.loseNext : undefined,
@@ -24,8 +30,30 @@ export function status(d: Data, lead = true) {
 }
 async function provider(db: Tx) {
   const raw = (await db.query("select snapshot::text raw from simulator where org_id='fd' for update"))
-    .rows[0].raw
+    .rows[0]?.raw
+  if (!raw) throw Error('BAD_SNAPSHOT')
   return createSandbox(raw)
+}
+export async function checkSnapshot() {
+  await transaction(async (db) => {
+    try {
+      await provider(db)
+    } catch (e) {
+      if (!(
+        e instanceof SyntaxError ||
+        e instanceof TypeError ||
+        (e instanceof Error && e.message === 'BAD_SNAPSHOT')
+      ))
+        throw e
+      for (const a of accounts) {
+        const d = await load(db, a, false),
+          before = snapshot(d)
+        d.source[0].state = 'error'
+        await save(db, a, d, before, 'worker')
+        await event(db, a, 'worker', 'snapshotError', a, id(), ['mark', 'nika'], 'error')
+      }
+    }
+  })
 }
 function ingest(d: Data, port: ChatPort) {
   const s = d.source[0]

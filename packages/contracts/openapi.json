@@ -10277,6 +10277,9 @@
             "type": "integer",
             "minimum": 0
           },
+          "oldestJobAt": {
+            "type": "string"
+          },
           "paused": {
             "type": "boolean"
           },

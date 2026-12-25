@@ -1,5 +1,5 @@
 import { useEffect, useState, type CSSProperties } from 'react'
-import { useSearchParams } from 'react-router-dom'
+import { useLocation, useSearchParams } from 'react-router-dom'
 import type * as D from '../../packages/contracts/types'
 import type { SummaryData } from '../../packages/contracts'
 import {
@@ -33,14 +33,14 @@ const show = (n?: number) => (n === undefined ? '—' : money(n))
 const percent = (n?: number) => (n === undefined ? '—' : n / 100 + '%')
 function usePeriod() {
   const { me } = useApp(),
+    location = useLocation(),
     storage = 'period.' + me.id + '.' + location.pathname
   const [p, set] = useSearchParams(location.search ? '' : sessionStorage.getItem(storage) || '')
   useEffect(() => {
     const period = new URLSearchParams()
     for (const k of ['days', 'from', 'to']) if (p.has(k)) period.set(k, p.get(k)!)
     sessionStorage.setItem(storage, period.toString())
-    if (!location.search && period.size) set(period, { replace: true })
-  }, [p, storage, set])
+  }, [p, storage])
   const today = me.serverTime.slice(0, 10),
     days = [1, 7, 30].find((d) => d === Number(p.get('days'))) || 7
   const from = dateOr(p.get('from'), addDays(today, 1 - days)),

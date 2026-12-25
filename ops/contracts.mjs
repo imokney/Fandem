@@ -25,7 +25,7 @@ const extra = {
     }),
   },
   Config: { indicator: bool },
-  SourceStatus: { paused: bool, loseNext: bool, calls: num },
+  SourceStatus: { oldestJobAt: str, paused: bool, loseNext: bool, calls: num },
   Member: { accountNames: list(str), chatCount: num, bps: num },
   Shift: { chatIds: list(str), bps: num, transfers: num },
   Contact: { active: bool, avatar: str, paidMinor: num, purchases: num },

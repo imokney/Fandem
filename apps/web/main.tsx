@@ -170,6 +170,7 @@ function Workspace({ me, choose }: { me: D.Viewer; choose: (s: string) => Promis
   const people = useRead<D.Member[]>(a + '/members', lead) || [],
     shifts = useRead<D.Shift[]>(a + '/shifts', allow('shifts')) || [],
     shift = shifts.find((x) => x.state === 'open' && x.userId === me.id)
+  const health = useRead<D.Health>('/ready', popup === 'network')
   const source = useRead<D.SourceStatus>(a + '/source'),
     notices = useRead<D.Notice[]>('/me/notifications') || []
   const cur = ui.navigation.find((x) => x.id === path && allow(path))
@@ -292,7 +293,10 @@ function Workspace({ me, choose }: { me: D.Viewer; choose: (s: string) => Promis
   function go(s: string) {
     panel('')
     menu(false)
-    nav('/' + s)
+    const period = ['home', 'stats', 'money', 'traffic'].includes(s)
+      ? sessionStorage.getItem('period.' + me.id + './' + s)
+      : null
+    nav('/' + s + (period ? '?' + period : ''))
   }
   function switchAccount(id: string, path = 'home') {
     void cache.cancelQueries()
@@ -494,6 +498,20 @@ function Workspace({ me, choose }: { me: D.Viewer; choose: (s: string) => Promis
                 <p>
                   Канал · {source?.state} · {stamp(source?.lastSyncAt)} UTC
                 </p>
+                <p>
+                  База данных · {online && health?.database === 'ok' ? 'доступна' : 'нет подтверждения'} · на
+                  сверке {source?.unknownCount ?? '—'}
+                </p>
+                {lead && (
+                  <p>
+                    Ближайшее задание · {source?.oldestJobAt ? stamp(source.oldestJobAt) + ' UTC' : 'нет'}
+                  </p>
+                )}
+                {source?.state === 'error' && (
+                  <p role="alert">
+                    Ошибочные данные источника. Проверьте снимок перед восстановлением связи.
+                  </p>
+                )}
                 {lead && <Btn on={() => go('accounts')}>Управление каналом</Btn>}
                 <Btn on={invalidate}>Обновить</Btn>
               </>

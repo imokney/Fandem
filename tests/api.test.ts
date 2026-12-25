@@ -507,3 +507,23 @@ test('FD-T08,39 недоступность и восстановление те�
   await s.api('/me/preferences', current.config, 1, 'PUT')
   assert.doesNotMatch(logs, /Сверка после барьера|личное|fd_session|postgres:\/\//)
 })
+
+test('FD-T17,39 повреждённый снимок сохраняется для восстановления', async () => {
+  const { m } = await reset()
+  await stop()
+  const old = (await db.query('select snapshot from simulator')).rows[0].snapshot
+  try {
+    await db.query("update simulator set snapshot='{}'")
+    await start()
+    assert.equal((await m.api(A + '/source')).state, 'error')
+    assert.equal((await m.api(B + '/source')).state, 'error')
+    assert.equal((await m.api(A + '/chats')).length, 30)
+    assert.equal((await m.api(A + '/source')).calls, 0)
+    assert.equal((await db.query('select snapshot::text raw from simulator')).rows[0].raw, '{}')
+  } finally {
+    await stop()
+    await db.query('update simulator set snapshot=$1', [old])
+  }
+  await start()
+  assert.equal((await m.api(src, { action: 'sync' })).state, 'online')
+})

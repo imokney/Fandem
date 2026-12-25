@@ -360,6 +360,8 @@ function Conversation({
     close = () => open(''),
     v = c.assignmentVersion
   const value = text ?? draft?.text ?? ''
+  const [unsaved, retryDraft] = useState(false),
+    draftError = useRef(false)
   useEffect(() => {
     if (c.unread && messages.length && document.visibilityState === 'visible')
       void run(url + '/read', { seq: c.lastIncoming }).catch(warn)
@@ -375,14 +377,19 @@ function Conversation({
       .then(async () => {
         const r = await request<D.NoteText>(url + '/draft', { text: t }, ver.current, 'PUT')
         ver.current = r.version
+        draftError.current = false
+        retryDraft(false)
         cache.setQueryData([me.id, url + '/draft'], r)
       })
       .catch((e) => {
+        draftError.current = true
+        retryDraft(true)
         warn(e)
       })
   }
   async function send() {
     await chain.current
+    if (draftError.current) throw Error('Проверьте черновик перед отправкой')
     if (!key.current) key.current = crypto.randomUUID()
     await run(url + '/messages', { text: value }, v, 'POST', key.current)
     update('')
@@ -504,6 +511,25 @@ function Conversation({
               <div className="route">
                 {account.name} · для {f.displayName} · демо
               </div>
+              {unsaved && (
+                <div className="row hint warning" role="alert">
+                  Черновик не сохранён
+                  <Btn
+                    on={async () => {
+                      const current = await request<D.NoteText>(url + '/draft')
+                      if (
+                        current.version !== ver.current &&
+                        !confirm('Черновик изменён в другой вкладке. Заменить его текущим текстом?')
+                      )
+                        return
+                      ver.current = current.version
+                      change(value)
+                    }}
+                  >
+                    Повторить
+                  </Btn>
+                </div>
+              )}
               <div className="composer">
                 <textarea
                   placeholder="Написать сообщение…"
@@ -617,6 +643,7 @@ function Conversation({
           save="Передать"
           submit={async (form) => {
             await chain.current
+            if (draftError.current) throw Error('Сначала сохраните черновик')
             const note = field(form, 'title'),
               shiftId = field(form, 'shift')
             return shiftId

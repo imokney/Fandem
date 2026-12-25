@@ -18,7 +18,7 @@ import type { Member } from '../../packages/contracts/types.ts'
 import { accounts, demo, identity, login, personal, viewer } from './identity.ts'
 import { Problem, allow, check, found, active, event, type Ctx, type Params } from './context.ts'
 import { domain } from './domains.ts'
-import { worker, heartbeat } from './source.ts'
+import { worker, heartbeat, checkSnapshot } from './source.ts'
 import { stream } from './stream.ts'
 const ajv = new Ajv2020({ strict: false })
 formats(ajv)
@@ -276,7 +276,7 @@ class Gateway {
       } catch (err) {
         const e = err as Problem & { statusCode?: number }
         const status = e.status || e.statusCode || (e.code === '23505' ? 409 : 503)
-        if (status >= 500) console.error(name, e.code || e.name, e.stack?.split('\n')[1]?.trim())
+        if (status >= 500) console.error(name, e.code || e.name, requestId)
         reply.code(status)
         return {
           requestId,
@@ -300,6 +300,7 @@ Injectable()(Gateway)
 class AppModule {}
 Module({ providers: [Gateway] })(AppModule)
 await setup()
+await checkSnapshot()
 const app = await NestFactory.create<NestFastifyApplication>(
   AppModule,
   new FastifyAdapter({ bodyLimit: 1024 * 1024 }),
