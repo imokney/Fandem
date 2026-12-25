@@ -86,7 +86,7 @@ const result=await transaction(async db=>{
  if(a)allow((await accounts(db,u.id)).some(x=>x.id===a))
  if(name==='events')return {streamUser:u.id}
  const lead=['owner','manager'].includes(u.role)
- const d=a?await load(db,a):empty()
+ const d=a?await load(db,a,!['file','sourceStatus','members','templates','tasks','albums'].includes(name)):empty()
  if(u.role==='operator'&&chatOps.includes(name))allow(active(d,u.id))
  if(write){
  const prior=(await db.query("select fingerprint,result from requests where org_id='fd' and user_id=$1 and key=$2",[u.id,key])).rows[0]
@@ -101,7 +101,8 @@ const result=await transaction(async db=>{
  if(a){
  await save(db,a,d,before,u.id)
  const obj=ctx.object||Object.values(p)[1]||(r as {id?:string}).id||a
- const audience=ctx.audience||members.filter(x=>x.granted&&op['x-roles'].includes(x.role)&&(x.role!=='operator'||!chatOps.includes(name)||active(d,x.id))).map(x=>x.id)
+ const readers=/Post$/.test(name)?['owner','manager','model','content']:/Album$/.test(name)?ui.roles.map(r=>r.id):op['x-roles']
+ const audience=ctx.audience||members.filter(x=>x.granted&&readers.includes(x.role)&&(x.role!=='operator'||!chatOps.includes(name)||active(d,x.id))).map(x=>x.id)
  await event(db,a,u.id,name,obj,requestId,audience)
  }
  }

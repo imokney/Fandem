@@ -7,6 +7,7 @@ dialog .sheet{height:100dvh;width:min(418px,100vw)}
 .signin .brand{margin:24px 20px 0}
 .sort{padding:0;font:inherit;min-height:auto}
 .widgetrow .switchrow{flex:1}
+.hint,.unit,.summaryrow,.row>*{overflow-wrap:anywhere} .toolbar>input,.row.wrap>input{width:auto;max-width:100%} .toolbar>select{width:auto;max-width:100%} .tabs{flex-wrap:wrap} .row.wrap{max-width:100%} .modalbody input[type=file]{max-width:100%} .empty{max-width:100%} .unit{min-width:0} .signin .brand{display:flex;align-items:center} a.primary,a.minor{display:inline-flex;align-items:center;justify-content:center;text-decoration:none;padding:6px 12px;border-radius:9px;min-height:var(--bt)}
 .chatroot{height:100%;min-height:0}
 .page,.page>*{min-width:0}
 #toast{z-index:100}
@@ -17,7 +18,8 @@ dialog .sheet{height:100dvh;width:min(418px,100vw)}
 @keyframes slideIn{from{transform:translateX(100%)}}
 @keyframes draw{from{stroke-dashoffset:1}}
 @media(prefers-reduced-motion:no-preference){
-.page>* ,.chatroot{animation:arrive calc(300ms * var(--mult)) var(--spring)}
+.page>* ,.hint,.unit,.summaryrow,.row>*{overflow-wrap:anywhere} .toolbar>input,.row.wrap>input{width:auto;max-width:100%} .toolbar>select{width:auto;max-width:100%} .tabs{flex-wrap:wrap} .row.wrap{max-width:100%} .modalbody input[type=file]{max-width:100%} .empty{max-width:100%} .unit{min-width:0} .signin .brand{display:flex;align-items:center} a.primary,a.minor{display:inline-flex;align-items:center;justify-content:center;text-decoration:none;padding:6px 12px;border-radius:9px;min-height:var(--bt)}
+.chatroot{animation:arrive calc(300ms * var(--mult)) var(--spring)}
 dialog .modal{animation:arrive calc(225ms * var(--mult)) var(--spring)}
 dialog .sheet{animation:slideIn calc(268ms * var(--mult)) var(--spring)}
 .pop{animation:arrive calc(175ms * var(--mult))}

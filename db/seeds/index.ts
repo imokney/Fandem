@@ -20,7 +20,7 @@ await mkdir(join(media,a),{recursive:true})
 for(const [j,m] of s.media.entries()){
  for(const id of m.ids){
  if(d.files.some(f=>f.id===id))continue
- const b=await readFile('spec/Fandem-MVP/design/assets/'+m.img+'.webp')
+ const b=await readFile('spec/Fandem-MVP/design/assets/'+(id.startsWith('1-')?'m1':m.img)+'.webp')
  const path=a+'/'+id+'.webp'
  await writeFile(join(media,path),b)
  d.files.push({id,mime:'image/webp',bytes:b.length,checksum:hash(b),path,state:'ready'})
@@ -34,7 +34,7 @@ for(const [i,c] of port.list().entries()){
  const shiftId=show&&s.active.includes(f.owner??-1)&&!index?'shift-'+profiles[f.owner!].id:undefined
  d.chats.push({chatId:c.id,fanId:c.fanId,assignmentVersion:1,reads:Object.fromEntries(profiles.map(p=>[p.id,c.unread?0:m.seq])),handovers:[],shiftId})
  if(show){
- f.phrases.slice(0,3).forEach((text,n)=>d.messages.push({id:'sample-'+i+'-'+n,chatId:c.id,kind:'sample',text,direction:n===1?'out':'in',at:iso('2026-12-25','17:0'+n),imageId:n===1?s.media[f.pack]?.ids[0]:undefined}))
+ f.phrases.slice(0,3).forEach((text,n)=>d.messages.push({id:'sample-'+i+'-'+n,chatId:c.id,kind:'sample',text,direction:n===1?'out':'in',at:iso('2026-12-25','17:0'+n),imageId:n===1?s.media[6].ids[0]:undefined}))
  }
  d.messages.push({id:m.messageId,chatId:c.id,seq:m.seq,direction:m.direction,at:m.sentAt,text:m.text,kind:'message',receivedAt:now()})
 }

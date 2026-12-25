@@ -7,10 +7,12 @@ import {readFileSync} from 'node:fs'
 import {resolve} from 'node:path'
 if(!process.env.TEST_DATABASE_URL&&process.getBuiltinModule('fs').existsSync('.env'))process.loadEnvFile('.env')
 export const url=new URL(process.env.TEST_DATABASE_URL||'invalid')
+if(process.env.FD_SHOW)url.pathname+='_showcase'
 assert.match(url.pathname,/^\/fandem_test(_[a-z0-9]+)*$/)
 assert.ok(['127.0.0.1','localhost'].includes(url.hostname))
 assert.notEqual(url.pathname,process.env.DATABASE_URL&&new URL(process.env.DATABASE_URL).pathname)
-export const origin='http://127.0.0.1:4274',base=origin+'/api/v1',A='/accounts/studio-a',B='/accounts/studio-b'
+const port=process.env.FD_SHOW?'4275':'4274'
+export const origin='http://127.0.0.1:'+port,base=origin+'/api/v1',A='/accounts/studio-a',B='/accounts/studio-b'
 export const db=new pg.Pool({connectionString:url.href})
 export const dataset=process.env.FD_SHOW?'showcase':'acceptance'
 export let folder=''
@@ -23,7 +25,7 @@ export async function fresh(){
 let child:ReturnType<typeof spawn>|undefined
 export let logs=''
 export async function start(extra:Record<string,string>={}){
- const sub=child=spawn(process.execPath,['apps/api/main.ts'],{windowsHide:true,env:{...process.env,PORT:'4274',APP_ORIGIN:origin,APP_MODE:'local',DEMO_LOGIN:'true',DEMO_DATASET:dataset,DATABASE_URL:url.href,MEDIA_ROOT:folder,...extra},stdio:['ignore','pipe','inherit']})
+ const sub=child=spawn(process.execPath,['apps/api/main.ts'],{windowsHide:true,env:{...process.env,PORT:port,APP_ORIGIN:origin,APP_MODE:'local',DEMO_LOGIN:'true',DEMO_DATASET:dataset,DATABASE_URL:url.href,MEDIA_ROOT:folder,...extra},stdio:['ignore','pipe','inherit']})
  sub.stdout!.on('data',data=>{logs+=data})
  for(let i=0;i<120&&!sub.exitCode;i++){if(await fetch(base+'/ready').then(r=>r.ok).catch(()=>false))return;await delay(100)}
  await stop();throw Error('API не готов')
