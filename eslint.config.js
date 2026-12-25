@@ -1,2 +1,10 @@
-import ts from "typescript-eslint"
-export default [...ts.configs.recommended,{rules:{"@typescript-eslint/no-unused-vars":["error",{argsIgnorePattern:"^_",varsIgnorePattern:"^_"}]}},{ignores:["**/dist/**","**/node_modules/**"]}]
+import ts from 'typescript-eslint'
+export default [
+  ...ts.configs.recommended,
+  {
+    rules: {
+      '@typescript-eslint/no-unused-vars': ['error', { argsIgnorePattern: '^_', varsIgnorePattern: '^_' }],
+    },
+  },
+  { ignores: ['**/dist/**', '**/node_modules/**'] },
+]

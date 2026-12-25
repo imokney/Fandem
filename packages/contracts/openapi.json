@@ -2407,6 +2407,22 @@
               "type": "string",
               "minLength": 1
             }
+          },
+          {
+            "name": "actor",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "object",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
           }
         ],
         "responses": {
@@ -2478,6 +2494,46 @@
               "type": "string",
               "minLength": 1,
               "maxLength": 128
+            }
+          },
+          {
+            "name": "from",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "to",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "filter",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "actor",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "object",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
             }
           }
         ],
@@ -8672,6 +8728,39 @@
               "minLength": 1,
               "maxLength": 128
             }
+          },
+          {
+            "name": "from",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "to",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "filter",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "X-FD-Search",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Percent-encoded fragment of external_id"
           }
         ],
         "responses": {
@@ -10331,6 +10420,12 @@
             "type": "integer",
             "minimum": 0
           },
+          "accountNames": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
           "chatCount": {
             "type": "integer"
           },
@@ -10789,6 +10884,9 @@
           "note": {
             "$ref": "#/components/schemas/NoteText"
           },
+          "active": {
+            "type": "boolean"
+          },
           "avatar": {
             "type": "string"
           },
@@ -11142,6 +11240,9 @@
             "type": "integer",
             "minimum": 0
           },
+          "skipped": {
+            "type": "integer"
+          },
           "reasons": {
             "type": "array",
             "items": {
@@ -11357,6 +11458,77 @@
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/Metric"
+            }
+          },
+          "previous": {
+            "type": "integer"
+          },
+          "baseline": {
+            "type": "array",
+            "items": {
+              "type": "integer"
+            }
+          },
+          "target": {
+            "type": "integer"
+          },
+          "targetVersion": {
+            "type": "integer"
+          },
+          "unread": {
+            "type": "integer"
+          },
+          "waiting": {
+            "type": "integer"
+          },
+          "sample": {
+            "type": "integer"
+          },
+          "median": {
+            "type": "integer"
+          },
+          "unassigned": {
+            "type": "integer"
+          },
+          "days": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "date": {
+                  "type": "string"
+                },
+                "net": {
+                  "type": "integer"
+                },
+                "values": {
+                  "type": "array",
+                  "items": {
+                    "type": "integer"
+                  }
+                },
+                "previous": {
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "date",
+                "net",
+                "values",
+                "previous"
+              ]
+            }
+          },
+          "groups": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "integer"
+            }
+          },
+          "team": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "integer"
             }
           }
         },
