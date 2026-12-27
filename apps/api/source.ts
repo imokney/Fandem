@@ -1,3 +1,7 @@
+import { execute, capabilities, type Provider } from '../../packages/domain/provider.ts'
+import { network } from '../../db/runtime.ts'
+import { settle, trainingTick } from './training.ts'
+import type { Session } from './access.ts'
 import {
   accounts,
   createSandbox,
@@ -12,6 +16,15 @@ import { active, allow, found, event, type Ctx } from './context.ts'
 import { planTick } from './planning.ts'
 import { demo } from './identity.ts'
 type Command = Data['commands'][number]
+export function demoProvider(port: ChatPort): Provider {
+  return {
+    chats: async () => ({ items: port.list().map(c=>({chatId:c.id})) }),
+    history: async ({ chatId }) => ({ items: port.history(chatId) }),
+    changes: async ({ after }) => ({ items: port.changesSince(after) }),
+    receipt: async ({ commandId }) => port.receipt(commandId),
+    send: async (cmd) => port.send(cmd),
+  }
+}
 export function status(d: Data, lead = true) {
   const { gap: _gap, ...s } = d.source[0]
   return {
@@ -123,8 +136,15 @@ export async function source(c: Ctx) {
   }
   if (p.commandId) {
     const cmd = found(d.commands.find((x) => x.commandId === p.commandId && (lead || x.userId === u.id)))
-    if (op === 'reconcile' && ['unknown', 'review'].includes(cmd.state) && !s.paused && s.state === 'online')
-      reconcile((await provider(db)).channel(a as Account), d, cmd)
+    if (
+      op === 'reconcile' &&
+      ['unknown', 'review'].includes(cmd.state) &&
+      !s.paused &&
+      s.state === 'online'
+    ) {
+      if (network) await settle(db, { org: (u as Session).org!, account: a, channel: 'training' }, d, cmd)
+      else reconcile((await provider(db)).channel(a as Account), d, cmd)
+    }
     const { state, version, commandId, messageId, calls } = cmd
     return { state, version, commandId, messageId, calls }
   }
@@ -198,7 +218,13 @@ async function tick(db: Tx, a: Account) {
         if (s.loseNext) box.loseNextResponse(a)
         let lost = false
         try {
-          port.send({ commandId: cmd.commandId, chatId: cmd.chatId, text: cmd.text })
+          await execute(
+            demoProvider(port),
+            { org: 'fd', account: a, channel: 'demo' },
+            'send',
+            { commandId: cmd.commandId, chatId: cmd.chatId, text: cmd.text },
+            { allowed: capabilities('demo') },
+          )
         } catch (e) {
           if (!(e instanceof UnknownResult)) throw e
           lost = true
@@ -248,10 +274,12 @@ export function worker() {
     busy = true
     try {
       const pending = await pool.query(
-        `select distinct account_id from documents where (kind='commands' and payload->>'state' in ('queued','unknown')) or (kind='source' and payload->>'state'='stale')`,
+        `select distinct org_id,account_id from documents where (kind='commands' and payload->>'state' in ('queued','unknown')) or (kind='source' and payload->>'state'='stale')`,
       )
-      for (const a of accounts)
-        if (pending.rows.some((r) => r.account_id === a)) await transaction((db) => tick(db, a))
+      if (network) await Promise.all(pending.rows.map((r) => trainingTick(r.org_id, r.account_id)))
+      else
+        for (const a of accounts)
+          if (pending.rows.some((r) => r.account_id === a)) await transaction((db) => tick(db, a))
       if (++round % 4 === 0) await planTick()
       heartbeat = Date.now()
     } catch (e) {

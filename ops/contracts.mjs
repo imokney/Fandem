@@ -87,7 +87,7 @@ const extra = {
   Preview: { amountMinor: num },
   ImportResult: { errors: s.Preview.properties.errors },
   TrafficSource: { clickIds: list(str), conversionBps: num, roiBps: num },
-  LedgerRow: { earningsMinor: num, bps: num, albumId: str },
+  LedgerRow: { provenance:str,earningsMinor: num, bps: num, albumId: str },
   Post: { history: list(str), fileIds: list(str), albumName: str },
   Campaign: { skipped: num, reasons: list(ref('ReasonCount')) },
 }

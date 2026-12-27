@@ -27,7 +27,9 @@ import {
   money,
 } from './ui'
 export function Start() {
-  const { run, a } = useApp()
+  const { run, a, me, account } = useApp()
+  if (me.organization && account.channel !== 'training')
+    return <small>Чаты недоступны без канала переписки</small>
   return (
     <Btn icon="Play" cl="primary" on={() => run(a + '/shifts/start')}>
       Начать смену
@@ -35,6 +37,8 @@ export function Start() {
   )
 }
 export function ChatShiftPrompt() {
+  const { me, account } = useApp()
+  if (me.organization && account.channel !== 'training') return <Empty>Канал переписки не подключён</Empty>
   return <Empty action={<Start />}>Для работы с чатами откройте смену.</Empty>
 }
 export function TaskForm({ task, fanId, close }: { task?: D.WorkTask; fanId?: string; close: () => void }) {

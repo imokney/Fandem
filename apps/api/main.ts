@@ -2,7 +2,7 @@ import 'reflect-metadata'
 import { network, origin } from '../../db/runtime.ts'
 import { cookie, audit, type Session } from './access.ts'
 import { environment, pilot } from './pilot.ts'
-import { capabilities } from './organizations.ts'
+import { capabilities } from '../../packages/domain/provider.ts'
 import { Module, Injectable } from '@nestjs/common'
 import { NestFactory } from '@nestjs/core'
 import { FastifyAdapter, type NestFastifyApplication } from '@nestjs/platform-fastify'
@@ -180,6 +180,7 @@ class Gateway {
                     'reconcile',
                     'scheduleCampaign',
                     'createRule',
+                    'editRule',
                     'testRule',
                     'startShift',
                   ].includes(name)

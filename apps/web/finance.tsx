@@ -1,3 +1,4 @@
+import { RecordFact, channel } from './pilot'
 import { useState, type CSSProperties } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import type * as D from '../../packages/contracts/types'
@@ -555,7 +556,7 @@ function ImportForm({ close }: { close: () => void }) {
   )
 }
 export function Money() {
-  const { a, me, people, shifts, run } = useApp(),
+  const { a, me, people, shifts, run, account } = useApp(),
     owner = me.role === 'owner',
     { picker, query, filter } = usePeriod(),
     [tab, pick] = useState(Math.max(0, ['', 'sale', 'refund', 'unassigned'].indexOf(filter))),
@@ -571,11 +572,23 @@ export function Money() {
   const filtered = rows.filter((x) => x.externalId.toLowerCase().includes(q.toLowerCase()))
   return (
     <>
-      <Head title="Финансы" note="Операции до вычета комиссий">
+      <Head
+        title="Финансы"
+        note={
+          me.organization
+            ? account.name + ' · ' + channel(account.channel) + ' · USD, UTC'
+            : 'Операции до вычета комиссий'
+        }
+      >
         {picker}
         {owner && (
           <>
-            <Btn icon="Upload" on={() => open(true)}>
+            <RecordFact rows={rows} />
+            <Btn
+              disabled={!!me.organization && !['csv', 'training'].includes(account.channel || '')}
+              icon="Upload"
+              on={() => open(true)}
+            >
               Импорт
             </Btn>
             <a
@@ -665,7 +678,14 @@ export function Money() {
                 ) : (
                   x.externalId
                 ),
-                x.kind === 'sale' ? 'Продажа' : 'Возврат · ' + x.parentId,
+                (x.kind === 'sale' ? 'Продажа' : 'Возврат · ' + x.parentId) +
+                  (x.provenance === 'csv'
+                    ? ' · CSV'
+                    : x.provenance === 'training'
+                      ? ' · Учебная'
+                      : x.provenance === 'manual'
+                        ? ' · Вручную'
+                        : ''),
                 name(x.userId),
                 money(x.amountMinor),
                 show(x.earningsMinor),

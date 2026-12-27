@@ -85,5 +85,5 @@ export type TrafficSource = {id:string;name:string;alias:string;clicks:number;su
 export type TrafficEvent = {eventId:string;kind:string;sourceId:string;at:string}
 export type SaleLink = {saleId:string;userId?:string;sourceId?:string;shiftId?:string;version:number}
 export type Statement = {from:string;to:string;currency:string;salesMinor:number;refundsMinor:number;netMinor:number}
-export type LedgerRow = {id:string;externalId:string;kind:string;amountMinor:number;currency:string;occurredAt:string;version:number;parentId?:string;userId?:string;sourceId?:string;shiftId?:string;earningsMinor?:number;bps?:number;albumId?:string}
+export type LedgerRow = {id:string;externalId:string;kind:string;amountMinor:number;currency:string;occurredAt:string;version:number;parentId?:string;userId?:string;sourceId?:string;shiftId?:string;provenance?:string;earningsMinor?:number;bps?:number;albumId?:string}
 export type ImportResult = {id:string;state:string;total:number;accepted:number;duplicates:number;errorCount:number;version:number;errors?:Array<{row:number;code:string}>}

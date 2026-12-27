@@ -63,3 +63,9 @@ dialog input[type='checkbox'] {
   min-height: 18px;
   width: 17px;
 }
+
+@media (max-width: 880px) {
+  .fd-current {
+    display: none;
+  }
+}

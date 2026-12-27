@@ -18,7 +18,7 @@
     "db:seed": "node --env-file-if-exists=.env db/setup.ts seed",
     "dev": "vite build apps/web && node --env-file-if-exists=.env apps/api/main.ts",
     "start": "node --env-file-if-exists=.env apps/api/dist/apps/api/main.js",
-    "test": "node --test tests/unit.test.ts",
+    "test": "node --test tests/unit.test.ts tests/provider.test.ts",
     "test:integration": "node --test tests/api.test.ts",
     "test:e2e": "playwright test",
     "test:revision": "node tests/revision.ts && node tests/revision.ts --showcase",

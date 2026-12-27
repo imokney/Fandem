@@ -1,3 +1,5 @@
+import { money, useRead } from './ui'
+import type { LedgerRow, SourceStatus, Member } from '../../packages/contracts/types'
 import { useState, type FormEvent } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import type { Account, Viewer, Rate } from '../../packages/contracts/types'
@@ -585,6 +587,11 @@ export function PilotTeam() {
             </select>
           </Field>
           <h3>Доступные аккаунты</h3>
+          {current && (
+            <Unit sub={current.denied.map((k) => actions[k]).join(', ') || 'Разрешены все действия роли'}>
+              {label(current.role)} · {current.chats} активных чатов
+            </Unit>
+          )}
           {me.accounts.map((x) => (
             <label key={x.id} className="row">
               <input
@@ -650,6 +657,44 @@ export function PilotTeam() {
     </>
   )
 }
+function ModelDetails({ model: m }: { model: Account }) {
+  const path = '/accounts/' + m.id
+  const data = useRead<SourceStatus>(path + '/source')
+  const users = useRead<Member[]>(path + '/members')
+  const titles: Record<string, string> = {
+    chats: 'Чаты',
+    history: 'История',
+    changes: 'События',
+    send: 'Отправка',
+    receipt: 'Сверка',
+    media: 'Медиа',
+    posts: 'Публикации',
+    campaigns: 'Рассылки',
+    sales: 'Продажи',
+    refunds: 'Возвраты',
+    csv: 'CSV',
+  }
+  return (
+    <>
+      <Unit sub={m.timezone + ' · ' + m.id}>{channel(m.channel)}</Unit>
+      <Unit
+        sub={
+          data?.lastSyncAt
+            ? stamp(data.lastSyncAt) + ' UTC · на сверке ' + data.unknownCount
+            : 'Сверок пока нет'
+        }
+      >
+        {data?.capabilities.map((c) => titles[c] || c).join(' · ') || 'Только внутренние операции'}
+      </Unit>
+      <small>
+        {users
+          ?.filter((u) => u.granted)
+          .map((u) => u.name)
+          .join(' · ')}
+      </small>
+    </>
+  )
+}
 export function PilotAccounts() {
   const { me, switchAccount, account, go } = useApp(),
     [edit, set] = useState<Account | 'new'>()
@@ -673,10 +718,11 @@ export function PilotAccounts() {
             }
           >
             <div className="padded vert">
-              <Unit sub={m.timezone}>{channel(m.channel)}</Unit>
+              <ModelDetails model={m} />
               <div className="row wrap">
                 {owner && <Btn on={() => set(m)}>Изменить</Btn>}
                 <Btn on={() => go('team')}>Команда</Btn>
+                {owner && account.id === m.id && <Btn on={() => go('money')}>Финансы</Btn>}
               </div>
             </div>
           </Card>
@@ -742,5 +788,83 @@ export function SecurityLog() {
         ])}
       />
     </Card>
+  )
+}
+
+export function RecordFact({ rows }: { rows: LedgerRow[] }) {
+  const { me, account, shifts, a } = useApp()
+  const [action, set] = useState(''),
+    [key, change] = useState('')
+  const isTraining = account.channel === 'training'
+  const title = isTraining ? 'Учебная операция' : 'Добавить операцию'
+  const refund = action === 'Refund'
+  const open = shifts.filter((x) => x.state === 'open')
+  const sales = rows.filter((r) => r.kind === 'sale' && r.provenance === (isTraining ? 'training' : 'manual'))
+  if (!me.organization) return null
+  return (
+    <>
+      <Btn
+        icon="Plus"
+        on={() => {
+          change(crypto.randomUUID())
+          set('Sale')
+        }}
+      >
+        {title}
+      </Btn>
+      {action && (
+        <Modal
+          title={title + ' · ' + account.name}
+          close={() => set('')}
+          save="Провести операцию"
+          submit={async (f) => {
+            await call((isTraining ? 'training' : 'manual') + action, {
+              ...Object.fromEntries(f),
+              id: account.id,
+              amountMinor: Math.round(Number(f.get('amount')) * 100),
+            })
+            await cache.invalidateQueries({
+              predicate: (q) => q.queryKey[0] === me.id && String(q.queryKey[1]).startsWith(a),
+            })
+          }}
+        >
+          <Field title="Тип операции">
+            <select value={action} onChange={(e) => set(e.target.value)}>
+              <option value="Sale">Продажа</option>
+              <option value="Refund">Возврат</option>
+            </select>
+          </Field>
+          {refund ? (
+            <Field title="Продажа за выбранный период">
+              <select name="parentId" required>
+                {sales.map((r) => (
+                  <option key={r.id} value={r.id}>
+                    {money(r.amountMinor)} · {name(r.userId)} · {stamp(r.occurredAt)} UTC · {r.externalId}
+                  </option>
+                ))}
+              </select>
+            </Field>
+          ) : (
+            <Field title="Смена">
+              <select name="shiftId" required={isTraining}>
+                {!isTraining && <option value="">Без назначения</option>}
+                {open.map((x) => (
+                  <option key={x.id} value={x.id}>
+                    {name(x.userId)} · {stamp(x.startedAt)} UTC
+                  </option>
+                ))}
+              </select>
+            </Field>
+          )}
+          {isTraining && !refund && !open.length && <p>Для учебной продажи нужна открытая смена.</p>}
+          {refund && !sales.length && <p>В этом периоде пока нет подходящих продаж.</p>}
+          <Field title="Сумма, USD">
+            <input name="amount" type="number" step="0.01" min="0.01" max="10000000" required />
+          </Field>
+          <Field title="ID операции" k="externalId" value={key} />
+          <small>{channel(account.channel)} · USD · время операции в UTC</small>
+        </Modal>
+      )}
+    </>
   )
 }

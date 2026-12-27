@@ -1,3 +1,5 @@
+import { capabilities } from '../../packages/domain/provider.ts'
+import { trainingFact } from './ledger.ts'
 import type { Tx } from '../../db/connection.ts'
 import { id, now } from '../../db/connection.ts'
 import { mode } from '../../db/runtime.ts'
@@ -84,23 +86,6 @@ export async function directory(db: Tx, user: string) {
     )
   ).rows
 }
-export function capabilities(channel: string) {
-  if (channel === 'demo' || channel === 'training')
-    return [
-      'chats',
-      'history',
-      'changes',
-      'send',
-      'receipt',
-      'media',
-      'posts',
-      'campaigns',
-      'sales',
-      'refunds',
-      'csv',
-    ]
-  return channel === 'csv' ? ['csv', 'sales', 'refunds'] : []
-}
 async function createCard(db: Tx, s: Session, b: Input) {
   const channel = field(b.channel)
   check(
@@ -153,13 +138,15 @@ async function createCard(db: Tx, s: Session, b: Input) {
         id: fanId,
         chatId,
         displayName: name,
+        source: 'Учебный канал',
+        syncedAt: now(),
+        months: 0,
         active: true,
         version: 1,
         tags: [],
         vip: false,
         note: { text: '', version: 1 },
         fileIds: [],
-        syncedAt: now(),
       })
       d.messages.push({
         id: 'start-' + seq,
@@ -263,6 +250,12 @@ export async function manage(db: Tx, s: Session, op: string, b: Input, send: (m:
       )
     ).rows
   check(s.recent, 'Подтвердите пароль в личных настройках', 403)
+  if (op === 'trainingSale' || op === 'trainingRefund' || op === 'manualSale' || op === 'manualRefund') {
+    const account = found(models.find((m) => m.id === b.id))
+    const training = op.startsWith('training')
+    allow(training ? account.channel === 'training' && mode === 'staging' : account.channel !== 'training')
+    return trainingFact(db, s, account.id, b, op.endsWith('Refund'), training)
+  }
   if (op === 'createAccount') return createCard(db, s, b)
   if (op === 'mfaPolicy') {
     check(typeof b.required === 'boolean')

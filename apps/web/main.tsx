@@ -362,7 +362,15 @@ function Workspace({ me, choose }: { me: D.Viewer; choose: (s: string) => Promis
     if (!x.version) x.version = pref!.version
     // A view-transition callback may run after a later edit has already
     // left the save queue. Always merge against the last local selection.
-    const next = { ...(x.current || v!), ...change, ...(exact ? {} : { mode: 3 }) }
+    const next = {
+      ...(x.current || v!),
+      ...change,
+      ...(exact ||
+      (tenant &&
+        Object.keys(change).every((k) => ['theme', 'accent', 'motion', 'alerts', 'compact'].includes(k)))
+        ? {}
+        : { mode: 3 }),
+    }
     x.current = next
     update(next)
     x.latest = next
@@ -498,6 +506,11 @@ function Workspace({ me, choose }: { me: D.Viewer; choose: (s: string) => Promis
             <b>{cur.label}</b>
           </div>
           <span className="grow" />
+          {tenant && allow('shifts') && (
+            <Btn cl={'pill fd-current ' + (shift ? 'green' : '')} icon="Clock3" on={() => go('shifts')}>
+              {shift ? 'На смене' : 'Вне смены'}
+            </Btn>
+          )}
           <Btn cl="tune" title="Настроить интерфейс" icon="SlidersHorizontal" on={() => panel('custom')}>
             <span>Настроить</span>
           </Btn>

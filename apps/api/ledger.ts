@@ -1,3 +1,8 @@
+import { event, allow } from './context.ts'
+import type { Tx } from '../../db/connection.ts'
+import { load, snapshot, save, type Row } from '../../db/store.ts'
+import { field, type Session } from './access.ts'
+import { network } from '../../db/runtime.ts'
 import { inspect, distribute, totals, ratio } from '../../packages/domain/finance.ts'
 import type * as D from '../../packages/contracts/types.ts'
 import { id, now, hash } from '../../db/connection.ts'
@@ -94,7 +99,7 @@ export async function finance(c: Ctx) {
       409,
       'PREVIEW_CHANGED',
     )
-    d.ledger.push(...r.rows)
+    d.ledger.push(...r.rows.map((row) => (network ? { ...row, provenance: 'csv' } : row)))
     for (const sid of new Set(r.rows.map((x) => x.parentId).filter(Boolean))) {
       const sale = found(d.ledger.find((x) => x.id === sid))
       history(d, 'refund', { sale, refunds: r.rows.filter((r) => r.parentId === sale.id) })
@@ -221,4 +226,73 @@ export async function finance(c: Ctx) {
         roiBps: ratio(netMinor - costMinor, costMinor),
       }
     })
+}
+
+export async function trainingFact(
+  db: Tx,
+  s: Session,
+  a: string,
+  b: Record<string, unknown>,
+  refund: boolean,
+  training: boolean,
+) {
+  const d = await load(db, a, true, ['rates', 'shifts']),
+    prev = snapshot(d)
+  const provenance = training ? 'training' : 'manual',
+    kind = refund ? 'refund' : 'sale'
+  const externalId = field(b.externalId, 128),
+    n = Number(b.amountMinor)
+  check(
+    /^[A-Za-z0-9._-]+$/.test(externalId) && Number.isSafeInteger(n) && n > 0 && n <= 1e9,
+    'Проверьте ID и сумму',
+  )
+  const old = d.ledger.find((r) => r.externalId === externalId)
+  if (old) {
+    check(
+      old.kind === kind &&
+        old.provenance === provenance &&
+        old.amountMinor === (refund ? -n : n) &&
+        (refund ? old.parentId === b.parentId : old.shiftId === (b.shiftId || undefined)),
+      'Другая операция с таким ID',
+      409,
+    )
+    return old
+  }
+  const row: Row = {
+    id: externalId,
+    externalId,
+    provenance,
+    kind,
+    currency: 'USD',
+    occurredAt: now(),
+    amountMinor: refund ? -n : n,
+    version: 1,
+  }
+  if (refund) {
+    const sale = found(d.ledger.find((r) => r.id === b.parentId && r.kind === 'sale'))
+    allow(sale.provenance === provenance)
+    check(
+      n <=
+        sale.amountMinor +
+          d.ledger.filter((r) => r.parentId === sale.id).reduce((a, r) => a + r.amountMinor, 0),
+      'Возврат превышает остаток',
+      409,
+    )
+    row.parentId = sale.id
+    d.ledger.push(row)
+    sale.version++
+    distribute(d.ledger, sale)
+  } else {
+    if (training || b.shiftId) {
+      const shift = found(d.shifts.find((x) => x.id === b.shiftId && x.state === 'open'))
+      row.userId = shift.userId
+      row.shiftId = shift.id
+      row.bps = rate(d, shift.userId, row.occurredAt)
+    }
+    d.ledger.push(row)
+    distribute(d.ledger, row)
+  }
+  await save(db, a, d, prev, s.id)
+  await event(db, a, s.id, provenance + '.' + kind, row.id, id(), row.userId ? [s.id, row.userId] : [s.id])
+  return row
 }

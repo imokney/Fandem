@@ -213,6 +213,166 @@ try {
   }
   console.log('PASS enrollment, HTTPS, MFA, agency, models and two employees')
   report.onboarding = { sessions: 3, accounts: 3, agency: 'Север', recovery: codes.length }
+  const orgApi = base + '/org/' + org,
+    acct = orgApi + '/accounts/model-1'
+  const read = async (p: Page, path: string) => {
+    const r = await p.request.get(acct + path)
+    expect(r.status(), path).toBe(200)
+    return (await r.json()).data
+  }
+  const post = async (p: Page, path: string, data: object = {}, v = 1, key: string = crypto.randomUUID()) =>
+    p.request.post(acct + path, {
+      data,
+      headers: { Origin: origin, 'If-Match': '"' + v + '"', 'Idempotency-Key': key },
+    })
+  const personalize = async (p: Page, preset: string, theme: string) => {
+    await btn(p, 'Настроить интерфейс')
+    await p.locator('.presets button').filter({ hasText: preset }).click()
+    await btn(p, theme)
+    await btn(p, 'Готово')
+    const cfg = async () => (await (await p.request.get(orgApi + '/me/preferences')).json()).data.config
+    await expect.poll(async () => (await cfg()).mode).toBe(preset === 'Фокус' ? 0 : 2)
+    await expect.poll(async () => (await cfg()).theme).toBe(theme === 'Тёмная' ? 'dark' : 'light')
+    await p.reload()
+    await expect(p.locator('html')).toHaveAttribute('data-theme', theme === 'Тёмная' ? 'dark' : 'light')
+    await btn(p, 'Начать смену')
+    await expect(p.locator('.convos .convo')).toHaveCount(12)
+  }
+  await Promise.all([personalize(sasha, 'Фокус', 'Тёмная'), personalize(lera, 'Максимум', 'Светлая')])
+  const firstKey = crypto.randomUUID()
+  const race = await Promise.all([
+    post(sasha, '/chats/c01/claim', {}, 1, firstKey),
+    post(lera, '/chats/c01/claim'),
+  ])
+  expect(race.map((r) => r.status()).sort()).toEqual([200, 412])
+  const chat = race[0].ok() ? 'c01' : 'c02'
+  if (chat === 'c02') expect((await post(sasha, '/chats/c02/claim')).status()).toBe(200)
+  const chatUrl = '/chats/' + chat
+  for (const p of [sasha, lera])
+    await p
+      .locator('.convos')
+      .getByRole('button', { name: chat === 'c01' ? 'Алекс' : 'Дана', exact: true })
+      .click()
+  const privateText = 'Только мой черновик!'
+  let drafts = 0
+  sasha.on('request', (r) => {
+    if (r.url().endsWith(chatUrl + '/draft') && r.method() === 'PUT') drafts++
+  })
+  await sasha.locator('#message').pressSequentially(privateText, { delay: 16 })
+  await expect.poll(async () => (await read(sasha, chatUrl + '/draft')).text).toBe(privateText)
+  expect(drafts).toBe(1)
+  await btn(sasha, 'Передать чат')
+  await sasha.locator('dialog textarea').fill('Нужна подборка')
+  await btn(sasha, 'Передать')
+  await expect(lera.getByText('Для команды · Нужна подборка')).toBeVisible()
+  expect((await read(lera, chatUrl + '/draft')).text).toBe('')
+  expect(JSON.stringify(await read(lera, '/chats'))).not.toContain(privateText)
+  const reply = 'Добрый день! Уже выбираю фотографии.',
+    next = 'Подготовила второе сообщение'
+  const box = lera.locator('#message')
+  await box.fill(reply)
+  await btn(lera, 'Отправить в учебный канал')
+  await expect(box).toHaveValue('')
+  await box.fill(next)
+  await expect(lera.locator('.thread .bubble').getByText(reply, { exact: true })).toHaveCount(1)
+  await expect.poll(async () => (await read(lera, chatUrl + '/draft')).text).toBe(next)
+  await expect(box).toHaveValue(next)
+  expect((await db.query('select * from provider_receipts')).rowCount).toBe(1)
+  await lera.screenshot({ path: '.local/pilot-chat.png' })
+  console.log('PASS presets, race, single draft save, transfer, receipt and new draft')
+  const sid = (await read(lera, '/shifts'))[0].id as string
+  const leraId = (await me(lera)).id as string,
+    sashaId = (await me(sasha)).id as string
+  const money = async (refund: boolean, value: string, external: string) => {
+    await btn(lead, 'Учебная операция')
+    if (refund) await lead.locator('dialog select').first().selectOption('Refund')
+    else await lead.locator('[name=shiftId]').selectOption(sid)
+    await input(lead, 'amount', value)
+    await input(lead, 'externalId', external)
+    await btn(lead, 'Провести операцию')
+    await expect(lead.locator('dialog')).toHaveCount(0)
+    await expect(lead.getByText(external, { exact: true }).first()).toBeVisible()
+  }
+  await nav(lead, 'Финансы')
+  await money(false, '40', 'sale40')
+  expect(
+    (
+      await post(lead, '/members/' + leraId + '/rates', {
+        bps: 2500,
+        startsAt: new Date(Date.now() + 1600).toISOString(),
+      })
+    ).status(),
+  ).toBe(200)
+  await delay(1650)
+  await money(true, '10', 'refund10')
+  await pilot(lead, 'trainingRefund', {
+    org,
+    id: 'model-1',
+    externalId: 'refund10',
+    amountMinor: 1000,
+    parentId: 'sale40',
+  })
+  await pilot(
+    lead,
+    'trainingRefund',
+    { org, id: 'model-1', externalId: 'refund11', amountMinor: 3001, parentId: 'sale40' },
+    409,
+  )
+  const ledger = await read(lead, '/ledger')
+  expect(ledger).toHaveLength(2)
+  expect(ledger.map((r: { earningsMinor: number }) => r.earningsMinor)).toEqual([400, -100])
+  const csv = [
+    'account,external_id,kind,parent_id,occurred_at,currency,amount_minor',
+    ...ledger.map(
+      (r: { id: string; kind: string; parentId?: string; occurredAt: string; amountMinor: number }) =>
+        ['model-1', r.id, r.kind, r.parentId || '', r.occurredAt, 'USD', r.amountMinor].join(','),
+    ),
+  ].join('\n')
+  const preview = await lead.request.post(acct + '/imports', {
+    multipart: { file: { name: 'check.csv', mimeType: 'text/csv', buffer: Buffer.from(csv) } },
+    headers: { Origin: origin, 'Idempotency-Key': crypto.randomUUID() },
+  })
+  const rec = (await preview.json()).data
+  expect(rec.duplicates).toBe(2)
+  expect((await post(lead, '/imports/' + rec.id + '/confirm', {}, rec.version)).status()).toBe(200)
+  expect((await read(lead, '/ledger')).length).toBe(2)
+  await nav(lera, 'Смены')
+  lera.once('dialog', (d) => d.accept())
+  await btn(lera, 'Завершить смену')
+  const result = lera.getByRole('dialog', { name: 'Итоги смены' })
+  await expect(result.locator('.shift-money dd')).toHaveText(['$30', '$3'])
+  await expect(result.locator('.shift-stats dd').first()).toHaveText('1')
+  await delay(1350)
+  await lera.screenshot({ path: '.local/pilot-shift.png' })
+  await lera.keyboard.press('Escape')
+  await btn(lera, 'Итоги')
+  await expect(result.locator('.shift-money dd')).toHaveText(['$30', '$3'])
+  console.log('PASS sale, changed rate, partial refund, CSV replay, net $30 and commission $3')
+  report.shift = {
+    claim: race.map((r) => r.status()).sort(),
+    draftWrites: drafts,
+    visibleOtherDraft: false,
+    receipts: 1,
+    net: 3000,
+    earnings: 300,
+    duplicates: rec.duplicates,
+  }
+  expect((await post(sasha, '/chats/c03/claim')).status()).toBe(200)
+  await btn(sasha, 'Даниэль')
+  await expect(sasha.locator('#message')).toBeEnabled()
+  await nav(lead, 'Команда')
+  await lead.locator('.fd-person').filter({ hasText: 'Саша' }).getByText('Изменить доступ').click()
+  await lead.locator('input[name=accounts][value=model-1]').uncheck()
+  await input(lead, 'reason', 'Завершение назначения')
+  await btn(lead, 'Сохранить')
+  await expect(sasha.getByText('Нет доступных аккаунтов')).toBeVisible()
+  expect((await post(sasha, '/chats/c01/claim', {}, 1, firstKey)).status()).toBe(404)
+  expect((await read(lead, '/chats')).find((c: { chatId: string }) => c.chatId === 'c03').shiftId).toBeFalsy()
+  expect((await read(lead, '/shifts')).find((x: { userId: string }) => x.userId === sashaId).state).toBe(
+    'closed',
+  )
+  expect((await me(lera)).accounts).toHaveLength(1)
+  console.log('PASS live revocation and stale command denial')
   const other = await page(),
     later = await page()
   const address = 'content@example.test'
@@ -318,6 +478,9 @@ try {
       new URL(p.url()).pathname,
       (await p.locator('h1,h2,[role=alert]').allTextContents()).slice(-6),
     )
+  for (const [i, p] of [lead, sasha, lera].entries())
+    if (['/team', '/money', '/shifts', '/inbox'].includes(new URL(p.url()).pathname))
+      await p.screenshot({ path: '.local/pilot-error' + i + '.png' })
   throw e
 } finally {
   await browser.close()

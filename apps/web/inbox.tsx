@@ -113,7 +113,7 @@ export function Fans() {
                 {x.displayName} {x.vip && <span className="pill purple">VIP</span>}
               </Btn>,
               x.tags.join(' · '),
-              x.months + ' мес.',
+              (x.months ?? 0) + ' мес.',
               x.purchases,
               money(x.paidMinor || 0),
               x.source,
@@ -125,9 +125,9 @@ export function Fans() {
       </Card>
       {f && (
         <Modal sheet title="Карточка подписчика" close={() => pick('')}>
-          <Unit sub={f.source + ' · ' + stamp(f.syncedAt)}>{f.displayName}</Unit>
+          <Unit sub={(f.source || 'Учебный канал') + ' · ' + stamp(f.syncedAt)}>{f.displayName}</Unit>
           <p>
-            {f.months} мес. · {f.purchases} покупок · {money(f.paidMinor || 0)}
+            {f.months ?? 0} мес. · {f.purchases} покупок · {money(f.paidMinor || 0)}
           </p>
           <p>
             {f.vip ? 'VIP · ' : ''}
@@ -156,7 +156,7 @@ export function Fans() {
   )
 }
 export function Inbox() {
-  const { a, shift, lead, me, cfg } = useApp(),
+  const { a, shift, lead, me, cfg, account } = useApp(),
     [params, select] = useSearchParams()
   const list = useRead<D.Chat[]>(a + '/chats', lead || !!shift) || [],
     [filter, set] = useState(0),
@@ -210,7 +210,7 @@ export function Inbox() {
     window.addEventListener('keydown', handle)
     return () => window.removeEventListener('keydown', handle)
   })
-  if (!lead && !shift) return <ChatShiftPrompt />
+  if ((!lead && !shift) || (me.organization && account.channel !== 'training')) return <ChatShiftPrompt />
   if (!cur) return <Empty>Загрузка чатов…</Empty>
   const sortLabels = ['По ожиданию', 'По сумме', 'По имени']
   return (
@@ -390,7 +390,13 @@ function Conversation({
             />
           )}
           {can && (
-            <Btn cl="minor give" icon="ArrowRightLeft" title="Передать чат" on={() => open('give')}>
+            <Btn
+              cl="minor give"
+              icon="ArrowRightLeft"
+              disabled={me.denied?.includes('transfer')}
+              title="Передать чат"
+              on={() => open('give')}
+            >
               <span>Передать</span>
             </Btn>
           )}
@@ -431,7 +437,7 @@ function Conversation({
                             Отменить
                           </Btn>
                         )}
-                        {lead && (
+                        {lead && !me.organization && (
                           <Btn
                             on={() =>
                               run(a + '/source/control', {
@@ -500,7 +506,9 @@ function Conversation({
             <div className="row between">
               <span>
                 {c.pending.state === 'queued'
-                  ? 'Передаём в демо'
+                  ? me.organization
+                    ? 'Передаём в учебный канал'
+                    : 'Передаём в демо'
                   : 'Результат неизвестен · вызовов ' + c.pending.calls}
               </span>
               <Btn on={() => run(a + '/commands/' + c.pending!.commandId + '/reconcile')}>Сверить</Btn>
@@ -584,7 +592,7 @@ function Conversation({
           ) : (
             <>
               <div className="route">
-                {account.name} · для {f.displayName} · демо{' '}
+                {account.name} · для {f.displayName} · {me.organization ? 'Учебный канал' : 'демо'}{' '}
                 {composer.dirty && !composer.error ? '· сохраняется…' : ''}
               </div>
               {composer.error && (
@@ -621,8 +629,9 @@ function Conversation({
                   <Btn
                     cl="primary send"
                     icon="SendHorizontal"
-                    title="Отправить в демо"
+                    title={me.organization ? 'Отправить в учебный канал' : 'Отправить в демо'}
                     disabled={
+                      me.denied?.includes('send') ||
                       composer.sending ||
                       !!composer.unknown ||
                       composer.error ||

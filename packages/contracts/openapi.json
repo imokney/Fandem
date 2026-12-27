@@ -11901,6 +11901,9 @@
             "type": "string",
             "minLength": 1
           },
+          "provenance": {
+            "type": "string"
+          },
           "earningsMinor": {
             "type": "integer"
           },
