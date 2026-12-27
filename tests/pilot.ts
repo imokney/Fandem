@@ -1,3 +1,7 @@
+import { execFileSync } from 'node:child_process'
+import { ui } from '../packages/contracts/index.ts'
+import sharp from 'sharp'
+import { cpus, totalmem } from 'node:os'
 import { chromium, expect, type Page } from '@playwright/test'
 import pg from 'pg'
 import { generate } from 'selfsigned'
@@ -13,7 +17,9 @@ import { setTimeout as delay } from 'node:timers/promises'
 if (!process.env.TEST_DATABASE_URL) process.loadEnvFile('.env')
 const url = new URL(process.env.TEST_DATABASE_URL!)
 if (
-  !['127.0.0.1', 'localhost', 'postgres'].includes(url.hostname) ||
+  url.search ||
+  url.hash ||
+  !['127.0.0.1', 'localhost'].includes(url.hostname) ||
   !url.pathname.startsWith('/fandem_test')
 )
   throw Error('Local test database required')
@@ -43,6 +49,8 @@ const env: NodeJS.ProcessEnv = {
   PORT: String(port - 1),
   APP_MODE: 'staging',
   APP_ORIGIN: origin,
+  METRICS_DIR: resolve(root, 'metrics'),
+  BACKUP_DIR: resolve(root, 'copies'),
   MAIL_DIR: mail,
   MEDIA_ROOT: resolve(root, 'media'),
   DATABASE_URL: url.href,
@@ -164,8 +172,112 @@ const invite = async (email: string, rate: number) => {
   await expect(lead.getByText(email, { exact: true })).toBeVisible()
 }
 const report: Record<string, unknown> = {}
+const encoder = process.env.FD_FFMPEG
+const frames: { file: string; at: number }[] = []
+let endSegment: (() => Promise<void>) | undefined
+async function focus(p?: Page) {
+  if (!encoder) return
+  if (endSegment) await endSegment()
+  endSegment = undefined
+  if (!p) return
+  const cdp = await p.context().newCDPSession(p)
+  const pending: Promise<void>[] = []
+  cdp.on('Page.screencastFrame', ({ data, sessionId }) => {
+    const file = 'video' + frames.length + '.jpg'
+    frames.push({ file, at: Date.now() })
+    pending.push(writeFile(resolve(root, file), Buffer.from(data, 'base64')))
+    void cdp.send('Page.screencastFrameAck', { sessionId }).catch(() => {})
+  })
+  await cdp.send('Page.startScreencast', { format: 'jpeg', quality: 90 })
+  endSegment = async () => {
+    await delay(700)
+    await cdp.send('Page.stopScreencast')
+    await cdp.detach()
+    await Promise.all(pending)
+  }
+}
+async function encode() {
+  if (!encoder) return
+  await focus()
+  const manifest = []
+  for (let i = 0, t = frames[0].at; t < frames.at(-1)!.at + 1200; t += 40) {
+    while (i + 1 < frames.length && frames[i + 1].at <= t) i++
+    manifest.push("file '" + frames[i].file + "'")
+  }
+  await writeFile(resolve(root, 'frames.txt'), manifest.join('\n') + '\n')
+  execFileSync(
+    encoder,
+    [
+      '-loglevel',
+      'error',
+      '-y',
+      '-f',
+      'concat',
+      '-safe',
+      '1',
+      '-i',
+      'frames.txt',
+      '-c:v',
+      'libx264',
+      '-preset',
+      'veryfast',
+      '-crf',
+      '19',
+      '-pix_fmt',
+      'yuv420p',
+      '-movflags',
+      '+faststart',
+      resolve('.local/Fandem-0.2.mp4'),
+    ],
+    { cwd: root, windowsHide: true },
+  )
+}
+const visual = async (p: Page, screen: string) => {
+  await p.emulateMedia({ reducedMotion: 'reduce' })
+  for (const theme of ['light', 'dark']) {
+    await p.evaluate((t) => {
+      document.documentElement.dataset.theme = t
+    }, theme)
+    for (const [width, height] of [
+      [320, 720],
+      [390, 844],
+      [768, 1024],
+      [1366, 768],
+      [1440, 900],
+      [1920, 1080],
+    ]) {
+      await p.setViewportSize({ width, height })
+      await p.evaluate(
+        () => new Promise<void>((r) => requestAnimationFrame(() => requestAnimationFrame(() => r()))),
+      )
+      const overflow = await p.evaluate(() =>
+        Array.from(
+          document.querySelectorAll<HTMLElement>(
+            '.fd-entry,.workspace,.content,.page,.card,dialog,.fd-person',
+          ),
+        )
+          .filter((x) => x.scrollWidth > x.clientWidth + 3 && x.clientWidth)
+          .map((x) => x.className),
+      )
+      if (overflow.length) console.log('layout', screen, theme, width, overflow)
+      await p.screenshot({
+        path: resolve(root, screen + '-' + theme + '-' + width + '.png'),
+        animations: 'disabled',
+      })
+      checks.push({ screen, theme, width, height, overflow })
+    }
+  }
+  await p.setViewportSize({ width: 1440, height: 900 })
+  await p.evaluate(() => {
+    document.documentElement.dataset.theme = 'light'
+  })
+  await p.emulateMedia({ reducedMotion: 'no-preference' })
+}
+const checks: { screen: string; theme: string; width: number; height: number; overflow: string[] }[] = []
 try {
   await mkdir(root, { recursive: true })
+  await mkdir(env.METRICS_DIR!)
+  await mkdir(env.BACKUP_DIR!)
   expect((await Promise.all([boot(), boot()])).sort()).toEqual([0, 1])
   await start()
   expect((await db.query('select * from organizations')).rowCount).toBe(0)
@@ -173,6 +285,7 @@ try {
   await lead.goto(origin)
   await expect(lead.getByText('Вход в Fandem')).toBeVisible()
   await lead.screenshot({ path: '.local/pilot-login.png' })
+  if (process.env.FD_PILOT_VISUAL) await visual(lead, 'login')
   await enroll(lead, owner, 'Анна')
   const secret = await lead.locator('[data-setup]').innerText()
   const totp = new TOTP({ secret: Secret.fromBase32(secret) })
@@ -198,10 +311,13 @@ try {
   await nav(lead, 'Команда')
   const se = 'sasha@example.test',
     le = 'lera@example.test'
+  await focus(lead)
   await invite(se, 5)
   await invite(le, 10)
   await delay(400)
   await lead.screenshot({ path: '.local/pilot-team.png' })
+  await focus()
+  if (process.env.FD_PILOT_VISUAL) await visual(lead, 'team')
   await Promise.all([enroll(sasha, se, 'Саша'), enroll(lera, le, 'Лера')])
   for (const p of [sasha, lera]) {
     await expect(p.locator('.nav')).toBeVisible()
@@ -238,7 +354,24 @@ try {
     await btn(p, 'Начать смену')
     await expect(p.locator('.convos .convo')).toHaveCount(12)
   }
+  await focus(sasha)
   await Promise.all([personalize(sasha, 'Фокус', 'Тёмная'), personalize(lera, 'Максимум', 'Светлая')])
+  const image = async (i: number) =>
+    sharp({ create: { width: 360, height: 200, channels: 3, background: { r: i, g: 50, b: 230 } } })
+      .png()
+      .toBuffer()
+  const upload = async (p: Page, path: string, i: number, expected = 200) => {
+    const r = await p.request.post(path + '/files', {
+      multipart: { file: { name: 'training.png', mimeType: 'image/png', buffer: await image(i) } },
+      headers: { Origin: origin, 'Idempotency-Key': crypto.randomUUID() },
+    })
+    expect(r.status(), 'file upload').toBe(expected)
+    return (await r.json()).data?.id as string
+  }
+  const file = await upload(lead, acct, 1)
+  const fileUrl = acct + '/files/' + file
+  expect((await sasha.request.get(fileUrl)).status()).toBe(200)
+  expect((await sasha.request.get(fileUrl + '?preview=1')).headers()['content-type']).toContain('image/webp')
   const firstKey = crypto.randomUUID()
   const race = await Promise.all([
     post(sasha, '/chats/c01/claim', {}, 1, firstKey),
@@ -269,6 +402,7 @@ try {
   expect(JSON.stringify(await read(lera, '/chats'))).not.toContain(privateText)
   const reply = 'Добрый день! Уже выбираю фотографии.',
     next = 'Подготовила второе сообщение'
+  await focus(lera)
   const box = lera.locator('#message')
   await box.fill(reply)
   await btn(lera, 'Отправить в учебный канал')
@@ -293,6 +427,7 @@ try {
     await expect(lead.locator('dialog')).toHaveCount(0)
     await expect(lead.getByText(external, { exact: true }).first()).toBeVisible()
   }
+  await focus(lead)
   await nav(lead, 'Финансы')
   await money(false, '40', 'sale40')
   expect(
@@ -336,6 +471,7 @@ try {
   expect(rec.duplicates).toBe(2)
   expect((await post(lead, '/imports/' + rec.id + '/confirm', {}, rec.version)).status()).toBe(200)
   expect((await read(lead, '/ledger')).length).toBe(2)
+  await focus(lera)
   await nav(lera, 'Смены')
   lera.once('dialog', (d) => d.accept())
   await btn(lera, 'Завершить смену')
@@ -344,6 +480,7 @@ try {
   await expect(result.locator('.shift-stats dd').first()).toHaveText('1')
   await delay(1350)
   await lera.screenshot({ path: '.local/pilot-shift.png' })
+  await encode()
   await lera.keyboard.press('Escape')
   await btn(lera, 'Итоги')
   await expect(result.locator('.shift-money dd')).toHaveText(['$30', '$3'])
@@ -373,6 +510,81 @@ try {
   )
   expect((await me(lera)).accounts).toHaveLength(1)
   console.log('PASS live revocation and stale command denial')
+  for (const path of [fileUrl, fileUrl + '?preview=1', acct + '/events', acct + '/fans'])
+    expect((await sasha.request.get(path)).status()).toBe(404)
+  const files = [file]
+  for (let i = 2; i <= 12; i++) files.push(await upload(lead, acct, i))
+  const album = (n: number) => ({
+    name: 'Север · серия',
+    fileIds: files.slice(0, n),
+    priceMinor: 2400,
+    minMinor: 1900,
+    coverId: files[0],
+  })
+  const albumId = (await (await post(lead, '/albums', album(12))).json()).data.id as string
+  const headers = (v = 1, key: string = crypto.randomUUID()) => ({
+    Origin: origin,
+    'If-Match': '"' + v + '"',
+    'Idempotency-Key': key,
+  })
+  const change = async (v: number, n: number) =>
+    expect(
+      (await lead.request.put(acct + '/albums/' + albumId, { headers: headers(v), data: album(n) })).status(),
+    ).toBe(200)
+  const story = {
+    albumId,
+    albumVersion: 1,
+    scheduledAt: new Date(Date.now() + 6500).toISOString(),
+    text: 'Публикация Севера',
+  }
+  const storyId = (await (await post(lead, '/posts', story)).json()).data.id as string
+  const submit = async (revision: number, v: number) =>
+    expect((await post(lead, '/posts/' + storyId + '/submit', { revision }, v)).status()).toBe(200)
+  const approve = async (revision: number, v: number, status = 200) =>
+    expect(
+      (await post(lead, '/posts/' + storyId + '/review', { revision, decision: 'approve' }, v)).status(),
+    ).toBe(status)
+  await submit(1, 1)
+  await change(1, 11)
+  await approve(1, 2, 412)
+  await change(2, 12)
+  await submit(3, 4)
+  await approve(3, 5)
+  await change(3, 11)
+  const jobs = async () =>
+    (
+      await db.query(
+        "select payload->>'state' state from documents where org_id=$1 and kind='jobs' and payload->>'objectId'=$2 order by created_at",
+        [org, storyId],
+      )
+    ).rows.map((r) => r.state)
+  expect(await jobs()).toEqual(['cancelled'])
+  await submit(4, 7)
+  await approve(4, 8)
+  const csvOnly = orgApi + '/accounts/model-3'
+  for (const path of ['/shifts/start', '/source/control'])
+    expect([403, 404]).toContain(
+      (await lead.request.post(csvOnly + path, { headers: headers(), data: {} })).status(),
+    )
+  const manual = await pilot(lead, 'manualSale', {
+    org,
+    id: 'model-3',
+    externalId: 'sale40',
+    amountMinor: 250,
+  })
+  expect(manual.provenance).toBe('manual')
+  if (process.env.FD_PILOT_VISUAL) {
+    for (const section of ui.navigation) {
+      await lead.goto(origin + section.route)
+      await expect(lead.locator('main[data-view="' + section.id + '"]')).toBeVisible()
+      await delay(400)
+      if (['accounts', 'settings', 'money'].includes(section.id)) await visual(lead, section.id)
+      else await lead.screenshot({ path: resolve(root, section.id + '.png'), animations: 'disabled' })
+    }
+    expect(checks.filter((c) => c.overflow.length)).toEqual([])
+    report.visual = { sections: ui.navigation.length, checks }
+    console.log('Visual', checks.length, 'at', root)
+  }
   const other = await page(),
     later = await page()
   const address = 'content@example.test'
@@ -470,6 +682,240 @@ try {
     resetReplay: 409,
     wrongOrigin: 403,
   }
+  const model = await page(),
+    manager = await page()
+  const join = async (p: Page, email: string, role: string) => {
+    const inv = await issue(email, role)
+    const r = await pilot(p, 'redeem', { email, token: inv.token, password, name: role })
+    if (r.challenge) {
+      expect(await me(p)).toBeUndefined()
+      await pilot(p, 'factor', {
+        challenge: r.challenge,
+        code: new TOTP({ secret: Secret.fromBase32(r.setup) }).generate(),
+      })
+    }
+    expect((await me(p)).role).toBe(role)
+  }
+  await join(model, 'model@example.test', 'model')
+  await join(manager, 'manager@example.test', 'manager')
+  expect((await model.request.get(acct + '/chats')).status()).toBe(403)
+  expect((await manager.request.get(acct + '/ledger/export')).status()).toBe(403)
+  await pilot(content, 'login', { email: address, password })
+  await upload(content, acct, 100, 403)
+  await expect.poll(jobs, { timeout: 14000 }).toEqual(['cancelled', 'done'])
+  const published = (await read(lead, '/posts'))[0]
+  expect(published.state).toBe('published')
+  expect(published.fileIds.length).toBe(11)
+  report.publication = { files: 11, previous: 'cancelled', state: published.state }
+  console.log('PASS five roles, scoped media, 12 to 11 attachments, approval and cancellation')
+  await lead.goto('about:blank')
+  await pilot(lead, 'createOrg', { org, name: 'Юг', timezone: 'UTC' })
+  const south = (await me(lead)).organization as string
+  expect(south).not.toBe(org)
+  const southApi = base + '/org/' + south + '/accounts/model-1'
+  await pilot(lead, 'createAccount', { org: south, name: 'Другая модель', channel: 'training' })
+  await pilot(lead, 'createAccount', { org: south, name: 'Архив', channel: 'none' })
+  await pilot(lead, 'account', { org: south, id: 'model-2', archive: true })
+  console.log('south created')
+  const y = await upload(lead, southApi, 222)
+  // Force the local metadata identifiers to collide. Each object retains its own physical key.
+  await db.query(
+    "update documents set id=$1,payload=jsonb_set(payload,'{id}',to_jsonb($1::text)) where org_id=$2 and kind='files' and id=$3",
+    [file, south, y],
+  )
+  const sameKey = crypto.randomUUID()
+  const task = async (path: string, title: string) =>
+    lead.request.post(path + '/tasks', {
+      headers: headers(1, sameKey),
+      data: {
+        title,
+        done: false,
+        userId: (await me(lead)).id,
+        dueAt: new Date(Date.now() + 3600000).toISOString(),
+      },
+    })
+  expect((await task(southApi, 'Только Юг')).status()).toBe(200)
+  for (const path of [
+    fileUrl,
+    fileUrl + '?preview=1',
+    acct + '/fans/export',
+    acct + '/chats',
+    acct + '/ledger/export',
+    acct + '/audit',
+    acct + '/events',
+  ])
+    expect((await lead.request.get(path)).status()).toBe(403)
+  expect((await (await lead.request.get(southApi + '/files/' + file)).body()).equals(await image(222))).toBe(
+    true,
+  )
+  expect(await (await lead.request.get(southApi + '/ledger/export')).text()).not.toContain('sale40')
+  expect(await (await lead.request.get(southApi + '/chats')).text()).not.toContain(reply)
+  console.log('overlapping file verified')
+  const extra = await page()
+  await pilot(lead, 'invite', { org: south, email: le, role: 'content', accounts: ['model-1'] })
+  const invitation = (await db.query('select id from invitations where org_id=$1 and email=$2', [south, le]))
+    .rows[0]
+  const token = JSON.parse(await readFile(resolve(mail, invitation.id + '.json'), 'utf8'))
+    .text.split('#')[1]
+    .split('\n')[0]
+  await pilot(extra, 'redeem', { token, email: le, password })
+  expect((await me(extra)).id).toBe(leraId)
+  expect((await me(extra)).role).toBe('content')
+  expect((await me(lera)).role).toBe('operator')
+  await lead.goto(origin + '/tasks')
+  await expect(lead.getByText('Только Юг', { exact: true })).toBeVisible()
+  await btn(lead, 'Агентство и профиль')
+  await lead.locator('.pop button').filter({ hasText: 'Север' }).click()
+  await expect.poll(async () => (await me(lead))?.organization).toBe(org)
+  expect((await task(acct, 'Только Север')).status()).toBe(200)
+  expect(JSON.stringify(await read(lead, '/tasks'))).not.toContain('Только Юг')
+  expect((await (await lead.request.get(fileUrl)).body()).equals(await image(1))).toBeTruthy()
+  expect((await lead.request.get(southApi + '/files/' + file)).status()).toBe(403)
+  const blocker = await db.connect()
+  await blocker.query('begin')
+  await blocker.query('select pg_advisory_xact_lock(hashtextextended($1,41001))', [org])
+  try {
+    const r = await extra.request.put(base + '/org/' + south + '/me/preferences', {
+      headers: headers(
+        (await (await extra.request.get(base + '/org/' + south + '/me/preferences')).json()).data.version,
+      ),
+      data: (await (await extra.request.get(base + '/org/' + south + '/me/preferences')).json()).data.config,
+      timeout: 3000,
+    })
+    expect(r.status()).toBe(200)
+  } finally {
+    await blocker.query('rollback')
+    blocker.release()
+  }
+  report.isolation = {
+    agencies: 2,
+    localIds: ['model-1', 'c01', 'file', 'task key'],
+    membership: ['operator', 'content'],
+    otherAgencyWrite: true,
+  }
+  console.log('PASS overlapping IDs, distinct scopes, switching and separate transaction locks')
+  // Load test uses individual cookie jars with real logins, separate from the three interactive windows.
+  await lead.goto('about:blank')
+  const actors = []
+  for (let i = 0; i < 10; i++) {
+    const o = i % 2 ? south : org,
+      p = await page(),
+      email = 'load' + i + '@example.test'
+    if (i > 0) await pilot(lead, 'switch', { org: i % 2 ? org : south, id: o })
+    await pilot(lead, 'invite', { org: o, email, role: 'operator', accounts: ['model-1'] })
+    const dest = await link(email)
+    await pilot(p, 'redeem', { email, token: dest.split('#')[1], password, name: 'Сотрудник ' + i })
+    const path = i % 2 ? southApi : acct
+    expect((await p.request.post(path + '/shifts/start', { headers: headers(), data: {} })).status()).toBe(
+      200,
+    )
+    actors.push({ p, path })
+  }
+  await pilot(lead, 'switch', { org: south, id: org })
+  const startTime = performance.now(),
+    latency: number[] = []
+  await Promise.all(
+    actors.map(async ({ p, path }) => {
+      for (let i = 0; i < 15; i++) {
+        const start = performance.now(),
+          r = await p.request.get(path + '/chats')
+        expect(r.status()).toBe(200)
+        const list = (await r.json()).data
+        expect(list.length).toBe(12)
+        if (path === southApi) expect(JSON.stringify(list)).not.toContain(reply)
+        latency.push(performance.now() - start)
+      }
+    }),
+  )
+  latency.sort((a, b) => a - b)
+  report.load = {
+    cpu: cpus()[0].model,
+    logical: cpus().length,
+    ramGiB: Math.round(totalmem() / 2 ** 30),
+    users: 10,
+    agencies: 2,
+    operations: latency.length,
+    ms: Math.round(performance.now() - startTime),
+    p50: Math.round(latency[74]),
+    p95: Math.round(latency[142]),
+    errors: 0,
+  }
+  console.log('PASS 10 operators', report.load)
+  await stop()
+  await start()
+  expect((await read(lera, '/shifts'))[0].earningsMinor).toBe(300)
+  expect((await db.query('select * from provider_receipts')).rowCount).toBe(1)
+  expect(await jobs()).toEqual(['cancelled', 'done'])
+  const copy = name + '_restored',
+    dest = resolve(root, 'copies', 'encrypted'),
+    restored = resolve(root, 'restored')
+  await admin.query('create database ' + copy)
+  const keyBackup = randomBytes(32).toString('hex')
+  const original = env.DATABASE_URL
+  async function vault(op: string, invalid = false) {
+    const store = spawn(process.execPath, ['ops/vault.ts', op, dest], {
+      windowsHide: true,
+      env: { ...env, BACKUP_KEY: invalid ? keyBackup.slice(1) : keyBackup, FD_STOPPED: 'yes' },
+    })
+    let output = ''
+    store.stdout.on('data', (s) => (output += s))
+    store.stderr.on('data', (s) => {
+      if (!invalid) console.error(s.toString().slice(-350))
+    })
+    expect((await once(store, 'exit'))[0]).toBe(invalid ? 1 : 0)
+    if (!invalid) return JSON.parse(output.trim().split('\n').at(-1)!)
+  }
+  try {
+    const watch = async (config: NodeJS.ProcessEnv = env) => {
+      const p = spawn(process.execPath, ['ops/watch.ts'], { env: config, windowsHide: true })
+      let output = ''
+      p.stdout.on('data', (s) => (output += s))
+      p.stderr.on('data', (s) => console.log(s.toString().slice(-150)))
+      await once(p, 'exit')
+      return JSON.parse(output.trim())
+    }
+    await vault('backup', true)
+    await writeFile(resolve(env.BACKUP_DIR!, 'failed'), 'failed')
+    const down = new URL(env.DATABASE_URL!)
+    down.port = '1'
+    const faults = await watch({ ...env, DATABASE_URL: down.href })
+    expect(faults.alarms).toContain('database')
+    expect(faults.alarms).toContain('backup-failed')
+    report.backup = await vault('backup')
+    await delay(5500)
+    const recovered = await watch()
+    expect(recovered.alarms).toEqual([])
+    expect(await readFile(resolve(env.METRICS_DIR!, 'alerts.jsonl'), 'utf8')).toContain('recovered')
+    report.monitoring = { faults: faults.alarms, recovered: recovered.alarms, received: true }
+    await stop()
+    env.DATABASE_URL = new URL('/' + copy, url).href
+    env.MEDIA_ROOT = restored
+    report.restore = await vault('restore')
+    await start()
+    expect(await me(lead)).toBeUndefined()
+    await pilot(lera, 'login', { email: le, password })
+    expect((await read(lera, '/shifts'))[0].earningsMinor).toBe(300)
+    expect((await (await lera.request.get(fileUrl)).body()).equals(await image(1))).toBeTruthy()
+    const verify = new pg.Client({ connectionString: env.DATABASE_URL })
+    await verify.connect()
+    try {
+      expect(
+        (
+          await verify.query("select count(*)::int n from documents where org_id=$1 and kind='effects'", [
+            org,
+          ])
+        ).rows[0].n,
+      ).toBe(1)
+      expect((await verify.query('select * from provider_receipts')).rowCount).toBe(1)
+    } finally {
+      await verify.end()
+    }
+    console.log('PASS encrypted restore', report.restore)
+  } finally {
+    env.DATABASE_URL = original
+    await stop()
+    await admin.query('drop database ' + copy)
+  }
   expect(errors).toEqual([])
   await writeFile('.local/pilot-results.json', JSON.stringify(report, null, 2))
 } catch (e) {
@@ -480,7 +926,7 @@ try {
     )
   for (const [i, p] of [lead, sasha, lera].entries())
     if (['/team', '/money', '/shifts', '/inbox'].includes(new URL(p.url()).pathname))
-      await p.screenshot({ path: '.local/pilot-error' + i + '.png' })
+      await p.screenshot({ path: '.local/pilot-error' + i + '.png', timeout: 1500 }).catch(() => {})
   throw e
 } finally {
   await browser.close()

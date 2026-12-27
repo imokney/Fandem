@@ -507,8 +507,13 @@ function Workspace({ me, choose }: { me: D.Viewer; choose: (s: string) => Promis
           </div>
           <span className="grow" />
           {tenant && allow('shifts') && (
-            <Btn cl={'pill fd-current ' + (shift ? 'green' : '')} icon="Clock3" on={() => go('shifts')}>
-              {shift ? 'На смене' : 'Вне смены'}
+            <Btn
+              title={shift ? 'На смене' : 'Вне смены'}
+              cl={'pill fd-current ' + (shift ? 'green' : '')}
+              icon="Clock3"
+              on={() => go('shifts')}
+            >
+              <span>{shift ? 'На смене' : 'Вне смены'}</span>
             </Btn>
           )}
           <Btn cl="tune" title="Настроить интерфейс" icon="SlidersHorizontal" on={() => panel('custom')}>

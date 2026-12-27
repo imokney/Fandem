@@ -1,3 +1,4 @@
+import { stats } from './telemetry.ts'
 import { network } from '../../db/runtime.ts'
 import type { FastifyReply } from 'fastify'
 import { pool, hash } from '../../db/connection.ts'
@@ -25,7 +26,10 @@ export async function stream(
   function emit(event: string, i: number, packet: object) {
     out.write('id: ' + i + '\nevent: ' + event + '\ndata: ' + JSON.stringify(packet) + '\n\n')
   }
+  stats.streams++
   out.on('close', () => {
+    stats.streams--
+    stats.closed++
     closed = true
   })
   async function poll() {

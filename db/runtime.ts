@@ -16,7 +16,11 @@ export const loopback = (host: string) => ['127.0.0.1', 'localhost', '[::1]'].in
 export function validateEnvironment() {
   if (!['local', 'staging', 'production'].includes(mode)) throw Error('Проверьте APP_MODE')
   if (!network) {
-    if (!loopback(origin.hostname) || !['showcase', 'acceptance'].includes(dataset))
+    if (
+      (e.DATABASE_URL && /^\/fandem_(staging|production)/.test(new URL(e.DATABASE_URL).pathname)) ||
+      !loopback(origin.hostname) ||
+      !['showcase', 'acceptance'].includes(dataset)
+    )
       throw Error('Только локальный режим')
     return
   }
@@ -43,6 +47,11 @@ export function validateEnvironment() {
     throw Error('Для staging нужен закрытый MAIL_DIR без SMTP')
   if (mode === 'production' && (e.MAIL_DIR || (loopback(origin.hostname) && !e.IN_CONTAINER)))
     throw Error('Проверьте адрес и почту рабочего окружения')
+  if (e.S3_ENDPOINT) {
+    const url = new URL(e.S3_ENDPOINT)
+    if (url.origin !== e.S3_ENDPOINT || (!loopback(url.hostname) && url.protocol !== 'https:'))
+      throw Error('Проверьте адрес хранилища')
+  }
   if (e.S3_ENDPOINT && (!e.S3_BUCKET?.includes(mode) || !e.S3_ACCESS_KEY || !e.S3_SECRET_KEY))
     throw Error('Неполная конфигурация S3')
 }

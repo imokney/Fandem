@@ -88,6 +88,10 @@ try {
       throw Error('Контрольные суммы не совпали')
     pgRun('pg_restore', ['-1', '--no-owner', '--no-privileges', '-d', env.PGDATABASE, file])
     await db.query('delete from sessions')
+    if ((await db.query("select to_regclass('login_sessions') exists")).rows[0].exists)
+      await db.query(
+        'delete from login_sessions;delete from challenges;update invitations set revoked=now() where redeemed is null',
+      )
     await cp(join(dir, 'media'), root, { recursive: true, errorOnExist: true, force: false })
     for (const f of Object.keys(files).filter((k) => k.startsWith('media/')))
       if ((await digest(join(root, f.slice(6)))) !== files[f]) throw Error('Файл повреждён')

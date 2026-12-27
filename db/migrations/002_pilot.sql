@@ -31,6 +31,7 @@ create table challenges(token text primary key,user_id text not null references 
 create table attempts(bucket text primary key,started timestamptz not null default now(),hits integer not null default 1);
 create table identity_audit(id bigserial primary key, at timestamptz not null default now(), org_id text, actor text, action text not null, outcome text not null, request_id text not null, reason text);
 create index identity_audit_by_org on identity_audit(org_id,at desc);
+create index thread_messages on documents(org_id,account_id,(payload->>'chatId'),created_at,id) where kind='messages';
 create index pending_commands on documents(org_id,account_id,(payload->>'state')) where kind='commands';
 create index assignments on grants(org_id,user_id,account_id) where enabled;
 create table provider_receipts(org_id text,account_id text,command_id text,entry jsonb not null,primary key(org_id,account_id,command_id),foreign key(org_id,account_id) references accounts);

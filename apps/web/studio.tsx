@@ -38,8 +38,14 @@ const states: Record<string, string> = {
 }
 const segments = { active: 'Все активные', vip: 'VIP', noPurchase: 'Без покупок' }
 function Photo({ file, cl = 'thumb' }: { file?: string; cl?: string }) {
-  const { a } = useApp()
-  return file ? <img alt="" className={cl} src={api + a + '/files/' + file} /> : null
+  const { a, me } = useApp()
+  return file ? (
+    <img
+      alt=""
+      className={cl}
+      src={api + a + '/files/' + file + (me.organization && cl ? '?preview=1' : '')}
+    />
+  ) : null
 }
 export function Vault() {
   const { a, lead, me, run, go } = useApp(),

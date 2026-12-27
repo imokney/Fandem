@@ -65,7 +65,28 @@ dialog input[type='checkbox'] {
 }
 
 @media (max-width: 880px) {
-  .fd-current {
+  .workspace header .fd-current span {
     display: none;
   }
+}
+
+@media (max-width: 880px) {
+  .workspace header .fd-current {
+    width: 32px;
+    height: 32px;
+    flex: none;
+    padding: 0;
+    justify-content: center;
+  }
+  .workspace header .modeltop {
+    min-width: 0;
+  }
+  .workspace header .modeltop b {
+    min-width: 0;
+  }
+}
+.fd-person .grow .unit,
+.fd-entry .field,
+.fd-entry .unit {
+  overflow-wrap: anywhere;
 }

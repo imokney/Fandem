@@ -1,3 +1,4 @@
+import { stats } from './telemetry.ts'
 import { execute, capabilities, type Provider } from '../../packages/domain/provider.ts'
 import { network } from '../../db/runtime.ts'
 import { settle, trainingTick } from './training.ts'
@@ -18,7 +19,7 @@ import { demo } from './identity.ts'
 type Command = Data['commands'][number]
 export function demoProvider(port: ChatPort): Provider {
   return {
-    chats: async () => ({ items: port.list().map(c=>({chatId:c.id})) }),
+    chats: async () => ({ items: port.list().map((c) => ({ chatId: c.id })) }),
     history: async ({ chatId }) => ({ items: port.history(chatId) }),
     changes: async ({ after }) => ({ items: port.changesSince(after) }),
     receipt: async ({ commandId }) => port.receipt(commandId),
@@ -283,10 +284,11 @@ export function worker() {
       if (++round % 4 === 0) await planTick()
       heartbeat = Date.now()
     } catch (e) {
+      stats.workerErrors++
       console.error('worker', (e as Error).name)
     } finally {
       busy = false
     }
   }, 180)
-  timer.unref()
+  return timer.unref()
 }

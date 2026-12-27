@@ -1,3 +1,4 @@
+import { collect, measure } from './telemetry.ts'
 import 'reflect-metadata'
 import { network, origin } from '../../db/runtime.ts'
 import { cookie, audit, type Session } from './access.ts'
@@ -11,9 +12,9 @@ import multipart from '@fastify/multipart'
 import serve from '@fastify/static'
 import { Ajv2020 } from 'ajv/dist/2020.js'
 import formats from 'ajv-formats'
-import { access, constants } from 'node:fs/promises'
+import { storage } from '../../db/storage.ts'
 import { resolve } from 'node:path'
-import { env, transaction, hash, id, media, pool } from '../../db/connection.ts'
+import { env, transaction, hash, id, pool } from '../../db/connection.ts'
 import { empty, load, loadDraft, save, snapshot } from '../../db/store.ts'
 import { setup } from '../../db/setup.ts'
 import { ui } from '../../packages/contracts/index.ts'
@@ -31,6 +32,23 @@ type Operation = {
   'x-roles': string[]
   parameters: { name: string }[]
   requestBody?: { content: Record<string, { schema: object }> }
+}
+const selection: Record<string, string[]> = {
+  sourceStatus: ['source', 'jobs', 'commands'],
+  members: ['tasks', 'shifts', 'chats', 'rates'],
+  file: ['files'],
+  upload: ['files'],
+  albums: ['albums', 'favorites'],
+  tasks: ['tasks', 'shifts'],
+  templates: ['templates'],
+  history: ['messages', 'chats', 'shifts'],
+  chats: ['chats', 'shifts', 'messages', 'fans', 'commands'],
+  shifts: ['shifts', 'chats', 'rates'],
+  fans: ['fans', 'shifts'],
+  ledger: [],
+  ledgerCsv: [],
+  statement: [],
+  imports: ['imports'],
 }
 function page(data: unknown[], q: Params, key: string) {
   const limit = Number(q.limit || 30)
@@ -106,7 +124,7 @@ class Gateway {
             headers['sec-fetch-site'] !== 'cross-site',
         )
         if (name === 'ready') {
-          await access(media, constants.R_OK | constants.W_OK)
+          await storage.ready()
           const res = await pool.query('select max(version) v from schema_migrations')
           check(Date.now() - heartbeat < 8000 && res.rows[0].v, 'Схема недоступна', 503)
           return {
@@ -232,7 +250,19 @@ class Gateway {
                 ? await load(
                     db,
                     a,
-                    !['file', 'sourceStatus', 'members', 'templates', 'tasks', 'albums'].includes(name),
+                    ![
+                      'file',
+                      'upload',
+                      'history',
+                      'imports',
+                      'sourceStatus',
+                      'members',
+                      'templates',
+                      'tasks',
+                      'albums',
+                    ].includes(name),
+                    selection[name],
+                    name === 'history' ? p.chatId : undefined,
                   )
                 : empty()
             if (u.role === 'operator' && chatOps.includes(name)) allow(active(d, u.id))
@@ -360,6 +390,11 @@ class Gateway {
             .type('text/csv; charset=utf-8')
             .send(result)
         }
+        if (name === 'history' && q.recent === '1' && Array.isArray(result)) {
+          const end = q.before ? result.findIndex((x) => x.id === q.before) : result.length
+          check(end >= 0, 'Обновите историю', 409)
+          return { requestId, data: result.slice(Math.max(0, end - 50), end) }
+        }
         if (Array.isArray(result))
           return { requestId, ...page(result, q, req.url.split('?')[0] + hash(token)) }
         if (['send', 'reconcile'].includes(name)) reply.code(202)
@@ -385,6 +420,7 @@ class Gateway {
           currentVersion: e.currentVersion,
         }
       } finally {
+        measure(Date.now() - started, reply.statusCode)
         if (env.LOG_LEVEL !== 'silent')
           console.log(JSON.stringify({ requestId, name, ms: Date.now() - started, status: reply.statusCode }))
       }
@@ -429,6 +465,16 @@ for (const [path, methods] of Object.entries(spec.paths))
   }
 for (const route of ['/', '/login', '/invite', '/reset', '/welcome', ...ui.navigation.map((n) => n.route)])
   server.get(route, (_req, reply) => reply.sendFile('index.html'))
-if (!env.PAUSE_WORKER) worker()
+if (network && env.METRICS_DIR) collect(env.METRICS_DIR)
+const timer = env.PAUSE_WORKER ? undefined : worker()
+async function shutdown() {
+  clearInterval(timer)
+  const timeout = setTimeout(() => app.getHttpServer().closeAllConnections(), 3000)
+  timeout.unref()
+  await app.close()
+  await pool.end()
+}
+process.once('SIGTERM', () => void shutdown())
+process.once('SIGINT', () => void shutdown())
 await app.listen(Number(env.PORT || 4173), env.IN_CONTAINER ? '0.0.0.0' : '127.0.0.1')
 console.log('Fandem', origin.origin)

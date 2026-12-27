@@ -99,11 +99,11 @@ export async function loadDraft(db: Tx, a: string, user: string, chatId: string)
   for (const { kind, payload } of docs.rows) (d[kind] as Doc['payload'][]).push(payload)
   return d
 }
-export async function load(db: Tx, a: string, finance = true, kinds?: string[]) {
+export async function load(db: Tx, a: string, finance = true, kinds?: string[], chat?: string) {
   const d = empty()
   const docs = await db.query<Doc>(
-    "select kind,payload from documents where org_id=active_org() and account_id=$1 and kind<>'history' and ($2::text[] is null or kind=any($2)) order by created_at,id",
-    [a, kinds ?? null],
+    "select kind,payload from documents where org_id=active_org() and account_id=$1 and kind<>'history' and ($2::text[] is null or kind=any($2)) and ($3::text is null or kind='shifts' or (kind='chats' and id=$3) or (kind='messages' and payload->>'chatId'=$3)) order by created_at,id",
+    [a, kinds ?? null, chat ?? null],
   )
   for (const { kind, payload } of docs.rows) (d[kind] as Doc['payload'][]).push(payload)
   if (finance)

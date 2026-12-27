@@ -4,6 +4,7 @@ import { useSearchParams } from 'react-router-dom'
 import type * as D from '../../packages/contracts/types'
 import {
   api,
+  request,
   useApp,
   useRead,
   warn,
@@ -335,7 +336,11 @@ function Conversation({
 }) {
   const { a, me, lead, shift, run, cfg, account, source } = useApp(),
     url = a + '/chats/' + c.chatId
-  const messages = useRead<D.Entry[]>(url + '/messages') || [],
+  const recent = useRead<D.Entry[]>(url + '/messages?recent=1') || [],
+    [previous, setPrevious] = useState<D.Entry[]>([]),
+    [reached, setReached] = useState(false),
+    anchor = useRef<number | null>(null),
+    messages = [...previous.filter((x) => !recent.some((r) => r.id === x.id)), ...recent],
     draft = useRead<D.NoteText>(url + '/draft'),
     f = c.contact!,
     aid = cfg.aids
@@ -361,8 +366,22 @@ function Conversation({
       void run(url + '/read', { seq: c.lastIncoming }).catch(warn)
   }, [atEnd, c.unread, c.lastIncoming, messages.length])
   useLayoutEffect(() => {
-    if (atEnd && thread.current) thread.current.scrollTop = thread.current.scrollHeight
-  }, [messages.length])
+    if (anchor.current !== null && thread.current) {
+      thread.current.scrollTop = thread.current.scrollHeight - anchor.current
+      anchor.current = null
+    } else if (atEnd && thread.current) thread.current.scrollTop = thread.current.scrollHeight
+  }, [messages.length, messages.at(-1)?.id, reached])
+  async function older() {
+    const items = await request<D.Entry[]>(
+      url + '/messages?recent=1&before=' + encodeURIComponent(messages[0].id),
+    )
+    const el = thread.current
+    if (!el) return
+    anchor.current = el.scrollHeight - el.scrollTop
+    setReached(items.length < 50)
+    setEnd(false)
+    setPrevious([...items, ...previous])
+  }
   const targets = c.operators?.filter((o) => o.shiftId !== c.shiftId) ?? []
   const can = mine || lead
   return (
@@ -416,6 +435,11 @@ function Conversation({
             if (atEnd && thread.current) thread.current.scrollTop = thread.current.scrollHeight
           }}
         >
+          {recent.length === 50 && !reached && (
+            <Btn cl="link" on={older}>
+              Ранние сообщения
+            </Btn>
+          )}
           <div className="day">{tr ? 'Перевод · демо' : 'Переписка · UTC'}</div>
           {messages.map((m) => (
             <article key={m.id} data-message={m.id}>
