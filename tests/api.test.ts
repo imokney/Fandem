@@ -279,13 +279,15 @@ test('FD-T22–24 медиатека, состав, цена, отмена и п
       (x: { summary?: unknown; earningsMinor?: number }) => !x.summary && x.earningsMinor === undefined,
     ),
   )
+  const [confirmedSale] = await m.api(A + '/ledger')
+  assert.equal(confirmedSale.externalId, 'demo-pay1')
   const refund = new FormData()
   refund.append(
     'file',
     new Blob([
       'account,external_id,kind,parent_id,occurred_at,currency,amount_minor\n' +
         'studio-a,r-pay1,refund,demo-pay1,' +
-        new Date().toISOString() +
+        new Date(Date.parse(confirmedSale.occurredAt) + 1).toISOString() +
         ',USD,-500\n',
     ]),
     'refund.csv',
