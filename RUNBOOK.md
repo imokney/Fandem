@@ -1,11 +1,11 @@
-# Локальная Fandem 0.1
+# Локальная Fandem 0.1.1
 
 ## Windows и macOS
 
 В Docker Desktop запустите Linux-контейнеры. Скопируйте ветку и запустите Compose из PowerShell или Terminal.
 
 ```sh
-git clone --branch feature/fandem-mvp --single-branch https://github.com/imokney/Fandem.git
+git clone --branch fix/0.1.1-shift-motion --single-branch https://github.com/imokney/Fandem.git
 cd Fandem
 docker compose up --build
 ```
@@ -80,6 +80,7 @@ npx playwright install chromium
 npm run test:e2e
 npm run test:revision
 npm run test:motion
+node tests/shift-motion.ts
 npm run test:visual
 node tests/controls.ts
 node ops/contact-sheets.mjs
@@ -90,6 +91,8 @@ node spec/Fandem-MVP/tools/check-results.mjs evidence/results.json
 Playwright на Windows использует установленный Chrome, на других ОС Chromium. На Linux с минимальной установкой используйте `npx playwright install --with-deps chromium`. Проверки запускаются последовательно. Порты 4274 и 4275 должны быть свободны. Команды интеграции и браузера пересоздают **только тестовые таблицы**. Все данные тестового контура расходные. Разрешены loopback и имена с префиксом fandem_test. Тест отключения соединений требует владельца тестовой БД, доступа к служебной базе postgres и права завершать свои сеансы. Для восстановления нужен CREATEDB. Рабочая БД не участвует. Итоговый JSON содержит фактическую оценку прогона и обновляется после проверки доказательств.
 
 ## Повторная приёмка движения
+
+Для проверки A1–A2 с видео задайте FD_FFMPEG как полный путь к ffmpeg перед запуском `node tests/shift-motion.ts`. Без ffmpeg сохраняются измерения и 12 снимков в `evidence/0.1.1/`. Для восстановления добавьте в PATH каталог pg_dump и pg_restore PostgreSQL 17. FD_TEST_PORT задаёт отдельный порт тестов из диапазона 4200–4299.
 
 Команда `npm run test:revision` проходит оба набора и проверяет гонки на PostgreSQL. `npm run test:motion` открывает рядом файлы Motion и production-сборку с локальным API при 1440 × 900. Ключевые кадры, параметры, образцы стилей и дополнительные действия записываются в `evidence/revision`. `npm run test:visual` отдельно отключает эффекты и сопоставляет геометрию реальных DOM на шести размерах в обеих темах. Запускайте эти команды последовательно после сборки.
 
