@@ -20,7 +20,7 @@ if (
   url.search ||
   url.hash ||
   !['127.0.0.1', 'localhost'].includes(url.hostname) ||
-  !url.pathname.startsWith('/fandem_test')
+  !/^\/fandem_test(_[a-z0-9]+)*$/.test(url.pathname)
 )
   throw Error('Local test database required')
 const suffix = Date.now().toString(),
@@ -702,6 +702,28 @@ try {
   expect((await manager.request.get(acct + '/ledger/export')).status()).toBe(403)
   await pilot(content, 'login', { email: address, password })
   await upload(content, acct, 100, 403)
+  const updatedMember = {
+    org,
+    id: (await me(content)).id,
+    role: 'operator',
+    accounts: ['model-1'],
+    denied: ['send'],
+    reason: 'Ограничить отправку',
+    active: true,
+  }
+  await pilot(lead, 'member', updatedMember)
+  expect(await me(content)).toBeUndefined()
+  await pilot(content, 'login', { email: address, password })
+  expect((await me(content)).role).toBe('operator')
+  expect((await post(content, '/shifts/start')).status()).toBe(200)
+  expect((await post(content, '/chats/c04/claim')).status()).toBe(200)
+  expect((await post(content, '/chats/c04/messages', { text: 'Запрещено' }, 2)).status()).toBe(403)
+  await pilot(lead, 'member', { ...updatedMember, active: false })
+  expect(await me(content)).toBeUndefined()
+  await pilot(lead, 'member', { ...updatedMember, role: 'content', denied: ['upload'] })
+  await pilot(content, 'login', { email: address, password })
+  expect((await me(content)).accounts).toHaveLength(1)
+  await pilot(content, 'logout')
   await expect.poll(jobs, { timeout: 14000 }).toEqual(['cancelled', 'done'])
   const published = (await read(lead, '/posts'))[0]
   expect(published.state).toBe('published')
@@ -846,6 +868,19 @@ try {
   expect((await read(lera, '/shifts'))[0].earningsMinor).toBe(300)
   expect((await db.query('select * from provider_receipts')).rowCount).toBe(1)
   expect(await jobs()).toEqual(['cancelled', 'done'])
+  const cert = resolve(root, 'test.pem'),
+    check = resolve(root, 'check.json')
+  await writeFile(cert, keys.cert, { mode: 0o600 })
+  await writeFile(check, JSON.stringify({ email: 'load0@example.test', password, account: 'model-1' }), {
+    mode: 0o600,
+  })
+  const smoke = spawn(process.execPath, ['ops/smoke.mjs'], {
+    windowsHide: true,
+    env: { ...env, NODE_EXTRA_CA_CERTS: cert, CANARY_FILE: check },
+    stdio: 'inherit',
+  })
+  expect((await once(smoke, 'exit'))[0]).toBe(0)
+  report.smoke = { ready: true, login: true, sse: true, preferences: true, source: true, logout: true }
   const copy = name + '_restored',
     dest = resolve(root, 'copies', 'encrypted'),
     restored = resolve(root, 'restored')

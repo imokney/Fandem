@@ -89,5 +89,9 @@ jobs:
         run: docker compose logs app
       - if: always()
         run: docker compose down
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          cache: npm
       - name: Private pilot HTTPS, backup, database outage and rejected release
         run: bash ops/compose-test.sh
