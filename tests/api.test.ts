@@ -200,7 +200,7 @@ test('FD-T16 отзыв доступа до принятия команды', as
 })
 
 test('FD-T22–24 медиатека, состав, цена, отмена и покупка', async () => {
-  const { s, m, i, l } = await reset()
+  const { s, m, i, l, ss, ls, n } = await reset()
   const files = []
   for (const file of ['m1.webp', 'm2.webp', 'bad']) {
     const form = new FormData()
@@ -252,6 +252,51 @@ test('FD-T22–24 медиатека, состав, цена, отмена и п
   assert.equal((await m.api(A + '/ledger')).length, 1)
   assert.equal((await preview(2000)).valid, false)
   assert.equal((await m.api(A + '/fans/f01')).fileIds.length, 18)
+  const shifts = A + '/shifts'
+  const own = async () => (await s.api(shifts))[0]
+  assert.equal((await own()).summary, undefined)
+  const key = crypto.randomUUID()
+  const finish = () => s.api(shifts + '/' + ss.id + '/end', {}, ss.version, 'POST', 200, key)
+  const result = await finish()
+  assert.equal(result.state, 'closed')
+  assert.equal(result.earningsMinor, 200)
+  assert.deepEqual(result.summary, {
+    salesMinor: 2000,
+    refundsMinor: 0,
+    netMinor: 2000,
+    salesCount: 1,
+    commissionBps: 1000,
+  })
+  assert.deepEqual(await finish(), result)
+  assert.deepEqual((await own()).summary, result.summary)
+  const empty = await l.api(shifts + '/' + ls.id + '/end', {}, ls.version)
+  assert.equal(empty.summary.netMinor, 0)
+  assert.equal(empty.earningsMinor, 0)
+  assert.equal((await l.api(shifts)).length, 1)
+  const team = await n.api(shifts)
+  assert.ok(
+    team.every(
+      (x: { summary?: unknown; earningsMinor?: number }) => !x.summary && x.earningsMinor === undefined,
+    ),
+  )
+  const refund = new FormData()
+  refund.append(
+    'file',
+    new Blob([
+      'account,external_id,kind,parent_id,occurred_at,currency,amount_minor\n' +
+        'studio-a,r-pay1,refund,demo-pay1,' +
+        new Date().toISOString() +
+        ',USD,-500\n',
+    ]),
+    'refund.csv',
+  )
+  const batch = await m.api(A + '/imports', refund)
+  await m.api(A + '/imports/' + batch.id + '/confirm', {}, 1)
+  const updated = await own()
+  assert.equal(updated.summary.netMinor, 1500)
+  assert.equal(updated.summary.refundsMinor, 500)
+  assert.equal(updated.earningsMinor, 150)
+  assert.equal((await finish()).summary.netMinor, 2000)
   assert.equal((await m.api(A + '/executions')).length, 1)
 })
 test('FD-T25–28 редакции, задания, аудитория, правила', async () => {

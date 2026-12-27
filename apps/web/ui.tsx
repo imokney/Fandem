@@ -249,8 +249,10 @@ export function useRead<T>(path: string, enabled = true) {
 }
 export const label = (role: string) => ui.roles.find((r) => r.id === role)?.label
 export const name = (uid?: string) => profiles.find((x) => x.id === uid)?.name || 'Без назначения'
-export const money = (n: number) =>
-  (n < 0 ? '−' : '') + '$' + (Math.abs(n) / 100).toLocaleString('ru-RU', { maximumFractionDigits: 2 })
+export const money = (n: number, minimumFractionDigits = 0) =>
+  (n < 0 ? '−' : '') +
+  '$' +
+  (Math.abs(n) / 100).toLocaleString('ru-RU', { minimumFractionDigits, maximumFractionDigits: 2 })
 export const stamp = (iso?: string) => (iso ? iso.slice(0, 16).replace('T', ' ') : '—')
 export const dt = (offset = 60) => new Date(Date.now() + offset * 60000).toISOString().slice(0, 16)
 export const field = (f: FormData, k: string) => String(f.get(k) || '').trim()
@@ -568,15 +570,18 @@ export function Search({ set, value }: { value: string; set: (s: string) => void
 }
 export function Empty({
   children = 'Здесь пока нет данных',
+  action,
   reset,
 }: {
   children?: Node
+  action?: Node
   reset?: () => void
 }) {
   return (
     <div className="empty">
       <I k="Inbox" n={30} />
       <b>{children}</b>
+      {action}
       {reset && <Btn on={reset}>Снять фильтр</Btn>}
     </div>
   )

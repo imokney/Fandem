@@ -24,7 +24,7 @@ import {
   name,
 } from './ui'
 import { Picker } from './studio'
-import { Start, TaskForm, Templates } from './work'
+import { ChatShiftPrompt, Start, TaskForm, Templates } from './work'
 const filters = ['Все', 'Ждут', 'Мои', 'VIP', 'Непрочитанные', 'Без оператора', 'Мои без ответа', 'На сверке']
 function FanEdit({ fan: f, note, close }: { fan: D.Contact; note: boolean; close: () => void }) {
   const { a, run } = useApp(),
@@ -210,13 +210,7 @@ export function Inbox() {
     window.addEventListener('keydown', handle)
     return () => window.removeEventListener('keydown', handle)
   })
-  if (!lead && !shift)
-    return (
-      <Empty>
-        Для работы с чатами откройте смену.
-        <Start />
-      </Empty>
-    )
+  if (!lead && !shift) return <ChatShiftPrompt />
   if (!cur) return <Empty>Загрузка чатов…</Empty>
   const sortLabels = ['По ожиданию', 'По сумме', 'По имени']
   return (

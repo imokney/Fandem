@@ -1,5 +1,5 @@
 import { test, expect, type Page, type Browser } from '@playwright/test'
-import { fresh, start, stop, db, origin, A, base } from './harness.ts'
+import { fresh, start, stop, db, origin, A, base, user } from './harness.ts'
 import { ui } from '../packages/contracts/index.ts'
 import { writeFileSync, mkdirSync } from 'node:fs'
 import os from 'node:os'
@@ -209,7 +209,16 @@ test('FD-T11–13,23,39,41 три браузера и смена', async ({ brow
     } else await nav(p, 'Смены')
     p.once('dialog', (d) => d.accept())
     await click(p, 'Завершить смену')
+    const result = p.getByRole('dialog', { name: 'Итоги смены' })
+    await expect(result).toBeVisible()
+    await expect(result.locator('.shift-stats dd')).toHaveText(['1', '0', p === s ? '1' : '0', /.+/])
+    await expect(result.locator('.shift-money dd')).toHaveText(['$0', '$0'])
+    await click(p, 'Готово')
     await expect(button(p, 'Начать смену')).toBeVisible()
+    await click(p, 'Итоги')
+    await expect(result).toBeVisible()
+    await p.keyboard.press('Escape')
+    await expect(result).toHaveCount(0)
   }
   for (const [p, who] of [
     [s, 'Ира'],
@@ -524,4 +533,116 @@ test('FD-T22,27,28,34,37 загрузка, копия рассылки, тест
   await expect(m.locator('tbody')).toContainText('$5')
   await shot(m, 'traffic')
   await m.close()
+})
+
+test('Итоги смены · покупка, отмена закрытия и повторный просмотр на телефоне', async ({ browser }) => {
+  const [s, m] = await Promise.all([user('sasha'), user('mark')])
+  const chat = A + '/chats/c01',
+    priceMinor = 2500
+  await s.api(A + '/shifts/start', {})
+  await s.api(chat + '/claim', {}, 1)
+  const { previewId, fileIds } = await s.api(chat + '/offers/preview', {
+    albumId: 'album0',
+    priceMinor,
+    allowRepeat: false,
+  })
+  const offer = await s.api(chat + '/offers', { previewId, fileIds, priceMinor }, 2)
+  await m.api(A + '/source/control', { action: 'purchase', offerId: offer.id, eventId: 'shift-sale' })
+  const p = await enter(browser, 'Саша')
+  await p.goto(origin + '/shifts')
+  const result = p.getByRole('dialog', { name: 'Итоги смены' })
+  p.once('dialog', (d) => d.dismiss())
+  await click(p, 'Завершить смену')
+  await expect(result).toHaveCount(0)
+  await expect(button(p, 'Завершить смену')).toBeEnabled()
+  p.once('dialog', (d) => d.accept())
+  await click(p, 'Завершить смену')
+  await expect(result.locator('.shift-money dd')).toHaveText(['$25', '$2,50'])
+  await expect(result.locator('.shift-stats dd')).toHaveText(['0', '1', '0', /.+/])
+  await expect(result).toContainText('10%')
+  await click(p, 'Готово')
+  await p.reload()
+  await p.emulateMedia({ reducedMotion: 'reduce' })
+  await click(p, 'Итоги')
+  await expect(result.locator('.shift-money dd')).toHaveText(['$25', '$2,50'])
+  expect(await result.evaluate((el) => el.getAnimations({ subtree: true }).length)).toBe(0)
+  await p.setViewportSize({ width: 320, height: 720 })
+  await expect(button(p, 'Готово')).toBeInViewport()
+  expect(await result.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(true)
+  await p.keyboard.press('Escape')
+  await expect(result).toHaveCount(0)
+  await p.context().close()
+})
+
+test('Меню оператора · подсветка без смены, при задержке страницы и смене направления', async ({
+  browser,
+}) => {
+  const page = await enter(browser, 'Лера')
+  await expect(page.locator('.chatroot .empty')).toBeVisible()
+  const active = page.locator('.nav .navitem.active')
+  const top = async () => (await active.boundingBox())!.y
+  const paint = async (ms: number) =>
+    active.evaluate((button, t) => {
+      const slides = document
+        .querySelector('.nav')!
+        .getAnimations({ subtree: true })
+        .filter((a) => (a.effect as KeyframeEffect).pseudoElement === '::before')
+      if (slides.length !== 1) throw Error('Expected one sidebar highlight, got ' + slides.length)
+      slides[0].currentTime = t
+      const style = getComputedStyle(button, '::before')
+      return button.getBoundingClientRect().top + new DOMMatrixReadOnly(style.transform).m42
+    }, ms)
+  await page.evaluate(() => {
+    const animate = Element.prototype.animate
+    Element.prototype.animate = function (...args) {
+      const a = animate.apply(this, args)
+      if (this.matches('.navitem') && (a.effect as KeyframeEffect).pseudoElement === '::before') {
+        a.pause()
+        a.currentTime = 0
+      }
+      return a
+    }
+  })
+  let release!: () => void
+  const gate = new Promise<void>((resolve) => {
+    release = resolve
+  })
+  await page.route('**/overview*', async (route) => {
+    await gate
+    await route.continue()
+  })
+  const select = async (title: string) => {
+    await nav(page, title)
+    await expect(active).toHaveAttribute('aria-label', title)
+  }
+  const initial = await top()
+  try {
+    await select('Обзор')
+    expect(await paint(0)).toBeCloseTo(initial, 1)
+  } finally {
+    release()
+  }
+  await expect(page.locator('.dashboard')).toBeVisible()
+  for (const [title, ms] of [
+    ['Задачи', 80],
+    ['Подписчики', 48],
+    ['Задачи', 47],
+    ['Чаты', 76],
+  ] as const) {
+    const before = await paint(ms)
+    await select(title)
+    expect(await paint(0)).toBeCloseTo(before, 1)
+  }
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await expect(page.locator('html')).toHaveAttribute('data-motion', 'off')
+  const transform = () => active.evaluate((el) => getComputedStyle(el, '::before').transform)
+  expect(await transform()).toBe('none')
+  await select('Подписчики')
+  expect(await transform()).toBe('none')
+  await page.emulateMedia({ reducedMotion: 'no-preference' })
+  await expect(page.locator('html')).toHaveAttribute('data-motion', 'smooth')
+  const from = await top()
+  await select('Обзор')
+  expect(await paint(0)).toBeCloseTo(from, 1)
+  await page.context().close()
 })

@@ -27,7 +27,18 @@ const extra = {
   Config: { indicator: bool },
   SourceStatus: { oldestJobAt: str, paused: bool, loseNext: bool, calls: num },
   Member: { accountNames: list(str), chatCount: num, bps: num },
-  Shift: { chatIds: list(str), bps: num, transfers: num },
+  Shift: {
+    chatIds: list(str),
+    bps: num,
+    transfers: num,
+    summary: {
+      type: 'object',
+      properties: { salesMinor: num, refundsMinor: num, netMinor: num, salesCount: num, commissionBps: num },
+      required: ['salesMinor', 'refundsMinor', 'netMinor', 'salesCount'],
+      additionalProperties: false,
+      description: 'Current totals for own closed shifts. Rate omitted for zero sales or multiple rates.',
+    },
+  },
   Contact: { active: bool, avatar: str, paidMinor: num, purchases: num },
   Chat: {
     lastText: str,

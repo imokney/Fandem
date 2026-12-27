@@ -10535,6 +10535,34 @@
           },
           "transfers": {
             "type": "integer"
+          },
+          "summary": {
+            "type": "object",
+            "properties": {
+              "salesMinor": {
+                "type": "integer"
+              },
+              "refundsMinor": {
+                "type": "integer"
+              },
+              "netMinor": {
+                "type": "integer"
+              },
+              "salesCount": {
+                "type": "integer"
+              },
+              "commissionBps": {
+                "type": "integer"
+              }
+            },
+            "required": [
+              "salesMinor",
+              "refundsMinor",
+              "netMinor",
+              "salesCount"
+            ],
+            "additionalProperties": false,
+            "description": "Current totals for own closed shifts. Rate omitted for zero sales or multiple rates."
           }
         },
         "required": [

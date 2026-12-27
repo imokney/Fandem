@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { ShiftResult } from './shift-result'
 import type * as D from '../../packages/contracts/types'
 import {
   useApp,
@@ -30,6 +31,9 @@ export function Start() {
       Начать смену
     </Btn>
   )
+}
+export function ChatShiftPrompt() {
+  return <Empty action={<Start />}>Для работы с чатами откройте смену.</Empty>
 }
 export function TaskForm({ task, fanId, close }: { task?: D.WorkTask; fanId?: string; close: () => void }) {
   const { run, a, people, me, lead } = useApp(),
@@ -340,7 +344,16 @@ export function Team() {
 export function Shifts() {
   const { a, lead, me, shift, shifts, run, people } = useApp(),
     [plan, set] = useState(false),
+    [report, showReport] = useState<D.Shift>(),
     [tab, pick] = useState(0)
+  async function finishShift() {
+    if (!shift) return
+    const chats = shift.chatIds?.join(', ')
+    const question = chats ? 'Вернуть в очередь чаты ' + chats + ' и завершить смену?' : 'Завершить смену?'
+    if (!confirm(question)) return
+    const closed = (await run(a + '/shifts/' + shift.id + '/end', {}, shift.version)) as D.Shift
+    showReport(closed)
+  }
   return (
     <>
       <Head
@@ -359,14 +372,7 @@ export function Shifts() {
           </Btn>
         )}
         {shift ? (
-          <Btn
-            cl="primary"
-            on={() =>
-              confirm(
-                'Вернуть в очередь чаты ' + (shift.chatIds?.join(', ') || '—') + ' и завершить смену?',
-              ) && run(a + '/shifts/' + shift.id + '/end', {}, shift.version)
-            }
-          >
+          <Btn cl="primary" on={finishShift}>
             Завершить смену
           </Btn>
         ) : (
@@ -421,7 +427,14 @@ export function Shifts() {
                 x.state === 'open' ? (
                   <span className="pill green">На смене</span>
                 ) : x.state === 'closed' ? (
-                  <span className="pill">Завершена</span>
+                  <div className="row">
+                    <span className="pill">Завершена</span>
+                    {x.userId === me.id && x.summary && (
+                      <Btn cl="link" on={() => showReport(x)}>
+                        Итоги
+                      </Btn>
+                    )}
+                  </div>
                 ) : x.userId === me.id ? (
                   <Btn on={() => run(a + '/shifts/start', { shiftId: x.id })}>Начать по плану</Btn>
                 ) : (
@@ -446,6 +459,12 @@ export function Shifts() {
           })}
         />
       </Card>
+      {report && (
+        <ShiftResult
+          shift={shifts.find((s) => s.id === report.id && s.state === 'closed') ?? report}
+          close={() => showReport(undefined)}
+        />
+      )}
       {plan && (
         <Modal
           title="Новая смена"

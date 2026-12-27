@@ -31,7 +31,13 @@ input,textarea,select,.composer{transition:border-color var(--quick),box-shadow 
 .motion-choice .segment,.tabs.segment{isolation:isolate}
 .motion-arriving{isolation:isolate;position:relative;background:transparent!important;box-shadow:none!important}
 .motion-arriving:before{content:"";display:block;position:absolute;inset:0;background:var(--motion-paint);z-index:-1;border-radius:inherit;pointer-events:none;transform-origin:center left}
-.motion-arriving.navitem:before{background:var(--faint)}
+/* One stacking context for the menu, not one per button. The moving
+   background must stay behind sibling labels even on a direction change. */
+.navlist,.navend{isolation:isolate}
+.nav .navitem{position:relative;background:transparent}
+.nav .navitem::before{content:"";position:absolute;inset:0;z-index:-1;border-radius:inherit;pointer-events:none;transform-origin:center left}
+.nav .navitem.active::before{background:var(--faint)}
+.nav .navitem:not(.active):hover::before{background:var(--bg2);z-index:-2}
 .thread,.content,.navlist,.sheetbody,.modalbody{overscroll-behavior:contain}
 @media (hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference){
  .primary:hover{transform:translateY(-1px);box-shadow:0 4px 12px color-mix(in srgb,var(--a) 18%,transparent)}

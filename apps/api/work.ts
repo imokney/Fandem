@@ -1,3 +1,4 @@
+import { totals } from '../../packages/domain/finance.ts'
 import type * as D from '../../packages/contracts/types.ts'
 import { id, now } from '../../db/connection.ts'
 import type { Chat, Data } from '../../db/store.ts'
@@ -50,6 +51,51 @@ export function rate(d: Data, userId: string, at: string) {
       .filter((x) => x.userId === userId && x.startsAt <= at)
       .sort((a, b) => b.startsAt.localeCompare(a.startsAt))[0]?.bps || 0
   )
+}
+// Use the same projection at close and when reopening the report. Later refunds
+// and reconciled messages must be reflected without mutating the stored shift.
+function shiftView({ d, u }: Ctx, s: D.Shift): D.Shift {
+  const own = s.userId === u.id
+  const allowed = own || u.role === 'owner'
+  const rows = allowed ? d.ledger.filter((r) => r.shiftId === s.id && r.userId === s.userId) : []
+  const amounts = totals(rows)
+  let summary: D.Shift['summary']
+  if (own && s.state === 'closed') {
+    const rates = new Set(rows.filter((r) => r.kind === 'sale').map((r) => r.bps))
+    summary = {
+      salesMinor: amounts.salesMinor,
+      refundsMinor: amounts.refundsMinor,
+      netMinor: amounts.netMinor,
+      salesCount: amounts.count,
+      commissionBps: rates.size === 1 ? [...rates][0] : undefined,
+    }
+  }
+  return {
+    ...s,
+    summary,
+    chatIds: d.chats.filter((ch) => ch.shiftId === s.id).map((ch) => ch.chatId),
+    bps: allowed ? rate(d, s.userId, s.startedAt || now()) : undefined,
+    earningsMinor: allowed ? amounts.earnings : undefined,
+    transfers: d.chats
+      .flatMap((x) =>
+        x.handovers.filter((h, i) => {
+          // Legacy rows are newest first. The next older recipient tells
+          // whether the actor really held the chat before this change.
+          const earlier = x.handovers[i + 1]
+          return !!h.kind || !earlier || earlier.to === h.actor
+        }),
+      )
+      .filter((h) =>
+        h.kind
+          ? h.kind === 'transfer' && h.fromShiftId === s.id
+          : h.to &&
+            h.to !== h.actor &&
+            h.actor === s.userId &&
+            s.startedAt &&
+            h.at >= s.startedAt &&
+            (!s.endedAt || s.endedAt > h.at),
+      ).length,
+  }
 }
 export async function work(c: Ctx) {
   const { d, op, u, lead, p, body, version, db, a, q } = c
@@ -121,37 +167,7 @@ export async function work(c: Ctx) {
     d.rates.push(r)
     return r
   }
-  if (op === 'shifts')
-    return d.shifts
-      .filter((s) => lead || s.userId === user)
-      .map((s) => ({
-        ...s,
-        chatIds: d.chats.filter((ch) => ch.shiftId === s.id).map((ch) => ch.chatId),
-        bps: u.role === 'manager' && s.userId !== user ? undefined : rate(d, s.userId, s.startedAt || now()),
-        transfers: d.chats
-          .flatMap((x) =>
-            x.handovers.filter((h, i) => {
-              // Legacy rows are newest first. The next older recipient tells
-              // whether the actor really held the chat before this change.
-              const earlier = x.handovers[i + 1]
-              return !!h.kind || !earlier || earlier.to === h.actor
-            }),
-          )
-          .filter((h) =>
-            h.kind
-              ? h.kind === 'transfer' && h.fromShiftId === s.id
-              : h.to &&
-                h.to !== h.actor &&
-                h.actor === s.userId &&
-                s.startedAt &&
-                h.at >= s.startedAt &&
-                (!s.endedAt || s.endedAt > h.at),
-          ).length,
-        earningsMinor:
-          u.role === 'manager' && s.userId !== user
-            ? undefined
-            : d.ledger.filter((r) => r.shiftId === s.id).reduce((n, r) => n + (r.earningsMinor || 0), 0),
-      }))
+  if (op === 'shifts') return d.shifts.filter((s) => lead || s.userId === user).map((s) => shiftView(c, s))
   if (op === 'scheduleShift') {
     const b = body<D.ScheduleShiftInput>(),
       m = member(c, b.userId)
@@ -198,7 +214,7 @@ export async function work(c: Ctx) {
     const s = found(d.shifts.find((s) => s.id === p.shiftId && s.userId === user))
     match(s.version, version)
     check(s.state === 'open', 'Смена закрыта', 409)
-    return end(c, s)
+    return shiftView(c, end(c, s))
   }
   if (op === 'tasks')
     return d.tasks

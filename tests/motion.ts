@@ -221,8 +221,14 @@ try {
     const block = captured.find((e) => e.ms === 300)
     const checked = (list: Capture[]) =>
       ['home', 'back'].includes(stage) ? validateEntry(list, block!) : list
-    const events = checked(captured)
-    const observed = checked(right[stage])
+    // Navigation starts on the route commit, independently of data loading.
+    // Compare its own timing and transforms, then the full page sequence.
+    const isNav = (e: Capture) => e.node.split(' ').includes('navitem')
+    const navigation = (list: Capture[]) =>
+      list.filter(isNav).map(({ ms, delay, ease, pseudo, frames }) => ({ ms, delay, ease, pseudo, frames }))
+    assert.deepEqual(navigation(right[stage]), navigation(captured), stage + ' sidebar')
+    const events = checked(captured).filter((e) => !isNav(e))
+    const observed = checked(right[stage]).filter((e) => !isNav(e))
     const timing = (list: Capture[]) => list.map((e) => [e.ms, e.delay, e.ease])
     assert.deepEqual(timing(observed), timing(events), stage)
     events.forEach((e, i) => {
