@@ -1,0 +1,18 @@
+{
+  "onboarding": {
+    "sessions": 3,
+    "accounts": 3,
+    "agency": "Север",
+    "recovery": 8
+  },
+  "identity": {
+    "parallel": [
+      200,
+      409
+    ],
+    "replayedCode": 401,
+    "expired": 409,
+    "resetReplay": 409,
+    "wrongOrigin": 403
+  }
+}

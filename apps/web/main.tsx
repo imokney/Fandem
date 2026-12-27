@@ -1,3 +1,5 @@
+import { Entrance, SwitchOrg, channel } from './pilot'
+import { tenant } from './ui'
 import { useMotion, useMotionSettings, useNavHighlight, overlay } from './motion'
 import { clearDrafts } from './drafts'
 import { createRoot } from 'react-dom/client'
@@ -33,7 +35,7 @@ import './screens.css'
 import './mobile.css'
 import './motion.css'
 import './app.css'
-function Logo() {
+export function Logo() {
   return (
     <>
       <svg viewBox="0 0 32 32" width="30" height="30" fill="var(--a)">
@@ -89,6 +91,11 @@ function Root() {
       window.removeEventListener('session-end', reset)
     }
   }, [])
+  const env = useQuery({
+    queryKey: ['mode'],
+    queryFn: async () => (await (await fetch('/api/v1/environment')).json()).data.mode as string,
+    staleTime: Infinity,
+  })
   const {
     data: me,
     isPending,
@@ -97,9 +104,20 @@ function Root() {
     queryKey: ['session'],
     queryFn: async () => {
       try {
-        return await request<D.Viewer>('/me')
+        const current = await request<D.Viewer>('/me')
+        if (
+          tenant &&
+          (current.organization !== tenant || current.id !== cache.getQueryData<D.Viewer>(['session'])?.id)
+        ) {
+          window.dispatchEvent(new Event('session-end'))
+          return null
+        }
+        return current
       } catch (e) {
-        if (e instanceof ApiError && e.status === 401) return null
+        if (e instanceof ApiError && e.status === 401) {
+          if (tenant) window.dispatchEvent(new Event('session-end'))
+          return null
+        }
         throw e
       }
     },
@@ -117,13 +135,16 @@ function Root() {
     cache.setQueryData(['session'], viewer)
     nav('/')
   }
-  if (me) identify(me.id)
+  if (me) identify(me.id, me.organization, me.directory)
   return (
     <>
-      {isPending ? (
+      {isPending || env.isPending ? (
         <Empty>Загрузка…</Empty>
-      ) : error && !me ? (
+      ) : env.error || (error && !me) ? (
         <Empty reset={() => cache.invalidateQueries()}>Сервер недоступен</Empty>
+      ) : env.data !== 'local' &&
+        (!me || !me.accounts.length || ['/reset', '/invite'].includes(location.pathname)) ? (
+        <Entrance mode={env.data!} me={me} />
       ) : !me || !me.accounts.length ? (
         <div className="signin">
           <Card>
@@ -138,7 +159,7 @@ function Root() {
           </Card>
         </div>
       ) : (
-        <Workspace key={me.id} me={me} choose={choose} />
+        <Workspace key={tenant + me.id} me={me} choose={choose} />
       )}{' '}
       {message && (
         <div role="alert" id="toast" className="visible">
@@ -150,7 +171,7 @@ function Root() {
 }
 function Workspace({ me, choose }: { me: D.Viewer; choose: (s: string) => Promise<void> }) {
   const pref = useRead<D.PersonalView>('/me/preferences'),
-    [accountId, change] = useState(sessionStorage.getItem('account')),
+    [accountId, change] = useState(sessionStorage.getItem(tenant ? tenant + me.id + '.account' : 'account')),
     account = me.accounts.find((a) => a.id === accountId) || me.accounts[0]
   const [view, update] = useState<D.Config>(),
     [status, say] = useState('изменения сохраняются сразу')
@@ -296,7 +317,7 @@ function Workspace({ me, choose }: { me: D.Viewer; choose: (s: string) => Promis
     document.title = (cur?.label || 'Демо') + ' · Fandem'
     const page = document.querySelector('main')
     if (!page) return
-    const key = 'scroll.' + me.id + '.' + account.id + '.' + loc.key
+    const key = 'scroll.' + tenant + me.id + '.' + account.id + '.' + loc.key
     const pos = Number(sessionStorage.getItem(key))
     const restore = () => page.scrollTo(0, pos)
     const timer = window.setTimeout(restore, 130)
@@ -320,7 +341,7 @@ function Workspace({ me, choose }: { me: D.Viewer; choose: (s: string) => Promis
         const stored = await request<D.PersonalView>('/me/preferences', x.pending, x.version, 'PUT', x.key)
         x.version = stored.version
         x.pending = undefined
-        cache.setQueryData([me.id, '/me/preferences'], stored)
+        cache.setQueryData([me.id, '/me/preferences', tenant], stored)
       }
       say('сохранено')
     } catch (e) {
@@ -351,13 +372,13 @@ function Workspace({ me, choose }: { me: D.Viewer; choose: (s: string) => Promis
     panel('')
     menu(false)
     const period = ['home', 'stats', 'money', 'traffic'].includes(s)
-      ? sessionStorage.getItem('period.' + me.id + './' + s)
+      ? sessionStorage.getItem('period.' + tenant + me.id + './' + s)
       : null
     nav('/' + s + (period ? '?' + period : ''))
   }
   function switchAccount(id: string, path = 'home') {
     void cache.cancelQueries()
-    sessionStorage.setItem('account', id)
+    sessionStorage.setItem(tenant ? tenant + me.id + '.account' : 'account', id)
     change(id)
     go(path)
   }
@@ -390,8 +411,8 @@ function Workspace({ me, choose }: { me: D.Viewer; choose: (s: string) => Promis
   )
   const creator = (
     <>
-      <Avatar title={account.name} src={account.id === 'studio-a' ? 'creator' : 'a5'} />
-      <Unit sub="OnlyFans · демо">{account.name}</Unit>
+      <Avatar title={account.name} src={tenant ? undefined : account.id === 'studio-a' ? 'creator' : 'a5'} />
+      <Unit sub={tenant ? channel(account.channel) : 'OnlyFans · демо'}>{account.name}</Unit>
       <I k="ChevronDown" n={16} />
     </>
   )
@@ -455,9 +476,13 @@ function Workspace({ me, choose }: { me: D.Viewer; choose: (s: string) => Promis
         </div>
         <div className="navend">
           {navItem(ui.navigation.at(-1)!)}
-          <Btn cl="network" title="Состояние демо" on={() => panel('network')}>
+          <Btn
+            cl="network"
+            title={tenant ? 'Состояние источника' : 'Состояние демо'}
+            on={() => panel('network')}
+          >
             <i className={'dot ' + (off ? 'offline' : '')} />
-            <span>{off ? 'Нет связи' : 'Демо · локально'}</span>
+            <span>{tenant ? me.agency : off ? 'Нет связи' : 'Демо · локально'}</span>
           </Btn>
         </div>
       </aside>
@@ -486,15 +511,24 @@ function Workspace({ me, choose }: { me: D.Viewer; choose: (s: string) => Promis
             {v.alerts && notices.some((n) => !n.read) && <i className="new" />}
           </Btn>
           <span className="divider" />
-          <Btn cl="personbtn" title="Сменить роль" on={() => panel('profiles')}>
+          <Btn
+            cl="personbtn"
+            title={tenant ? 'Агентство и профиль' : 'Сменить роль'}
+            on={() => panel('profiles')}
+          >
             <Avatar title={me.name} uid={me.id} />
-            <Unit sub={label(role)}>{me.name}</Unit>
+            <Unit sub={tenant ? me.agency + ' · ' + label(role) : label(role)}>{me.name}</Unit>
             <I k="ChevronDown" n={16} />
           </Btn>
         </header>
         {off && (
           <button className="hint warning" onClick={() => panel('network')}>
-            {!online ? 'Обновления приостановлены' : 'Демоисточник отключён'} · {stamp(source?.lastSyncAt)}
+            {!online
+              ? 'Обновления приостановлены'
+              : tenant
+                ? channel(account.channel)
+                : 'Демоисточник отключён'}{' '}
+            · {stamp(source?.lastSyncAt)}
           </button>
         )}
         {status.startsWith('Ошибка') && <Btn on={flush}>{status} · Повторить</Btn>}
@@ -536,7 +570,9 @@ function Workspace({ me, choose }: { me: D.Viewer; choose: (s: string) => Promis
         <>
           <div className="shade free" onClick={() => panel('')} />
           <section role="dialog" className={'pop ' + popup}>
-            {popup === 'profiles' ? (
+            {popup === 'profiles' && tenant ? (
+              <SwitchOrg />
+            ) : popup === 'profiles' ? (
               <>
                 <h2 className="poptitle">Сменить роль</h2>
                 <Profiles choose={choose} />
@@ -555,7 +591,7 @@ function Workspace({ me, choose }: { me: D.Viewer; choose: (s: string) => Promis
               </>
             ) : (
               <>
-                <h2>Демоисточник</h2>
+                <h2>{tenant ? channel(account.channel) : 'Демоисточник'}</h2>
                 {account.name} · API {online ? 'онлайн' : 'нет связи'}
                 <p>
                   Канал · {source?.state} · {stamp(source?.lastSyncAt)} UTC

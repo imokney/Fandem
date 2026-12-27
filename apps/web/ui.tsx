@@ -173,7 +173,7 @@ export type AppState = {
 }
 export const Context = createContext<AppState>(null!)
 export const useApp = () => useContext(Context)
-export const api = '/api/v1'
+export let api = '/api/v1'
 export function warn(error: unknown) {
   window.dispatchEvent(
     new CustomEvent('warning', { detail: error instanceof Error ? error.message : String(error) }),
@@ -184,7 +184,12 @@ export const cache = new QueryClient({
   queryCache: new QueryCache({ onError: warn }),
 })
 export let actor = ''
-export function identify(value: string) {
+export let tenant = ''
+let users: { id: string; name: string }[] | undefined
+export function identify(value: string, org = '', directory?: typeof users) {
+  tenant = org || ''
+  users = directory
+  api = '/api/v1' + (tenant ? '/org/' + tenant : '')
   actor = value
 }
 export class ApiError extends Error {
@@ -201,11 +206,11 @@ export async function request<T>(
 ): Promise<T> {
   const write = body !== undefined,
     form = body instanceof FormData
-  const resp = await fetch(api + path, {
+  const resp = await fetch((path === '/me' || path === '/ready' ? '/api/v1' : api) + path, {
     signal,
     method: write ? method : 'GET',
     headers: {
-      ...(actor ? { 'X-FD-User': actor } : {}),
+      ...(actor && path !== '/me' ? { 'X-FD-User': actor } : {}),
       ...(write
         ? {
             'Idempotency-Key': key,
@@ -242,13 +247,13 @@ export async function request<T>(
 }
 export function useRead<T>(path: string, enabled = true) {
   return useQuery({
-    queryKey: [actor, path],
+    queryKey: [actor, path, tenant],
     queryFn: ({ signal }) => request<T>(path, undefined, undefined, undefined, undefined, signal),
     enabled,
   }).data
 }
 export const label = (role: string) => ui.roles.find((r) => r.id === role)?.label
-export const name = (uid?: string) => profiles.find((x) => x.id === uid)?.name || 'Без назначения'
+export const name = (uid?: string) => (users ?? profiles).find((x) => x.id === uid)?.name || 'Без назначения'
 export const money = (n: number, minimumFractionDigits = 0) =>
   (n < 0 ? '−' : '') +
   '$' +

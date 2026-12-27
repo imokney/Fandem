@@ -1,0 +1,65 @@
+.fd-entry {
+  display: flex;
+  width: 100%;
+  overflow: auto;
+  padding: 16px;
+  background: radial-gradient(ellipse at 50% 25%, var(--faint), transparent 75%), var(--bg);
+}
+.fd-entry > .card {
+  width: min(418px, 100%);
+  margin: auto;
+  padding: clamp(20px, 5vw, 36px);
+  box-shadow: 0 12px 50px #20235209;
+  flex-shrink: 0;
+}
+.fd-entry .brand {
+  margin-bottom: 26px;
+}
+.fd-entry form {
+  gap: 16px;
+}
+.fd-entry h1 {
+  font-size: 1.55rem;
+  margin-top: 5px;
+}
+.fd-entry :is(button, input, select) {
+  min-height: 42px;
+}
+.fd-entry code,
+.fd-codes code {
+  overflow-wrap: anywhere;
+  user-select: all;
+  color: var(--key);
+  background: var(--faint);
+  border-radius: 8px;
+  padding: 8px;
+}
+.fd-codes {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+  gap: 7px;
+}
+.fd-person {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  padding: 16px var(--p);
+  border-top: 1px solid var(--edge);
+}
+.fd-person .grow {
+  min-width: min(165px, 100%);
+}
+.fd-person small {
+  overflow-wrap: anywhere;
+}
+dialog details summary {
+  cursor: pointer;
+  color: var(--key);
+  font-weight: 600;
+}
+dialog input[type='checkbox'] {
+  accent-color: var(--a);
+  min-height: 18px;
+  width: 17px;
+}
