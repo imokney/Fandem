@@ -8,7 +8,7 @@ if (
   !['127.0.0.1', 'localhost'].includes(u.hostname) ||
   u.search ||
   u.hash ||
-  !u.pathname.startsWith('/fandem_test')
+  !/^\/fandem_test(_[a-z0-9]+)*$/.test(u.pathname)
 )
   throw Error('Local PostgreSQL test cluster required')
 const dir = resolve('.local/staging-native'),
@@ -22,6 +22,7 @@ const env: NodeJS.ProcessEnv = {
         ),
     ),
   ),
+  WEB_ROOT: process.env.WEB_ROOT || 'apps/web/dist',
   APP_MODE: 'staging',
   APP_ORIGIN: 'https://127.0.0.1:8443',
   TLS_PORT: '8443',

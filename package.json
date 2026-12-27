@@ -27,7 +27,7 @@
     "test:visual": "node tests/visual.ts",
     "pilot": "node ops/local-pilot.ts",
     "test:upgrade": "node tests/upgrade.ts",
-    "test:pilot": "node tests/pilot.ts",
+    "test:pilot": "node tests/environment.ts && node tests/pilot.ts",
     "test:restore": "node tests/restore.ts"
   },
   "devDependencies": {

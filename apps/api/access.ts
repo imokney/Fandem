@@ -212,6 +212,10 @@ export async function deliver(letter: Letter) {
     state = 'failed'
   }
   await pool.query('update invitations set delivery=$2 where id=$1', [letter.id, state])
+  await pool.query(
+    "insert into identity_audit(org_id,actor,action,outcome,request_id) select org_id,issuer,'delivery',$2,id from invitations where id=$1",
+    [letter.id, state],
+  )
   return state
 }
 export async function invite(

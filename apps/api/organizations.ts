@@ -1,3 +1,4 @@
+import spec from '../../packages/contracts/openapi.json' with { type: 'json' }
 import { capabilities } from '../../packages/domain/provider.ts'
 import { trainingFact } from './ledger.ts'
 import type { Tx } from '../../db/connection.ts'
@@ -29,6 +30,19 @@ export const restrictions = [
   'allocate',
   'setRate',
   'saveDraft',
+  'createRule',
+  'editRule',
+  'editPost',
+  'createPost',
+  'createCampaign',
+  'editCampaign',
+  'release',
+  'claim',
+  'editTask',
+  'saveNote',
+  'scheduleShift',
+  'startShift',
+  'auditCsv',
 ]
 type Input = Record<string, unknown>
 const array = (v: unknown) => {
@@ -241,7 +255,16 @@ export async function manage(db: Tx, s: Session, op: string, b: Input, send: (m:
     ).rows
     const mfa = (await db.query('select require_mfa from organizations where org_id=active_org()')).rows[0]
       .require_mfa
-    return { people, invites, rates, restrictions, mfa }
+    const roleActions = Object.fromEntries(
+      ['owner', 'manager', 'operator', 'model', 'content'].map((role) => [
+        role,
+        Object.values(spec.paths)
+          .flatMap((route) => Object.values(route))
+          .filter((op) => restrictions.includes(op.operationId) && op['x-roles'].includes(role))
+          .map((op) => op.operationId),
+      ]),
+    )
+    return { people, invites, rates, restrictions, roleActions, mfa }
   }
   if (op === 'securityAudit')
     return (
@@ -380,6 +403,8 @@ export async function manage(db: Tx, s: Session, op: string, b: Input, send: (m:
         )
     }
     if (changed || !b.active) {
+      await db.query('delete from challenges where org_id=active_org() and user_id=$1', [target])
+      await db.query('delete from requests where org_id=active_org() and user_id=$1', [target])
       await db.query('delete from login_sessions where org_id=active_org() and user_id=$1', [target])
       await db.query(
         'update invitations set revoked=now() where org_id=active_org() and issuer=$1 and revoked is null and redeemed is null',

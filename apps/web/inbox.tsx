@@ -596,7 +596,11 @@ function Conversation({
                   {!shift ? (
                     <Start />
                   ) : !c.shiftId ? (
-                    <Btn cl="primary" on={() => run(url + '/claim', {}, v)}>
+                    <Btn
+                      disabled={me.denied?.includes('claim')}
+                      cl="primary"
+                      on={() => run(url + '/claim', {}, v)}
+                    >
                       Взять чат
                     </Btn>
                   ) : (
@@ -608,7 +612,7 @@ function Conversation({
           ) : !shift ? (
             <Start />
           ) : !c.shiftId ? (
-            <Btn cl="primary" on={() => run(url + '/claim', {}, v)}>
+            <Btn disabled={me.denied?.includes('claim')} cl="primary" on={() => run(url + '/claim', {}, v)}>
               Взять чат
             </Btn>
           ) : !mine ? (
@@ -629,7 +633,7 @@ function Conversation({
                   id="message"
                   placeholder="Написать сообщение…"
                   value={value}
-                  disabled={!draft}
+                  disabled={!draft || me.denied?.includes('saveDraft')}
                   rows={2}
                   maxLength={4000}
                   onChange={(e) => change(e.target.value)}

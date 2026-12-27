@@ -11,7 +11,7 @@ try {
     if ((await db.query('select 1 from logins where bootstrap')).rowCount)
       throw Error('Владелец уже зарегистрирован')
     await db.query(
-      "update invitations set revoked=now() where purpose='founder' and expires<=now() and revoked is null",
+      "update invitations set revoked=now() where purpose='founder' and (expires<=now() or delivery='failed') and revoked is null",
     )
     if (
       (

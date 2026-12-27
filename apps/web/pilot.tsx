@@ -174,6 +174,14 @@ export function Entrance({ mode, me }: { mode: string; me?: Viewer | null }) {
     [response, update] = useState<Reply>({}),
     [notice, note] = useState(''),
     p = usePilot<Profile>('profile', !!me).data
+  if (me?.accounts.length && step === 'login' && !response.codes && !response.challenge)
+    return (
+      <div className="fd-entry">
+        <Btn cl="primary" on={leave}>
+          Перейти в агентство
+        </Btn>
+      </div>
+    )
   const op = response.codes
     ? 'codes'
     : response.challenge
@@ -212,7 +220,7 @@ export function Entrance({ mode, me }: { mode: string; me?: Viewer | null }) {
         challenge: response.challenge,
       })
       if (r.codes || r.challenge) {
-        history.replaceState(null, '', '/')
+        history.replaceState({ auth: true }, '', '/welcome')
         update(r)
       } else if (op === 'forgot' || op === 'reset') {
         history.replaceState(null, '', '/')
@@ -463,6 +471,7 @@ type Team = {
   mfa: boolean
   rates: { account: string; payload: Rate }[]
   restrictions: string[]
+  roleActions: Record<string, string[]>
 }
 const actions: Record<string, string> = {
   send: 'Отправка сообщений',
@@ -483,12 +492,30 @@ const actions: Record<string, string> = {
   allocate: 'Распределение сумм',
   setRate: 'Изменение ставок',
   saveDraft: 'Сохранение черновика',
+  createRule: 'Создание правил',
+  editRule: 'Изменение правил',
+  editPost: 'Изменение публикаций',
+  createPost: 'Создание публикаций',
+  createCampaign: 'Создание рассылок',
+  editCampaign: 'Изменение рассылок',
+  release: 'Возврат чата в очередь',
+  claim: 'Взятие чата',
+  editTask: 'Изменение задач',
+  saveNote: 'Заметки подписчика',
+  scheduleShift: 'Планирование смен',
+  startShift: 'Открытие смены',
+  auditCsv: 'Выгрузка журнала',
 }
 export function PilotTeam() {
   const { me, account, a, run } = useApp(),
     { data: t, refetch } = usePilot<Team>('team'),
-    [edit, pick] = useState<Person | 'invite'>(),
+    [edit, changePerson] = useState<Person | 'invite'>(),
+    [selectedRole, selectRole] = useState('operator'),
     [rate, set] = useState<Person>()
+  function pick(person?: Person | 'invite') {
+    selectRole(person && person !== 'invite' ? person.role : 'operator')
+    changePerson(person)
+  }
   const current = edit === 'invite' ? undefined : edit,
     models = (ids: string[]) =>
       me.accounts
@@ -513,7 +540,7 @@ export function PilotTeam() {
         title="Сотрудники"
         action={
           <Btn on={() => save('mfaPolicy', { required: !t.mfa })}>
-            {t.mfa ? 'MFA для всех' : 'MFA для руководителей'}
+            {t.mfa ? 'Отключить обязательный MFA для команды' : 'Обязать всех использовать MFA'}
           </Btn>
         }
       >
@@ -578,7 +605,7 @@ export function PilotTeam() {
         >
           {!current && <Field title="Электронная почта" k="email" type="email" />}
           <Field title="Роль">
-            <select name="role" defaultValue={current?.role || 'operator'}>
+            <select name="role" value={selectedRole} onChange={(e) => selectRole(e.currentTarget.value)}>
               {ui.roles.map((r) => (
                 <option key={r.id} value={r.id}>
                   {r.label}
@@ -588,30 +615,53 @@ export function PilotTeam() {
           </Field>
           <h3>Доступные аккаунты</h3>
           {current && (
-            <Unit sub={current.denied.map((k) => actions[k]).join(', ') || 'Разрешены все действия роли'}>
+            <Unit
+              sub={
+                current.denied.length
+                  ? 'Ограничения · ' + current.denied.map((k) => actions[k]).join(', ')
+                  : 'Разрешены все действия роли'
+              }
+            >
               {label(current.role)} · {current.chats} активных чатов
             </Unit>
           )}
-          {me.accounts.map((x) => (
-            <label key={x.id} className="row">
-              <input
-                type="checkbox"
-                name="accounts"
-                value={x.id}
-                defaultChecked={current ? current.accounts.includes(x.id) : x.id === account.id}
-              />
-              {x.name} · {channel(x.channel)}
-            </label>
-          ))}
-          <details>
-            <summary>Ограничить действия роли</summary>
-            {t.restrictions.map((r) => (
-              <label className="row" key={r}>
-                <input type="checkbox" name="denied" value={r} defaultChecked={current?.denied.includes(r)} />
-                {actions[r]}
+          <small>
+            {ui.navigation
+              .filter((n) => ui.roles.find((r) => r.id === selectedRole)?.sections.includes(n.id))
+              .map((n) => n.label)
+              .join(' · ')}
+          </small>
+          {selectedRole === 'owner' ? (
+            <p>Владельцу доступны все аккаунты.</p>
+          ) : (
+            me.accounts.map((x) => (
+              <label key={x.id} className="row">
+                <input
+                  type="checkbox"
+                  name="accounts"
+                  value={x.id}
+                  defaultChecked={current ? current.accounts.includes(x.id) : x.id === account.id}
+                />
+                {x.name} · {channel(x.channel)}
               </label>
-            ))}
-          </details>
+            ))
+          )}
+          {selectedRole !== 'owner' && (
+            <details>
+              <summary>Ограничить действия роли</summary>
+              {(t.roleActions?.[selectedRole] ?? t.restrictions).map((r) => (
+                <label className="row" key={r}>
+                  <input
+                    type="checkbox"
+                    name="denied"
+                    value={r}
+                    defaultChecked={current?.denied.includes(r)}
+                  />
+                  {actions[r]}
+                </label>
+              ))}
+            </details>
+          )}
           {current ? (
             <>
               <label className="row">

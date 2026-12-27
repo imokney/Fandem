@@ -28,6 +28,7 @@ import {
 } from './ui'
 export function Start() {
   const { run, a, me, account } = useApp()
+  if (me.denied?.includes('startShift')) return <small>Нет права открывать смену</small>
   if (me.organization && account.channel !== 'training')
     return <small>Чаты недоступны без канала переписки</small>
   return (
@@ -644,16 +645,18 @@ export function Accounts() {
   )
 }
 export function Audit() {
-  const { a, people } = useApp(),
+  const { a, people, me } = useApp(),
     [filters, set] = useState(''),
     url = a + '/audit',
     rows = useRead<D.AuditEvent[]>(url + filters) || []
   return (
     <>
       <Head title="Журнал">
-        <a className="minor" href={api + url + '/export' + filters}>
-          Экспорт CSV
-        </a>
+        {!me.denied?.includes('auditCsv') && (
+          <a className="minor" href={api + url + '/export' + filters}>
+            Экспорт CSV
+          </a>
+        )}
       </Head>
       <Card>
         <form

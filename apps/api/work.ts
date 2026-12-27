@@ -290,7 +290,17 @@ export async function work(c: Ctx) {
         (!q.filter || q.filter === r.action) &&
         (!q.object || q.object === r.objectId) &&
         (u.role === 'owner' ||
-          !['allocate', 'commitCsv', 'previewCsv', 'setRate', 'attribute'].includes(r.action)),
+          ![
+            'allocate',
+            'commitCsv',
+            'previewCsv',
+            'setRate',
+            'attribute',
+            'training.sale',
+            'training.refund',
+            'manual.sale',
+            'manual.refund',
+          ].includes(r.action)),
     )
     return op === 'audit'
       ? rows

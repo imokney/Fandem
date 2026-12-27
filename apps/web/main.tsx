@@ -121,7 +121,7 @@ function Root() {
         throw e
       }
     },
-    refetchInterval: 5000,
+    refetchInterval: () => (location.pathname === '/welcome' ? false : 5000),
   })
   async function choose(profileId: string) {
     await cache.cancelQueries()
@@ -143,7 +143,10 @@ function Root() {
       ) : env.error || (error && !me) ? (
         <Empty reset={() => cache.invalidateQueries()}>Сервер недоступен</Empty>
       ) : env.data !== 'local' &&
-        (!me || !me.accounts.length || ['/reset', '/invite'].includes(location.pathname)) ? (
+        (!me ||
+          !me.accounts.length ||
+          ['/reset', '/invite'].includes(location.pathname) ||
+          (location.pathname === '/welcome' && !!history.state?.auth)) ? (
         <Entrance mode={env.data!} me={me} />
       ) : !me || !me.accounts.length ? (
         <div className="signin">
