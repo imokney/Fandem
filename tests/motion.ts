@@ -442,6 +442,17 @@ try {
   await wait(app, 580)
   await expect(app.locator('html')).not.toHaveAttribute('data-theme', beforeRapid!)
   await expect(app.locator('.fd-theme,.fd-ghost,[inert]')).toHaveCount(0)
+  // Change the OS preference during a real chart animation with the drawer closed.
+  await app.goto(origin + '/home?days=7')
+  await app.waitForFunction(() =>
+    document.getAnimations().some((a) => a.effect?.getTiming().duration === 870),
+  )
+  await app.emulateMedia({ reducedMotion: 'reduce' })
+  await expect(app.locator('html')).toHaveAttribute('data-motion', 'off')
+  await expect.poll(() => app.evaluate(() => document.getAnimations().length)).toBe(0)
+  await expect(app.locator('.fd-ghost,.fd-check')).toHaveCount(0)
+  await app.emulateMedia({ reducedMotion: 'no-preference' })
+  await expect(app.locator('html')).toHaveAttribute('data-motion', 'smooth')
   await app.evaluate(() => {
     Object.defineProperty(document, 'startViewTransition', { value: undefined })
     Object.defineProperty(Element.prototype, 'animate', { value: undefined })

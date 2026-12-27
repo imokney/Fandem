@@ -63,7 +63,7 @@ try {
     pgRun('pg_restore', ['-l', file])
     await cp(root, join(dir, 'media'), { recursive: true })
     const manifest = {
-      build: process.env.BUILD_ID || '0.1.0',
+      build: process.env.BUILD_ID || JSON.parse(await readFile('package.json', 'utf8')).version,
       database: url.pathname,
       metrics: await metrics(),
       hashes: await hashes(),
