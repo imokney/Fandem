@@ -1,0 +1,110 @@
+name: fandem-${APP_MODE:-staging}
+x-service: &service
+  restart: unless-stopped
+  user: '${PILOT_UID:-1000}:${PILOT_GID:-1000}'
+  security_opt: [no-new-privileges:true]
+  logging:
+    driver: json-file
+    options: { max-size: '10m', max-file: '3' }
+  pids_limit: 192
+  cpus: 2
+  mem_limit: 1024m
+x-env: &env
+  APP_MODE: ${APP_MODE:-staging}
+  IN_CONTAINER: '1'
+  PORT: '4173'
+  APP_ORIGIN: ${APP_ORIGIN:-https://127.0.0.1:8443}
+  BUILD_ID: ${BUILD_ID:-local}
+  DATABASE_URL_FILE: /run/fd/url
+  MFA_KEY_FILE: /run/fd/mfa
+  MEDIA_ROOT: /data/${APP_MODE:-staging}/media
+  MAIL_DIR: ${MAIL_DIR-/data/staging/mail}
+  METRICS_DIR: /data/metrics
+  TRUSTED_PROXY: '172.16.0.0/12'
+services:
+  db:
+    <<: *service
+    image: postgres:17-bookworm
+    mem_limit: 1536m
+    environment:
+      POSTGRES_DB: fandem_${APP_MODE:-staging}
+      POSTGRES_USER: fandem_admin
+      POSTGRES_PASSWORD_FILE: /run/fd/admin
+      POSTGRES_INITDB_ARGS: --auth-host=scram-sha-256
+    volumes:
+      - ${PILOT_DIR:-./.local/staging}/postgres:/var/lib/postgresql/data
+      - ${PILOT_DIR:-./.local/staging}/keys/admin:/run/fd/admin:ro
+      - ${PILOT_DIR:-./.local/staging}/keys/db:/run/fd/app-password:ro
+      - ./ops/create-db.sh:/docker-entrypoint-initdb.d/fd.sh:ro
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -h 127.0.0.1 -U fandem_admin -d $$POSTGRES_DB']
+      interval: 5s
+      timeout: 4s
+      retries: 20
+  app:
+    <<: *service
+    image: fandem-api:${BUILD_ID:-local}
+    build:
+      context: .
+      dockerfile: Dockerfile.pilot
+      target: runtime
+      args: { BUILD_ID: '${BUILD_ID:-local}' }
+    depends_on:
+      db: { condition: service_healthy }
+    environment: *env
+    env_file:
+      - path: ${PILOT_DIR:-./.local/staging}/transport.env
+        required: false
+    volumes:
+      - ${PILOT_DIR:-./.local/staging}/keys/mfa:/run/fd/mfa:ro
+      - ${PILOT_DIR:-./.local/staging}/keys/url:/run/fd/url:ro
+      - ${PILOT_DIR:-./.local/staging}/media:/data/${APP_MODE:-staging}/media
+      - ${PILOT_DIR:-./.local/staging}/metrics:/data/metrics
+      - ${PILOT_DIR:-./.local/staging}/mail:/data/staging/mail
+    healthcheck:
+      test: ['CMD', 'node', 'ops/ready.mjs']
+      interval: 5s
+      timeout: 5s
+      retries: 16
+  https:
+    <<: *service
+    image: fandem-api:${BUILD_ID:-local}
+    depends_on:
+      app: { condition: service_healthy }
+    command: ['node', 'ops/gateway.ts']
+    mem_limit: 256m
+    ports:
+      - '127.0.0.1:${PILOT_PORT:-8443}:8443'
+    environment:
+      APP_ORIGIN: ${APP_ORIGIN:-https://127.0.0.1:8443}
+      TLS_CERT: /run/fd/tls.pem
+      TLS_KEY: /run/fd/tls.key
+      IN_CONTAINER: '1'
+      API_HOST: app
+    volumes:
+      - ${PILOT_DIR:-./.local/staging}/keys/tls.pem:/run/fd/tls.pem:ro
+      - ${PILOT_DIR:-./.local/staging}/keys/tls.key:/run/fd/tls.key:ro
+  maintenance:
+    <<: *service
+    image: fandem-ops:${BUILD_ID:-local}
+    build:
+      context: .
+      dockerfile: Dockerfile.pilot
+      target: tools
+    depends_on:
+      app: { condition: service_healthy }
+    environment:
+      <<: *env
+      API_HOST: app
+      BACKUP_DIR: /copies
+      BACKUP_KEY_FILE: /run/fd/backup
+    env_file:
+      - path: ${PILOT_DIR:-./.local/staging}/storage.env
+        required: false
+    volumes:
+      - ${PILOT_DIR:-./.local/staging}/keys/mfa:/run/fd/mfa:ro
+      - ${PILOT_DIR:-./.local/staging}/keys/url:/run/fd/url:ro
+      - ${PILOT_DIR:-./.local/staging}/keys/backup:/run/fd/backup:ro
+      - ${PILOT_DIR:-./.local/staging}/media:/data/${APP_MODE:-staging}/media:ro
+      - ${PILOT_DIR:-./.local/staging}/metrics:/data/metrics
+      - ${PILOT_DIR:-./.local/staging}/copies:/copies

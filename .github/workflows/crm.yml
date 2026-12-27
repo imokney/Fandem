@@ -29,6 +29,7 @@ jobs:
     steps:
       - uses: actions/checkout@v6
         with:
+          fetch-depth: 0
           persist-credentials: false
       - uses: actions/setup-node@v6
         with:
@@ -53,6 +54,9 @@ jobs:
           PG_BIN="$(pg_config --bindir)"
           if [ -x /usr/lib/postgresql/17/bin/pg_dump ]; then PG_BIN=/usr/lib/postgresql/17/bin; fi
           PATH="$PG_BIN:$PATH" npm run test:restore
+          PATH="$PG_BIN:$PATH" npm run test:upgrade
+          PATH="$PG_BIN:$PATH" npm run test:pilot
+      - run: node spec/Fandem-MVP/tools/check-results.mjs evidence/results.json
       - run: npm run test:visual
       - run: node tests/controls.ts
       - run: node ops/contact-sheets.mjs
@@ -66,6 +70,8 @@ jobs:
             evidence/route/
             evidence/revision/
             evidence/perf.json
+            .local/pilot-results.json
+            .local/upgrade.json
             test-results/*/*.png
           retention-days: 7
   compose:
@@ -83,3 +89,5 @@ jobs:
         run: docker compose logs app
       - if: always()
         run: docker compose down
+      - name: Private pilot HTTPS, backup, database outage and rejected release
+        run: bash ops/compose-test.sh

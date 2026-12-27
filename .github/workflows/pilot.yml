@@ -1,0 +1,55 @@
+name: Private pilot delivery
+on:
+  workflow_run:
+    workflows: [Fandem CRM]
+    branches: [main]
+    types: [completed]
+  workflow_dispatch:
+    inputs:
+      confirm:
+        description: Type DEPLOY PRODUCTION to request protected deployment
+        required: true
+        type: string
+permissions:
+  contents: read
+  actions: read
+concurrency: private-pilot-release
+jobs:
+  staging:
+    if: github.event_name == 'workflow_run' && github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push' && github.event.workflow_run.head_repository.full_name == github.repository && vars.FANDEM_STAGING_ENABLED == 'true'
+    runs-on: [self-hosted, linux, fandem-staging]
+    environment: staging
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: ${{ github.event.workflow_run.head_sha }}
+          persist-credentials: false
+      - name: Apply accepted revision on the dedicated runner
+        env:
+          BUILD_ID: ${{ github.event.workflow_run.head_sha }}
+        run: |
+          set -a
+          source /etc/fandem/staging.env
+          set +a
+          test "$APP_MODE" = staging
+          bash ops/rollout.sh
+  production:
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && inputs.confirm == 'DEPLOY PRODUCTION' && vars.FANDEM_PRODUCTION_ENABLED == 'true'
+    runs-on: [self-hosted, linux, fandem-production]
+    environment: production
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: Require a successful CI run for this exact revision
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api "repos/$GITHUB_REPOSITORY/actions/workflows/crm.yml/runs?branch=main&event=push&head_sha=$GITHUB_SHA" --jq '.workflow_runs[0].conclusion' | grep -Fx success
+      - name: Deploy reviewed revision
+        run: |
+          set -a
+          source /etc/fandem/production.env
+          set +a
+          test "$APP_MODE" = production
+          BUILD_ID="$GITHUB_SHA" bash ops/rollout.sh
