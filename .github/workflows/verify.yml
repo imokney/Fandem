@@ -11,7 +11,7 @@ on:
       - 'README.md'
       - 'AGENTS.md'
   pull_request:
-    branches: [main]
+    branches: [main, fix/0.1.1-shift-motion, feature/0.2-team-pilot]
   workflow_dispatch:
 
 permissions:

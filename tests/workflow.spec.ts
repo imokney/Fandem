@@ -561,6 +561,7 @@ test('Итоги смены · покупка, отмена закрытия и 
   await expect(result.locator('.shift-stats dd')).toHaveText(['0', '1', '0', /.+/])
   await expect(result).toContainText('10%')
   await click(p, 'Готово')
+  await expect(button(p, 'Начать смену')).toBeFocused()
   await p.reload()
   await p.emulateMedia({ reducedMotion: 'reduce' })
   await click(p, 'Итоги')
@@ -571,6 +572,23 @@ test('Итоги смены · покупка, отмена закрытия и 
   expect(await result.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(true)
   await p.keyboard.press('Escape')
   await expect(result).toHaveCount(0)
+  await expect(button(p, 'Итоги')).toBeFocused()
+  await p.setViewportSize({ width: 1440, height: 900 })
+  await nav(p, 'Обзор')
+  await click(p, 'Настроить интерфейс')
+  await p.locator('.sheetbody>.tabs').getByText('Обзор', { exact: true }).click()
+  await p.locator('dialog').getByRole('switch', { name: 'Мои начисления' }).click()
+  await click(p, 'Готово')
+  await p.getByLabel('Период', { exact: true }).selectOption('30')
+  const home = p.url()
+  await p.locator('.metric').filter({ hasText: 'Мои начисления' }).click()
+  await expect(p).toHaveURL(/shifts\?from=\d+-\d+-\d+&to=\d+-\d+-\d+&tab=earnings/)
+  await expect(p.getByText('Итого $2,5', { exact: true })).toBeVisible()
+  await p.reload()
+  await expect(p.locator('.tabs .chosen')).toHaveText('Начисления')
+  await expect(p.getByText('Итого $2,5', { exact: true })).toBeVisible()
+  await p.goBack()
+  await expect(p).toHaveURL(home)
   await p.context().close()
 })
 
@@ -608,7 +626,7 @@ test('Меню оператора · подсветка без смены, пр�
     release = resolve
   })
   await page.route('**/overview*', async (route) => {
-    await gate
+    await Promise.all([gate, new Promise((r) => setTimeout(r, 600))])
     await route.continue()
   })
   const select = async (title: string) => {

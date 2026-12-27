@@ -58,11 +58,12 @@ export function ShiftResult({ shift, close }: { shift: Shift; close: () => void 
   const { summary, startedAt, endedAt, earningsMinor } = shift
   if (!summary || !startedAt || !endedAt || earningsMinor === undefined) return null
   const { commissionBps, netMinor, salesCount, salesMinor, refundsMinor } = summary
-  const date = new Date(startedAt).toLocaleDateString('ru-RU', {
-    day: 'numeric',
-    month: 'long',
-    timeZone: 'UTC',
-  })
+  const date = (value: string) =>
+    new Date(value).toLocaleDateString('ru-RU', {
+      day: 'numeric',
+      month: 'long',
+      timeZone: 'UTC',
+    })
   const stats = [
     ['MessagesSquare', 'Сообщения', shift.sentCount],
     ['ShoppingBag', 'Продажи', salesCount],
@@ -84,7 +85,9 @@ export function ShiftResult({ shift, close }: { shift: Shift; close: () => void 
           <Cup />
           <h3>Смена завершена!</h3>
           <p>
-            {name(shift.userId)} · {date} · {startedAt.slice(11, 16)}–{endedAt.slice(11, 16)} UTC
+            {name(shift.userId)} · {date(startedAt)} · {startedAt.slice(11, 16)}–
+            {startedAt.slice(0, 10) !== endedAt.slice(0, 10) && date(endedAt) + ' '}
+            {endedAt.slice(11, 16)} UTC
           </p>
         </div>
         <dl className="shift-money">

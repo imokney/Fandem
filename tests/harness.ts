@@ -11,8 +11,15 @@ export const url = new URL(process.env.TEST_DATABASE_URL || 'invalid')
 if (process.env.FD_SHOW) url.pathname += '_showcase'
 assert.match(url.pathname, /^\/fandem_test(_[a-z0-9]+)*$/)
 assert.ok(['127.0.0.1', 'localhost'].includes(url.hostname))
-assert.notEqual(url.pathname, process.env.DATABASE_URL && new URL(process.env.DATABASE_URL).pathname)
-const port = process.env.FD_SHOW ? '4275' : '4274'
+if (process.env.DATABASE_URL) {
+  const running = new URL(process.env.DATABASE_URL)
+  assert.notEqual(url.pathname, decodeURIComponent(running.pathname), 'Рабочая база защищена')
+}
+// Never let connection parameters redirect the guarded test URL to another database.
+assert.equal(url.search, '')
+assert.equal(url.hash, '')
+const port = process.env.FD_TEST_PORT || (process.env.FD_SHOW ? '4275' : '4274')
+assert.match(port,/^42\d\d$/)
 export const origin = 'http://127.0.0.1:' + port,
   base = origin + '/api/v1',
   A = '/accounts/studio-a',

@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "Fandem · локальная CRM",
-    "version": "0.1.0",
+    "version": "0.1.1",
     "description": "Базовые маршруты и типы команд. Границы проекций уточняются в 03 и 07."
   },
   "servers": [
@@ -11533,6 +11533,31 @@
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/Metric"
+            }
+          },
+          "earningsByShift": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "shiftId": {
+                  "type": "string"
+                },
+                "startedAt": {
+                  "type": "string"
+                },
+                "bps": {
+                  "type": "integer"
+                },
+                "earningsMinor": {
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "earningsMinor"
+              ],
+              "additionalProperties": false,
+              "description": "Own posted earnings by event date. Missing shiftId means explicitly unlinked. Multiple rates omit bps."
             }
           },
           "previous": {

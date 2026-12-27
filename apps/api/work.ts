@@ -60,8 +60,8 @@ function shiftView({ d, u }: Ctx, s: D.Shift): D.Shift {
   const rows = allowed ? d.ledger.filter((r) => r.shiftId === s.id && r.userId === s.userId) : []
   const amounts = totals(rows)
   let summary: D.Shift['summary']
+  const rates = new Set(rows.filter((r) => r.kind === 'sale').map((r) => r.bps))
   if (own && s.state === 'closed') {
-    const rates = new Set(rows.filter((r) => r.kind === 'sale').map((r) => r.bps))
     summary = {
       salesMinor: amounts.salesMinor,
       refundsMinor: amounts.refundsMinor,
@@ -74,7 +74,13 @@ function shiftView({ d, u }: Ctx, s: D.Shift): D.Shift {
     ...s,
     summary,
     chatIds: d.chats.filter((ch) => ch.shiftId === s.id).map((ch) => ch.chatId),
-    bps: allowed ? rate(d, s.userId, s.startedAt || now()) : undefined,
+    bps: rates.size
+      ? rates.size === 1
+        ? [...rates][0]
+        : undefined
+      : allowed
+        ? rate(d, s.userId, s.startedAt || now())
+        : undefined,
     earningsMinor: allowed ? amounts.earnings : undefined,
     transfers: d.chats
       .flatMap((x) =>

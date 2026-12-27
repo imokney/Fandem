@@ -1,6 +1,7 @@
 import fs from 'node:fs'
 const root = 'packages/contracts/'
 const spec = JSON.parse(fs.readFileSync('spec/Fandem-MVP/contracts/openapi.json'))
+spec.info.version = JSON.parse(fs.readFileSync('package.json')).version
 const s = spec.components.schemas
 const str = { type: 'string' },
   num = { type: 'integer' },
@@ -9,6 +10,14 @@ const str = { type: 'string' },
   ref = (name) => ({ $ref: '#/components/schemas/' + name })
 const extra = {
   Summary: {
+    earningsByShift: list({
+      type: 'object',
+      properties: { shiftId: str, startedAt: str, bps: num, earningsMinor: num },
+      required: ['earningsMinor'],
+      additionalProperties: false,
+      description:
+        'Own posted earnings by event date. Missing shiftId means explicitly unlinked. Multiple rates omit bps.',
+    }),
     previous: num,
     baseline: list(num),
     target: num,
