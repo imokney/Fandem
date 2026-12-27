@@ -1,0 +1,91 @@
+{
+  "onboarding": {
+    "sessions": 3,
+    "accounts": 3,
+    "agency": "Север",
+    "recovery": 8
+  },
+  "shift": {
+    "claim": [
+      200,
+      412
+    ],
+    "draftWrites": 1,
+    "visibleOtherDraft": false,
+    "receipts": 1,
+    "net": 3000,
+    "earnings": 300,
+    "duplicates": 2
+  },
+  "identity": {
+    "parallel": [
+      200,
+      409
+    ],
+    "replayedCode": 401,
+    "expired": 409,
+    "resetReplay": 409,
+    "wrongOrigin": 403
+  },
+  "publication": {
+    "files": 11,
+    "previous": "cancelled",
+    "state": "published"
+  },
+  "isolation": {
+    "agencies": 2,
+    "localIds": [
+      "model-1",
+      "c01",
+      "file",
+      "task key"
+    ],
+    "membership": [
+      "operator",
+      "content"
+    ],
+    "otherAgencyWrite": true
+  },
+  "load": {
+    "cpu": "AMD Ryzen 5 3500X 6-Core Processor             ",
+    "logical": 6,
+    "ramGiB": 32,
+    "users": 10,
+    "agencies": 2,
+    "operations": 150,
+    "ms": 376,
+    "p50": 17,
+    "p95": 32,
+    "errors": 0
+  },
+  "backup": {
+    "backup": true,
+    "bytes": 105773,
+    "files": 13,
+    "ms": 338
+  },
+  "monitoring": {
+    "faults": [
+      "database",
+      "backup-age",
+      "backup-failed"
+    ],
+    "recovered": [],
+    "received": true
+  },
+  "restore": {
+    "restored": true,
+    "permissions": true,
+    "bytes": 105773,
+    "files": 13,
+    "ms": 311,
+    "stats": {
+      "schema": 2,
+      "effects": "1",
+      "total": "3250",
+      "receipts": "1",
+      "sessions": "0",
+      "jobs": "0"
+    }
+  }
+}

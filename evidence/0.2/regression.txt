@@ -1,0 +1,95 @@
+Node 24.22.3 · PostgreSQL 17 · Windows · Chrome 159.0.8154.113
+c394269b655ce07b802f82d04879b43c0a446d45
+Локальный исходный коммит 8c9f253, совпадение дерева Git с c394269.
+node spec/Fandem-MVP/tools/verify.mjs
+SHA-256 · 98 файлов
+Эталон совпал. 17 страниц, 31 снимок, 5 ролей, 6 профилей. 68 ссылок, 86 операций, 41 критерий.
+ℹ pass 12
+ℹ fail 0
+ci --no-audit --no-fund --prefer-offline
+run typecheck
+run lint
+run build
+✔ FD-T30 строгая дата, валюта, знак, тип и родитель (5.4714ms)
+✔ FD-T32 остаток, округление и порядок родителей (1.3848ms)
+✔ FD-T33 формулы остаются текстом, отрицательные центы остаются числами (0.2254ms)
+ℹ pass 6
+ℹ fail 0
+run test:integration
+✔ FD-T01 FD-T02 запуск, повторная миграция, сессия и выход (4665.4943ms)
+✔ FD-T06–08 персональные конфигурации, конфликт и восстановление (3010.5318ms)
+✔ FD-T03,04,10–14,17,18,19,20,21 общая смена (2814.3844ms)
+✔ FD-T15 потеря ответа, рестарт, receipt (3350.9165ms)
+✔ FD-T16 отзыв доступа до принятия команды (2702.2628ms)
+✔ FD-T22–24 медиатека, состав, цена, отмена и покупка (3983.5543ms)
+✔ FD-T25–28 редакции, задания, аудитория, правила (10221.3334ms)
+✔ FD-T29–35 CSV, сверка, распределение, возврат, трафик (2234.4337ms)
+gap recovery ms 215
+✔ FD-T14 и T15 остановка между сохранением снимка и проекцией (3880.2496ms)
+✔ FD-T28 в 14 минут нет напоминания, в 15 ровно одно на событие (8122.8125ms)
+✔ FD-T08,39 недоступность и восстановление тестовой базы (2229.699ms)
+✔ FD-T17,39 повреждённый снимок сохраняется для восстановления (4716.0544ms)
+ℹ pass 13
+ℹ fail 0
+run test:e2e
+ok 1 tests\workflow.spec.ts:32:1 › FD-T05,06,07,09,37 роли, клавиатура и маршруты (11.6s)
+owner route: A → B → A, dates persisted, one demo post published, transfer in audit, Sasha dark on re-entry
+ok 2 tests\workflow.spec.ts:82:1 › FD-T11–13,23,39,41 три браузера и смена (1.6m)
+ok 3 tests\workflow.spec.ts:310:1 › FD-T06,07,08,09 конфигурации и две вкладки (22.4s)
+ok 4 tests\workflow.spec.ts:379:1 › FD-T16 отзыв доступа очищает открытый чат и историю переходов (3.8s)
+ok 5 tests\workflow.spec.ts:396:1 › FD-T17–21,37 потеря связи, поиск, связанная задача, шаблоны и аудит (10.7s)
+ok 6 tests\workflow.spec.ts:483:1 › FD-T22,27,28,34,37 загрузка, копия рассылки, тест правила и трафик (7.9s)
+ok 7 tests\workflow.spec.ts:538:1 › Итоги смены · покупка, отмена закрытия и повторный просмотр на телефоне (3.8s)
+ok 8 tests\workflow.spec.ts:595:1 › Меню оператора · подсветка без смены, при задержке страницы и смене направления (3.4s)
+8 passed (2.6m)
+run test:revision
+PASS 30 previews and source replay
+PASS Mia projection
+PASS shift ownership and boundaries
+PASS album review invalidation
+PASS 3 concurrent clients
+PASS independent database writes
+PASS dispatch and sync benchmark
+PASS typing and delayed responses
+PASS save A in flight, identical B, switch and duplicate click
+PASS two tabs, failed save and unknown HTTP result
+PASS reader position and incoming messages
+PASS 30 previews and source replay
+run test:motion
+home 410,210,300,300,300,300,300,300,300,300,870,620,240,910,910,910,910,320,585,585,585,585 / 410,210,300,300,300,300,300,300,300,300,870,620,240,910,910,910,910,320,585,585,585,585
+inbox 248,248,248,308,308,308,308,235 / 235,248,248,248,308,308,308,308
+modal 185,225
+popover 135,136,175
+node tests/shift-motion.ts
+run test:visual
+overflow []
+Geometry 36 []
+run test:restore
+} 145 files
+} 145 files. Sessions invalidated.
+FD-T38 PASS: original intact, restored source, file, assignment, preference, ledger, sessions and effects checked
+node tests/controls.ts
+mark 0 restricted routes redirected to /home
+320 720 task assigned, focus returned, analytics → sale → register, themes OK
+390 844 task assigned, focus returned, analytics → sale → register, themes OK
+768 1024 task assigned, focus returned, analytics → sale → register, themes OK
+1366 768 task assigned, focus returned, analytics → sale → register, themes OK
+1440 900 task assigned, focus returned, analytics → sale → register, themes OK
+1920 1080 task assigned, focus returned, analytics → sale → register, themes OK
+nika 1 restricted routes redirected to /home
+sasha 9 restricted routes redirected to /home
+lera 9 restricted routes redirected to /home
+ira 10 restricted routes redirected to /home
+mia 10 restricted routes redirected to /home
+FD-T09,33,36,37 OK
+node spec/Fandem-MVP/tools/check-results.mjs evidence/results.json
+Заполнено 41 из 41. Файлы найдены. Проверьте содержание доказательств отдельно.
+run test:upgrade
+PASS acceptance upgrade, repeat, rollback bd0b1e53a9f454cf13a98ddb2c10dbd913db85413d47d3cff4a708611246345d
+PASS showcase upgrade, repeat, rollback a3cddf5a24ae53c95c22ec1a0489d979dc442d8724a8ea35e0ef768bb5307525
+run test:pilot
+PASS enrollment, HTTPS, MFA, agency, models and two employees
+PASS presets, race, single draft save, transfer, receipt and new draft
+PASS sale, changed rate, partial refund, CSV replay, net $30 and commission $3
+PASS live revocation and stale command denial
+PASS expiry, revoke, reissue, concurrent redemption, recovery replay, devices and password reset

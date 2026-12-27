@@ -1,0 +1,20 @@
+[
+  {
+    "source": "48d6e0bbaf6619047f5062f289d2d6b14a2d48d3",
+    "dataset": "acceptance",
+    "original": "fdff4f8ec327a6d2c27acd730a947c90ea8156b7a827ec8859a573fcf81fecbe",
+    "afterUpgrade": true,
+    "repeat": true,
+    "oldAppRefusesNewSchema": true,
+    "rollback": true
+  },
+  {
+    "source": "48d6e0bbaf6619047f5062f289d2d6b14a2d48d3",
+    "dataset": "showcase",
+    "original": "82a4fb831d242bd9b726d6bbc45bf36395bca6f48038a9073d605e9f214e8ec9",
+    "afterUpgrade": true,
+    "repeat": true,
+    "oldAppRefusesNewSchema": true,
+    "rollback": true
+  }
+]
