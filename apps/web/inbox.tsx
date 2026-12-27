@@ -337,10 +337,12 @@ function Conversation({
   const { a, me, lead, shift, run, cfg, account, source } = useApp(),
     url = a + '/chats/' + c.chatId
   const recent = useRead<D.Entry[]>(url + '/messages?recent=1') || [],
-    [previous, setPrevious] = useState<D.Entry[]>([]),
+    [archive, setArchive] = useState<D.Entry[]>(),
+    [loadingPage, setLoadingPage] = useState(false),
     [reached, setReached] = useState(false),
-    anchor = useRef<number | null>(null),
-    messages = [...previous.filter((x) => !recent.some((r) => r.id === x.id)), ...recent],
+    anchor = useRef<{ node: Element; top: number } | null>(null),
+    messages = archive ?? recent,
+    detached = !!archive && archive.at(-1)?.id !== recent.at(-1)?.id,
     draft = useRead<D.NoteText>(url + '/draft'),
     f = c.contact!,
     aid = cfg.aids
@@ -359,28 +361,46 @@ function Conversation({
   useEffect(() => {
     if (
       atEnd &&
+      !detached &&
       c.unread &&
       messages.some((m) => m.seq === c.lastIncoming) &&
       document.visibilityState === 'visible'
     )
       void run(url + '/read', { seq: c.lastIncoming }).catch(warn)
-  }, [atEnd, c.unread, c.lastIncoming, messages.length])
+  }, [atEnd, detached, c.unread, c.lastIncoming, messages.length])
   useLayoutEffect(() => {
     if (anchor.current !== null && thread.current) {
-      thread.current.scrollTop = thread.current.scrollHeight - anchor.current
+      const { node, top } = anchor.current
+      if (node.isConnected) thread.current.scrollTop += node.getBoundingClientRect().top - top
       anchor.current = null
     } else if (atEnd && thread.current) thread.current.scrollTop = thread.current.scrollHeight
-  }, [messages.length, messages.at(-1)?.id, reached])
-  async function older() {
-    const items = await request<D.Entry[]>(
-      url + '/messages?recent=1&before=' + encodeURIComponent(messages[0].id),
-    )
-    const el = thread.current
-    if (!el) return
-    anchor.current = el.scrollHeight - el.scrollTop
-    setReached(items.length < 50)
-    setEnd(false)
-    setPrevious([...items, ...previous])
+  }, [archive, messages.length, messages.at(-1)?.id, reached])
+  function latest() {
+    setArchive(undefined)
+    setReached(false)
+    setEnd(true)
+  }
+  async function loadPage(earlier: boolean) {
+    if (loadingPage) return
+    setLoadingPage(true)
+    try {
+      const cursor = earlier ? messages[0] : messages.at(-1)!
+      const items = await request<D.Entry[]>(
+        url + '/messages?recent=1&' + (earlier ? 'before=' : 'after=') + encodeURIComponent(cursor.id),
+      )
+      const el = thread.current
+      if (!el) return
+      const edge = earlier ? el.querySelector('article') : el.querySelector('article:last-of-type')
+      if (edge) anchor.current = { node: edge, top: edge.getBoundingClientRect().top }
+      // Only retain the three adjacent pages. The live query stays separate.
+      setReached(earlier && items.length < 50)
+      setEnd(false)
+      setArchive(earlier ? [...items, ...messages].slice(0, 150) : [...messages, ...items].slice(-150))
+    } catch (error) {
+      warn(error)
+    } finally {
+      setLoadingPage(false)
+    }
   }
   const targets = c.operators?.filter((o) => o.shiftId !== c.shiftId) ?? []
   const can = mine || lead
@@ -435,8 +455,8 @@ function Conversation({
             if (atEnd && thread.current) thread.current.scrollTop = thread.current.scrollHeight
           }}
         >
-          {recent.length === 50 && !reached && (
-            <Btn cl="link" on={older}>
+          {messages.length >= 50 && !reached && (
+            <Btn cl="link" disabled={loadingPage} on={() => loadPage(true)}>
               Ранние сообщения
             </Btn>
           )}
@@ -518,6 +538,16 @@ function Conversation({
               )}
             </article>
           ))}
+          {detached && (
+            <div className="row wrap">
+              <Btn cl="link" disabled={loadingPage} on={() => loadPage(false)}>
+                Следующие сообщения
+              </Btn>
+              <Btn cl="link" disabled={loadingPage} on={latest}>
+                К последним сообщениям
+              </Btn>
+            </div>
+          )}
         </div>
         <div className="comppad">
           {c.blockedText && (

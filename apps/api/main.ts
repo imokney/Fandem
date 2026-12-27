@@ -391,6 +391,12 @@ class Gateway {
             .send(result)
         }
         if (name === 'history' && q.recent === '1' && Array.isArray(result)) {
+          check(!(q.before && q.after))
+          if (q.after) {
+            const i = result.findIndex((x) => x.id === q.after)
+            check(i >= 0, 'Обновите историю', 409)
+            return { requestId, data: result.slice(i + 1, i + 51) }
+          }
           const end = q.before ? result.findIndex((x) => x.id === q.before) : result.length
           check(end >= 0, 'Обновите историю', 409)
           return { requestId, data: result.slice(Math.max(0, end - 50), end) }

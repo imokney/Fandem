@@ -97,7 +97,7 @@ for (const route of Object.values(spec.paths)) {
   const op = route.get
   if (!op) continue
   const extra = []
-  if (op.operationId === 'history') extra.push('recent', 'before')
+  if (op.operationId === 'history') extra.push('recent', 'before', 'after')
   if (op.operationId === 'file') extra.push('preview')
   if (op.operationId === 'draft') extra.push('submission')
   if (['auditCsv', 'ledgerCsv'].includes(op.operationId)) extra.push('from', 'to', 'filter')

@@ -816,6 +816,38 @@ try {
     otherAgencyWrite: true,
   }
   console.log('PASS overlapping IDs, distinct scopes, switching and separate transaction locks')
+  // Long, synthetic history on a different thread from the joint shift.
+  await db.query(
+    `insert into documents(org_id,account_id,kind,id,payload,author)
+    select $1,'model-1','messages','archive-'||i,jsonb_build_object('id','archive-'||i,
+    'kind','message','seq',i-230,'chatId','c12','direction','in','text','История '||i,'at',now(),'receivedAt',now()),$2
+    from generate_series(1,212) i`,
+    [org, (await me(lead)).id],
+  )
+  await lead.goto(origin + '/inbox?chat=c12')
+  const history = lead.locator('.thread article')
+  await expect(history).toHaveCount(50)
+  const newest = await history.last().getAttribute('data-message')
+  for (const n of [100, 150, 150, 150]) {
+    const older = lead.getByRole('button', { name: 'Ранние сообщения' })
+    await older.scrollIntoViewIfNeeded()
+    const first = await history.first().getAttribute('data-message')
+    const anchor = lead.locator('[data-message="' + first + '"]')
+    const top = async () => anchor.evaluate((el) => el.getBoundingClientRect().top)
+    const y = await top()
+    await older.click()
+    await expect(history.first()).not.toHaveAttribute('data-message', first!)
+    await expect(history).toHaveCount(n)
+    await expect.poll(async () => Math.abs((await top()) - y)).toBeLessThan(2)
+  }
+  await expect(history.first()).toHaveAttribute('data-message', 'archive-1')
+  await btn(lead, 'Следующие сообщения')
+  await expect(history.first()).toHaveAttribute('data-message', 'archive-51')
+  await btn(lead, 'К последним сообщениям')
+  await expect(history).toHaveCount(50)
+  await expect(history.last()).toHaveAttribute('data-message', newest!)
+  report.history = { entries: 213, limit: 150, anchorErrorPxBelow: 2, returned: true }
+  console.log('PASS bounded history and stable scroll')
   // Load test uses individual cookie jars with real logins, separate from the three interactive windows.
   await lead.goto('about:blank')
   const actors = []
