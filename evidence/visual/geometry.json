@@ -1,0 +1,3902 @@
+[
+  {
+    "theme": "light",
+    "width": 320,
+    "height": 720,
+    "section": "inbox",
+    "delta": {
+      ".thread": [
+        0,
+        0,
+        0
+      ],
+      ".composer": [
+        0,
+        0,
+        0
+      ],
+      ".composer textarea": [
+        0,
+        0,
+        0
+      ],
+      ".comptools": [
+        0,
+        0,
+        0
+      ],
+      ".give": [
+        0,
+        0,
+        0
+      ],
+      ".modal": [
+        0,
+        0,
+        0
+      ],
+      ".modalbody": [
+        0,
+        0,
+        0
+      ],
+      ".modalbody select": [
+        0,
+        0,
+        0
+      ],
+      ".modalbody textarea": [
+        0,
+        0,
+        0
+      ],
+      ".sheetfoot": [
+        0,
+        0,
+        0
+      ],
+      ".sheetfoot button.primary": [
+        0,
+        0,
+        0
+      ]
+    },
+    "reference": {
+      ".thread": {
+        "x": 0,
+        "y": 118,
+        "width": 320,
+        "height": 447
+      },
+      ".composer": {
+        "x": 11,
+        "y": 595,
+        "width": 298,
+        "height": 113
+      },
+      ".composer textarea": {
+        "x": 18,
+        "y": 602,
+        "width": 284,
+        "height": 62
+      },
+      ".comptools": {
+        "x": 18,
+        "y": 664,
+        "width": 284,
+        "height": 37
+      },
+      ".give": {
+        "x": 245,
+        "y": 71,
+        "width": 31,
+        "height": 34
+      },
+      ".modal": {
+        "x": 12,
+        "y": 124,
+        "width": 296,
+        "height": 471
+      },
+      ".modalbody": {
+        "x": 13,
+        "y": 191,
+        "width": 294,
+        "height": 341
+      },
+      ".modalbody select": {
+        "x": 29,
+        "y": 292,
+        "width": 262,
+        "height": 39
+      },
+      ".modalbody textarea": {
+        "x": 29,
+        "y": 374,
+        "width": 262,
+        "height": 90
+      },
+      ".sheetfoot": {
+        "x": 13,
+        "y": 533,
+        "width": 294,
+        "height": 62
+      },
+      ".sheetfoot button.primary": {
+        "x": 210,
+        "y": 546,
+        "width": 83,
+        "height": 37
+      }
+    },
+    "app": {
+      ".thread": {
+        "x": 0,
+        "y": 118,
+        "width": 320,
+        "height": 447
+      },
+      ".composer": {
+        "x": 11,
+        "y": 595,
+        "width": 298,
+        "height": 113
+      },
+      ".composer textarea": {
+        "x": 18,
+        "y": 602,
+        "width": 284,
+        "height": 62
+      },
+      ".comptools": {
+        "x": 18,
+        "y": 664,
+        "width": 284,
+        "height": 37
+      },
+      ".give": {
+        "x": 245,
+        "y": 71,
+        "width": 31,
+        "height": 34
+      },
+      ".modal": {
+        "x": 12,
+        "y": 124,
+        "width": 296,
+        "height": 471
+      },
+      ".modalbody": {
+        "x": 13,
+        "y": 191,
+        "width": 294,
+        "height": 341
+      },
+      ".modalbody select": {
+        "x": 29,
+        "y": 292,
+        "width": 262,
+        "height": 39
+      },
+      ".modalbody textarea": {
+        "x": 29,
+        "y": 374,
+        "width": 262,
+        "height": 90
+      },
+      ".sheetfoot": {
+        "x": 13,
+        "y": 533,
+        "width": 294,
+        "height": 62
+      },
+      ".sheetfoot button.primary": {
+        "x": 210,
+        "y": 546,
+        "width": 83,
+        "height": 37
+      }
+    }
+  },
+  {
+    "theme": "light",
+    "width": 320,
+    "height": 720,
+    "section": "team",
+    "delta": {
+      ".scroll": [
+        0,
+        0,
+        0
+      ],
+      "thead": [
+        221,
+        0,
+        0
+      ],
+      "tbody tr": [
+        221,
+        0,
+        0
+      ]
+    },
+    "reference": {
+      ".scroll": {
+        "x": 14,
+        "y": 233,
+        "width": 292,
+        "height": 433
+      },
+      "thead": {
+        "x": 14,
+        "y": 233,
+        "width": 552,
+        "height": 41
+      },
+      "tbody tr": {
+        "x": 14,
+        "y": 274,
+        "width": 552,
+        "height": 65
+      }
+    },
+    "app": {
+      ".scroll": {
+        "x": 14,
+        "y": 233,
+        "width": 292,
+        "height": 433
+      },
+      "thead": {
+        "x": 14,
+        "y": 233,
+        "width": 773,
+        "height": 41
+      },
+      "tbody tr": {
+        "x": 14,
+        "y": 274,
+        "width": 773,
+        "height": 65
+      }
+    }
+  },
+  {
+    "theme": "light",
+    "width": 320,
+    "height": 720,
+    "section": "shifts",
+    "delta": {
+      ".scroll": [
+        0,
+        -130,
+        0
+      ],
+      "thead": [
+        8,
+        0,
+        0
+      ],
+      "tbody tr": [
+        8,
+        0,
+        0
+      ]
+    },
+    "reference": {
+      ".scroll": {
+        "x": 14,
+        "y": 503,
+        "width": 292,
+        "height": 302
+      },
+      "thead": {
+        "x": 14,
+        "y": 503,
+        "width": 402,
+        "height": 41
+      },
+      "tbody tr": {
+        "x": 14,
+        "y": 544,
+        "width": 402,
+        "height": 65
+      }
+    },
+    "app": {
+      ".scroll": {
+        "x": 14,
+        "y": 503,
+        "width": 292,
+        "height": 172
+      },
+      "thead": {
+        "x": 14,
+        "y": 503,
+        "width": 410,
+        "height": 41
+      },
+      "tbody tr": {
+        "x": 14,
+        "y": 544,
+        "width": 410,
+        "height": 65
+      }
+    }
+  },
+  {
+    "theme": "light",
+    "width": 390,
+    "height": 844,
+    "section": "inbox",
+    "delta": {
+      ".thread": [
+        0,
+        0,
+        0
+      ],
+      ".composer": [
+        0,
+        0,
+        0
+      ],
+      ".composer textarea": [
+        0,
+        0,
+        0
+      ],
+      ".comptools": [
+        0,
+        0,
+        0
+      ],
+      ".give": [
+        0,
+        0,
+        0
+      ],
+      ".modal": [
+        0,
+        0,
+        0
+      ],
+      ".modalbody": [
+        0,
+        0,
+        0
+      ],
+      ".modalbody select": [
+        0,
+        0,
+        0
+      ],
+      ".modalbody textarea": [
+        0,
+        0,
+        0
+      ],
+      ".sheetfoot": [
+        0,
+        0,
+        0
+      ],
+      ".sheetfoot button.primary": [
+        0,
+        0,
+        0
+      ]
+    },
+    "reference": {
+      ".thread": {
+        "x": 0,
+        "y": 118,
+        "width": 390,
+        "height": 571
+      },
+      ".composer": {
+        "x": 11,
+        "y": 719,
+        "width": 368,
+        "height": 113
+      },
+      ".composer textarea": {
+        "x": 18,
+        "y": 726,
+        "width": 354,
+        "height": 62
+      },
+      ".comptools": {
+        "x": 18,
+        "y": 788,
+        "width": 354,
+        "height": 37
+      },
+      ".give": {
+        "x": 315,
+        "y": 71,
+        "width": 31,
+        "height": 34
+      },
+      ".modal": {
+        "x": 12,
+        "y": 186,
+        "width": 366,
+        "height": 471
+      },
+      ".modalbody": {
+        "x": 13,
+        "y": 253,
+        "width": 364,
+        "height": 341
+      },
+      ".modalbody select": {
+        "x": 29,
+        "y": 354,
+        "width": 332,
+        "height": 39
+      },
+      ".modalbody textarea": {
+        "x": 29,
+        "y": 436,
+        "width": 332,
+        "height": 90
+      },
+      ".sheetfoot": {
+        "x": 13,
+        "y": 595,
+        "width": 364,
+        "height": 62
+      },
+      ".sheetfoot button.primary": {
+        "x": 280,
+        "y": 608,
+        "width": 83,
+        "height": 37
+      }
+    },
+    "app": {
+      ".thread": {
+        "x": 0,
+        "y": 118,
+        "width": 390,
+        "height": 571
+      },
+      ".composer": {
+        "x": 11,
+        "y": 719,
+        "width": 368,
+        "height": 113
+      },
+      ".composer textarea": {
+        "x": 18,
+        "y": 726,
+        "width": 354,
+        "height": 62
+      },
+      ".comptools": {
+        "x": 18,
+        "y": 788,
+        "width": 354,
+        "height": 37
+      },
+      ".give": {
+        "x": 315,
+        "y": 71,
+        "width": 31,
+        "height": 34
+      },
+      ".modal": {
+        "x": 12,
+        "y": 186,
+        "width": 366,
+        "height": 471
+      },
+      ".modalbody": {
+        "x": 13,
+        "y": 253,
+        "width": 364,
+        "height": 341
+      },
+      ".modalbody select": {
+        "x": 29,
+        "y": 354,
+        "width": 332,
+        "height": 39
+      },
+      ".modalbody textarea": {
+        "x": 29,
+        "y": 436,
+        "width": 332,
+        "height": 90
+      },
+      ".sheetfoot": {
+        "x": 13,
+        "y": 595,
+        "width": 364,
+        "height": 62
+      },
+      ".sheetfoot button.primary": {
+        "x": 280,
+        "y": 608,
+        "width": 83,
+        "height": 37
+      }
+    }
+  },
+  {
+    "theme": "light",
+    "width": 390,
+    "height": 844,
+    "section": "team",
+    "delta": {
+      ".scroll": [
+        0,
+        0,
+        0
+      ],
+      "thead": [
+        221,
+        0,
+        0
+      ],
+      "tbody tr": [
+        221,
+        0,
+        0
+      ]
+    },
+    "reference": {
+      ".scroll": {
+        "x": 14,
+        "y": 233,
+        "width": 362,
+        "height": 433
+      },
+      "thead": {
+        "x": 14,
+        "y": 233,
+        "width": 552,
+        "height": 41
+      },
+      "tbody tr": {
+        "x": 14,
+        "y": 274,
+        "width": 552,
+        "height": 65
+      }
+    },
+    "app": {
+      ".scroll": {
+        "x": 14,
+        "y": 233,
+        "width": 362,
+        "height": 433
+      },
+      "thead": {
+        "x": 14,
+        "y": 233,
+        "width": 773,
+        "height": 41
+      },
+      "tbody tr": {
+        "x": 14,
+        "y": 274,
+        "width": 773,
+        "height": 65
+      }
+    }
+  },
+  {
+    "theme": "light",
+    "width": 390,
+    "height": 844,
+    "section": "shifts",
+    "delta": {
+      ".scroll": [
+        0,
+        -130,
+        0
+      ],
+      "thead": [
+        8,
+        0,
+        0
+      ],
+      "tbody tr": [
+        8,
+        0,
+        0
+      ]
+    },
+    "reference": {
+      ".scroll": {
+        "x": 14,
+        "y": 465,
+        "width": 362,
+        "height": 302
+      },
+      "thead": {
+        "x": 14,
+        "y": 465,
+        "width": 402,
+        "height": 41
+      },
+      "tbody tr": {
+        "x": 14,
+        "y": 506,
+        "width": 402,
+        "height": 65
+      }
+    },
+    "app": {
+      ".scroll": {
+        "x": 14,
+        "y": 465,
+        "width": 362,
+        "height": 172
+      },
+      "thead": {
+        "x": 14,
+        "y": 465,
+        "width": 410,
+        "height": 41
+      },
+      "tbody tr": {
+        "x": 14,
+        "y": 506,
+        "width": 410,
+        "height": 65
+      }
+    }
+  },
+  {
+    "theme": "light",
+    "width": 768,
+    "height": 1024,
+    "section": "inbox",
+    "delta": {
+      ".thread": [
+        0,
+        0,
+        0
+      ],
+      ".composer": [
+        0,
+        0,
+        0
+      ],
+      ".composer textarea": [
+        0,
+        0,
+        0
+      ],
+      ".comptools": [
+        0,
+        0,
+        0
+      ],
+      ".give": [
+        0,
+        0,
+        0
+      ],
+      ".modal": [
+        0,
+        0,
+        0
+      ],
+      ".modalbody": [
+        0,
+        0,
+        0
+      ],
+      ".modalbody select": [
+        0,
+        0,
+        0
+      ],
+      ".modalbody textarea": [
+        0,
+        0,
+        0
+      ],
+      ".sheetfoot": [
+        0,
+        0,
+        0
+      ],
+      ".sheetfoot button.primary": [
+        0,
+        0,
+        0
+      ]
+    },
+    "reference": {
+      ".thread": {
+        "x": 255,
+        "y": 136,
+        "width": 513,
+        "height": 736
+      },
+      ".composer": {
+        "x": 267,
+        "y": 902,
+        "width": 489,
+        "height": 110
+      },
+      ".composer textarea": {
+        "x": 274,
+        "y": 909,
+        "width": 475,
+        "height": 59
+      },
+      ".comptools": {
+        "x": 274,
+        "y": 968,
+        "width": 475,
+        "height": 37
+      },
+      ".give": {
+        "x": 678,
+        "y": 84,
+        "width": 34,
+        "height": 34
+      },
+      ".modal": {
+        "x": 149,
+        "y": 283,
+        "width": 470,
+        "height": 458
+      },
+      ".modalbody": {
+        "x": 150,
+        "y": 350,
+        "width": 468,
+        "height": 324
+      },
+      ".modalbody select": {
+        "x": 170,
+        "y": 455,
+        "width": 428,
+        "height": 39
+      },
+      ".modalbody textarea": {
+        "x": 170,
+        "y": 536,
+        "width": 428,
+        "height": 83
+      },
+      ".sheetfoot": {
+        "x": 150,
+        "y": 674,
+        "width": 468,
+        "height": 66
+      },
+      ".sheetfoot button.primary": {
+        "x": 507,
+        "y": 689,
+        "width": 91,
+        "height": 37
+      }
+    },
+    "app": {
+      ".thread": {
+        "x": 255,
+        "y": 136,
+        "width": 513,
+        "height": 736
+      },
+      ".composer": {
+        "x": 267,
+        "y": 902,
+        "width": 489,
+        "height": 110
+      },
+      ".composer textarea": {
+        "x": 274,
+        "y": 909,
+        "width": 475,
+        "height": 59
+      },
+      ".comptools": {
+        "x": 274,
+        "y": 968,
+        "width": 475,
+        "height": 37
+      },
+      ".give": {
+        "x": 678,
+        "y": 84,
+        "width": 34,
+        "height": 34
+      },
+      ".modal": {
+        "x": 149,
+        "y": 283,
+        "width": 470,
+        "height": 458
+      },
+      ".modalbody": {
+        "x": 150,
+        "y": 350,
+        "width": 468,
+        "height": 324
+      },
+      ".modalbody select": {
+        "x": 170,
+        "y": 455,
+        "width": 428,
+        "height": 39
+      },
+      ".modalbody textarea": {
+        "x": 170,
+        "y": 536,
+        "width": 428,
+        "height": 83
+      },
+      ".sheetfoot": {
+        "x": 150,
+        "y": 674,
+        "width": 468,
+        "height": 66
+      },
+      ".sheetfoot button.primary": {
+        "x": 507,
+        "y": 689,
+        "width": 91,
+        "height": 37
+      }
+    }
+  },
+  {
+    "theme": "light",
+    "width": 768,
+    "height": 1024,
+    "section": "team",
+    "delta": {
+      ".scroll": [
+        0,
+        0,
+        0
+      ],
+      "thead": [
+        63,
+        0,
+        0
+      ],
+      "tbody tr": [
+        63,
+        0,
+        0
+      ]
+    },
+    "reference": {
+      ".scroll": {
+        "x": 19,
+        "y": 210,
+        "width": 730,
+        "height": 469
+      },
+      "thead": {
+        "x": 19,
+        "y": 210,
+        "width": 730,
+        "height": 41
+      },
+      "tbody tr": {
+        "x": 19,
+        "y": 251,
+        "width": 730,
+        "height": 71
+      }
+    },
+    "app": {
+      ".scroll": {
+        "x": 19,
+        "y": 210,
+        "width": 730,
+        "height": 469
+      },
+      "thead": {
+        "x": 19,
+        "y": 210,
+        "width": 793,
+        "height": 41
+      },
+      "tbody tr": {
+        "x": 19,
+        "y": 251,
+        "width": 793,
+        "height": 71
+      }
+    }
+  },
+  {
+    "theme": "light",
+    "width": 768,
+    "height": 1024,
+    "section": "shifts",
+    "delta": {
+      ".scroll": [
+        0,
+        -142,
+        0
+      ],
+      "thead": [
+        0,
+        0,
+        0
+      ],
+      "tbody tr": [
+        0,
+        0,
+        0
+      ]
+    },
+    "reference": {
+      ".scroll": {
+        "x": 19,
+        "y": 464,
+        "width": 730,
+        "height": 326
+      },
+      "thead": {
+        "x": 19,
+        "y": 464,
+        "width": 730,
+        "height": 41
+      },
+      "tbody tr": {
+        "x": 19,
+        "y": 505,
+        "width": 730,
+        "height": 71
+      }
+    },
+    "app": {
+      ".scroll": {
+        "x": 19,
+        "y": 464,
+        "width": 730,
+        "height": 184
+      },
+      "thead": {
+        "x": 19,
+        "y": 464,
+        "width": 730,
+        "height": 41
+      },
+      "tbody tr": {
+        "x": 19,
+        "y": 505,
+        "width": 730,
+        "height": 71
+      }
+    }
+  },
+  {
+    "theme": "light",
+    "width": 1366,
+    "height": 768,
+    "section": "inbox",
+    "delta": {
+      ".thread": [
+        0,
+        0,
+        0
+      ],
+      ".composer": [
+        0,
+        0,
+        0
+      ],
+      ".composer textarea": [
+        0,
+        0,
+        0
+      ],
+      ".comptools": [
+        0,
+        0,
+        0
+      ],
+      ".give": [
+        0,
+        0,
+        0
+      ],
+      ".modal": [
+        0,
+        0,
+        0
+      ],
+      ".modalbody": [
+        0,
+        0,
+        0
+      ],
+      ".modalbody select": [
+        0,
+        0,
+        0
+      ],
+      ".modalbody textarea": [
+        0,
+        0,
+        0
+      ],
+      ".sheetfoot": [
+        0,
+        0,
+        0
+      ],
+      ".sheetfoot button.primary": [
+        0,
+        0,
+        0
+      ]
+    },
+    "reference": {
+      ".thread": {
+        "x": 506,
+        "y": 136,
+        "width": 573,
+        "height": 471
+      },
+      ".composer": {
+        "x": 526,
+        "y": 640,
+        "width": 533,
+        "height": 110
+      },
+      ".composer textarea": {
+        "x": 533,
+        "y": 647,
+        "width": 519,
+        "height": 59
+      },
+      ".comptools": {
+        "x": 533,
+        "y": 706,
+        "width": 519,
+        "height": 37
+      },
+      ".give": {
+        "x": 956,
+        "y": 84,
+        "width": 107,
+        "height": 33
+      },
+      ".modal": {
+        "x": 448,
+        "y": 155,
+        "width": 470,
+        "height": 458
+      },
+      ".modalbody": {
+        "x": 449,
+        "y": 222,
+        "width": 468,
+        "height": 324
+      },
+      ".modalbody select": {
+        "x": 469,
+        "y": 327,
+        "width": 428,
+        "height": 39
+      },
+      ".modalbody textarea": {
+        "x": 469,
+        "y": 408,
+        "width": 428,
+        "height": 83
+      },
+      ".sheetfoot": {
+        "x": 449,
+        "y": 546,
+        "width": 468,
+        "height": 66
+      },
+      ".sheetfoot button.primary": {
+        "x": 806,
+        "y": 561,
+        "width": 91,
+        "height": 37
+      }
+    },
+    "app": {
+      ".thread": {
+        "x": 506,
+        "y": 136,
+        "width": 573,
+        "height": 471
+      },
+      ".composer": {
+        "x": 526,
+        "y": 640,
+        "width": 533,
+        "height": 110
+      },
+      ".composer textarea": {
+        "x": 533,
+        "y": 647,
+        "width": 519,
+        "height": 59
+      },
+      ".comptools": {
+        "x": 533,
+        "y": 706,
+        "width": 519,
+        "height": 37
+      },
+      ".give": {
+        "x": 956,
+        "y": 84,
+        "width": 107,
+        "height": 33
+      },
+      ".modal": {
+        "x": 448,
+        "y": 155,
+        "width": 470,
+        "height": 458
+      },
+      ".modalbody": {
+        "x": 449,
+        "y": 222,
+        "width": 468,
+        "height": 324
+      },
+      ".modalbody select": {
+        "x": 469,
+        "y": 327,
+        "width": 428,
+        "height": 39
+      },
+      ".modalbody textarea": {
+        "x": 469,
+        "y": 408,
+        "width": 428,
+        "height": 83
+      },
+      ".sheetfoot": {
+        "x": 449,
+        "y": 546,
+        "width": 468,
+        "height": 66
+      },
+      ".sheetfoot button.primary": {
+        "x": 806,
+        "y": 561,
+        "width": 91,
+        "height": 37
+      }
+    }
+  },
+  {
+    "theme": "light",
+    "width": 1366,
+    "height": 768,
+    "section": "team",
+    "delta": {
+      ".scroll": [
+        0,
+        0,
+        0
+      ],
+      "thead": [
+        0,
+        0,
+        0
+      ],
+      "tbody tr": [
+        0,
+        0,
+        0
+      ]
+    },
+    "reference": {
+      ".scroll": {
+        "x": 244,
+        "y": 219,
+        "width": 1097,
+        "height": 469
+      },
+      "thead": {
+        "x": 244,
+        "y": 219,
+        "width": 1097,
+        "height": 41
+      },
+      "tbody tr": {
+        "x": 244,
+        "y": 260,
+        "width": 1097,
+        "height": 71
+      }
+    },
+    "app": {
+      ".scroll": {
+        "x": 244,
+        "y": 219,
+        "width": 1097,
+        "height": 469
+      },
+      "thead": {
+        "x": 244,
+        "y": 219,
+        "width": 1097,
+        "height": 41
+      },
+      "tbody tr": {
+        "x": 244,
+        "y": 260,
+        "width": 1097,
+        "height": 71
+      }
+    }
+  },
+  {
+    "theme": "light",
+    "width": 1366,
+    "height": 768,
+    "section": "shifts",
+    "delta": {
+      ".scroll": [
+        0,
+        -142,
+        0
+      ],
+      "thead": [
+        0,
+        0,
+        0
+      ],
+      "tbody tr": [
+        0,
+        0,
+        0
+      ]
+    },
+    "reference": {
+      ".scroll": {
+        "x": 244,
+        "y": 397,
+        "width": 1097,
+        "height": 326
+      },
+      "thead": {
+        "x": 244,
+        "y": 397,
+        "width": 1097,
+        "height": 41
+      },
+      "tbody tr": {
+        "x": 244,
+        "y": 438,
+        "width": 1097,
+        "height": 71
+      }
+    },
+    "app": {
+      ".scroll": {
+        "x": 244,
+        "y": 397,
+        "width": 1097,
+        "height": 184
+      },
+      "thead": {
+        "x": 244,
+        "y": 397,
+        "width": 1097,
+        "height": 41
+      },
+      "tbody tr": {
+        "x": 244,
+        "y": 438,
+        "width": 1097,
+        "height": 71
+      }
+    }
+  },
+  {
+    "theme": "light",
+    "width": 1440,
+    "height": 900,
+    "section": "inbox",
+    "delta": {
+      ".thread": [
+        0,
+        0,
+        0
+      ],
+      ".composer": [
+        0,
+        0,
+        0
+      ],
+      ".composer textarea": [
+        0,
+        0,
+        0
+      ],
+      ".comptools": [
+        0,
+        0,
+        0
+      ],
+      ".give": [
+        0,
+        0,
+        0
+      ],
+      ".modal": [
+        0,
+        0,
+        0
+      ],
+      ".modalbody": [
+        0,
+        0,
+        0
+      ],
+      ".modalbody select": [
+        0,
+        0,
+        0
+      ],
+      ".modalbody textarea": [
+        0,
+        0,
+        0
+      ],
+      ".sheetfoot": [
+        0,
+        0,
+        0
+      ],
+      ".sheetfoot button.primary": [
+        0,
+        0,
+        0
+      ]
+    },
+    "reference": {
+      ".thread": {
+        "x": 521,
+        "y": 136,
+        "width": 616,
+        "height": 603
+      },
+      ".composer": {
+        "x": 541,
+        "y": 772,
+        "width": 576,
+        "height": 110
+      },
+      ".composer textarea": {
+        "x": 548,
+        "y": 779,
+        "width": 562,
+        "height": 59
+      },
+      ".comptools": {
+        "x": 548,
+        "y": 838,
+        "width": 562,
+        "height": 37
+      },
+      ".give": {
+        "x": 1015,
+        "y": 84,
+        "width": 107,
+        "height": 33
+      },
+      ".modal": {
+        "x": 485,
+        "y": 221,
+        "width": 470,
+        "height": 458
+      },
+      ".modalbody": {
+        "x": 486,
+        "y": 288,
+        "width": 468,
+        "height": 324
+      },
+      ".modalbody select": {
+        "x": 506,
+        "y": 393,
+        "width": 428,
+        "height": 39
+      },
+      ".modalbody textarea": {
+        "x": 506,
+        "y": 474,
+        "width": 428,
+        "height": 83
+      },
+      ".sheetfoot": {
+        "x": 486,
+        "y": 612,
+        "width": 468,
+        "height": 66
+      },
+      ".sheetfoot button.primary": {
+        "x": 843,
+        "y": 627,
+        "width": 91,
+        "height": 37
+      }
+    },
+    "app": {
+      ".thread": {
+        "x": 521,
+        "y": 136,
+        "width": 616,
+        "height": 603
+      },
+      ".composer": {
+        "x": 541,
+        "y": 772,
+        "width": 576,
+        "height": 110
+      },
+      ".composer textarea": {
+        "x": 548,
+        "y": 779,
+        "width": 562,
+        "height": 59
+      },
+      ".comptools": {
+        "x": 548,
+        "y": 838,
+        "width": 562,
+        "height": 37
+      },
+      ".give": {
+        "x": 1015,
+        "y": 84,
+        "width": 107,
+        "height": 33
+      },
+      ".modal": {
+        "x": 485,
+        "y": 221,
+        "width": 470,
+        "height": 458
+      },
+      ".modalbody": {
+        "x": 486,
+        "y": 288,
+        "width": 468,
+        "height": 324
+      },
+      ".modalbody select": {
+        "x": 506,
+        "y": 393,
+        "width": 428,
+        "height": 39
+      },
+      ".modalbody textarea": {
+        "x": 506,
+        "y": 474,
+        "width": 428,
+        "height": 83
+      },
+      ".sheetfoot": {
+        "x": 486,
+        "y": 612,
+        "width": 468,
+        "height": 66
+      },
+      ".sheetfoot button.primary": {
+        "x": 843,
+        "y": 627,
+        "width": 91,
+        "height": 37
+      }
+    }
+  },
+  {
+    "theme": "light",
+    "width": 1440,
+    "height": 900,
+    "section": "team",
+    "delta": {
+      ".scroll": [
+        0,
+        0,
+        0
+      ],
+      "thead": [
+        0,
+        0,
+        0
+      ],
+      "tbody tr": [
+        0,
+        0,
+        0
+      ]
+    },
+    "reference": {
+      ".scroll": {
+        "x": 244,
+        "y": 219,
+        "width": 1171,
+        "height": 469
+      },
+      "thead": {
+        "x": 244,
+        "y": 219,
+        "width": 1171,
+        "height": 41
+      },
+      "tbody tr": {
+        "x": 244,
+        "y": 260,
+        "width": 1171,
+        "height": 71
+      }
+    },
+    "app": {
+      ".scroll": {
+        "x": 244,
+        "y": 219,
+        "width": 1171,
+        "height": 469
+      },
+      "thead": {
+        "x": 244,
+        "y": 219,
+        "width": 1171,
+        "height": 41
+      },
+      "tbody tr": {
+        "x": 244,
+        "y": 260,
+        "width": 1171,
+        "height": 71
+      }
+    }
+  },
+  {
+    "theme": "light",
+    "width": 1440,
+    "height": 900,
+    "section": "shifts",
+    "delta": {
+      ".scroll": [
+        0,
+        -142,
+        0
+      ],
+      "thead": [
+        0,
+        0,
+        0
+      ],
+      "tbody tr": [
+        0,
+        0,
+        0
+      ]
+    },
+    "reference": {
+      ".scroll": {
+        "x": 244,
+        "y": 397,
+        "width": 1171,
+        "height": 326
+      },
+      "thead": {
+        "x": 244,
+        "y": 397,
+        "width": 1171,
+        "height": 41
+      },
+      "tbody tr": {
+        "x": 244,
+        "y": 438,
+        "width": 1171,
+        "height": 71
+      }
+    },
+    "app": {
+      ".scroll": {
+        "x": 244,
+        "y": 397,
+        "width": 1171,
+        "height": 184
+      },
+      "thead": {
+        "x": 244,
+        "y": 397,
+        "width": 1171,
+        "height": 41
+      },
+      "tbody tr": {
+        "x": 244,
+        "y": 438,
+        "width": 1171,
+        "height": 71
+      }
+    }
+  },
+  {
+    "theme": "light",
+    "width": 1920,
+    "height": 1080,
+    "section": "inbox",
+    "delta": {
+      ".thread": [
+        0,
+        0,
+        0
+      ],
+      ".composer": [
+        0,
+        0,
+        0
+      ],
+      ".composer textarea": [
+        0,
+        0,
+        0
+      ],
+      ".comptools": [
+        0,
+        0,
+        0
+      ],
+      ".give": [
+        0,
+        0,
+        0
+      ],
+      ".modal": [
+        0,
+        0,
+        0
+      ],
+      ".modalbody": [
+        0,
+        0,
+        0
+      ],
+      ".modalbody select": [
+        0,
+        0,
+        0
+      ],
+      ".modalbody textarea": [
+        0,
+        0,
+        0
+      ],
+      ".sheetfoot": [
+        0,
+        0,
+        0
+      ],
+      ".sheetfoot button.primary": [
+        0,
+        0,
+        0
+      ]
+    },
+    "reference": {
+      ".thread": {
+        "x": 568,
+        "y": 136,
+        "width": 1014,
+        "height": 783
+      },
+      ".composer": {
+        "x": 592,
+        "y": 952,
+        "width": 966,
+        "height": 110
+      },
+      ".composer textarea": {
+        "x": 599,
+        "y": 959,
+        "width": 952,
+        "height": 59
+      },
+      ".comptools": {
+        "x": 599,
+        "y": 1018,
+        "width": 952,
+        "height": 37
+      },
+      ".give": {
+        "x": 1459,
+        "y": 84,
+        "width": 107,
+        "height": 33
+      },
+      ".modal": {
+        "x": 725,
+        "y": 311,
+        "width": 470,
+        "height": 458
+      },
+      ".modalbody": {
+        "x": 726,
+        "y": 378,
+        "width": 468,
+        "height": 324
+      },
+      ".modalbody select": {
+        "x": 746,
+        "y": 483,
+        "width": 428,
+        "height": 39
+      },
+      ".modalbody textarea": {
+        "x": 746,
+        "y": 564,
+        "width": 428,
+        "height": 83
+      },
+      ".sheetfoot": {
+        "x": 726,
+        "y": 702,
+        "width": 468,
+        "height": 66
+      },
+      ".sheetfoot button.primary": {
+        "x": 1083,
+        "y": 717,
+        "width": 91,
+        "height": 37
+      }
+    },
+    "app": {
+      ".thread": {
+        "x": 568,
+        "y": 136,
+        "width": 1014,
+        "height": 783
+      },
+      ".composer": {
+        "x": 592,
+        "y": 952,
+        "width": 966,
+        "height": 110
+      },
+      ".composer textarea": {
+        "x": 599,
+        "y": 959,
+        "width": 952,
+        "height": 59
+      },
+      ".comptools": {
+        "x": 599,
+        "y": 1018,
+        "width": 952,
+        "height": 37
+      },
+      ".give": {
+        "x": 1459,
+        "y": 84,
+        "width": 107,
+        "height": 33
+      },
+      ".modal": {
+        "x": 725,
+        "y": 311,
+        "width": 470,
+        "height": 458
+      },
+      ".modalbody": {
+        "x": 726,
+        "y": 378,
+        "width": 468,
+        "height": 324
+      },
+      ".modalbody select": {
+        "x": 746,
+        "y": 483,
+        "width": 428,
+        "height": 39
+      },
+      ".modalbody textarea": {
+        "x": 746,
+        "y": 564,
+        "width": 428,
+        "height": 83
+      },
+      ".sheetfoot": {
+        "x": 726,
+        "y": 702,
+        "width": 468,
+        "height": 66
+      },
+      ".sheetfoot button.primary": {
+        "x": 1083,
+        "y": 717,
+        "width": 91,
+        "height": 37
+      }
+    }
+  },
+  {
+    "theme": "light",
+    "width": 1920,
+    "height": 1080,
+    "section": "team",
+    "delta": {
+      ".scroll": [
+        0,
+        0,
+        0
+      ],
+      "thead": [
+        0,
+        0,
+        0
+      ],
+      "tbody tr": [
+        0,
+        0,
+        0
+      ]
+    },
+    "reference": {
+      ".scroll": {
+        "x": 263,
+        "y": 231,
+        "width": 1624,
+        "height": 469
+      },
+      "thead": {
+        "x": 263,
+        "y": 231,
+        "width": 1624,
+        "height": 41
+      },
+      "tbody tr": {
+        "x": 263,
+        "y": 272,
+        "width": 1624,
+        "height": 71
+      }
+    },
+    "app": {
+      ".scroll": {
+        "x": 263,
+        "y": 231,
+        "width": 1624,
+        "height": 469
+      },
+      "thead": {
+        "x": 263,
+        "y": 231,
+        "width": 1624,
+        "height": 41
+      },
+      "tbody tr": {
+        "x": 263,
+        "y": 272,
+        "width": 1624,
+        "height": 71
+      }
+    }
+  },
+  {
+    "theme": "light",
+    "width": 1920,
+    "height": 1080,
+    "section": "shifts",
+    "delta": {
+      ".scroll": [
+        0,
+        -142,
+        0
+      ],
+      "thead": [
+        0,
+        0,
+        0
+      ],
+      "tbody tr": [
+        0,
+        0,
+        0
+      ]
+    },
+    "reference": {
+      ".scroll": {
+        "x": 263,
+        "y": 421,
+        "width": 1624,
+        "height": 326
+      },
+      "thead": {
+        "x": 263,
+        "y": 421,
+        "width": 1624,
+        "height": 41
+      },
+      "tbody tr": {
+        "x": 263,
+        "y": 462,
+        "width": 1624,
+        "height": 71
+      }
+    },
+    "app": {
+      ".scroll": {
+        "x": 263,
+        "y": 421,
+        "width": 1624,
+        "height": 184
+      },
+      "thead": {
+        "x": 263,
+        "y": 421,
+        "width": 1624,
+        "height": 41
+      },
+      "tbody tr": {
+        "x": 263,
+        "y": 462,
+        "width": 1624,
+        "height": 71
+      }
+    }
+  },
+  {
+    "theme": "dark",
+    "width": 320,
+    "height": 720,
+    "section": "inbox",
+    "delta": {
+      ".thread": [
+        0,
+        0,
+        0
+      ],
+      ".composer": [
+        0,
+        0,
+        0
+      ],
+      ".composer textarea": [
+        0,
+        0,
+        0
+      ],
+      ".comptools": [
+        0,
+        0,
+        0
+      ],
+      ".give": [
+        0,
+        0,
+        0
+      ],
+      ".modal": [
+        0,
+        0,
+        0
+      ],
+      ".modalbody": [
+        0,
+        0,
+        0
+      ],
+      ".modalbody select": [
+        0,
+        0,
+        0
+      ],
+      ".modalbody textarea": [
+        0,
+        0,
+        0
+      ],
+      ".sheetfoot": [
+        0,
+        0,
+        0
+      ],
+      ".sheetfoot button.primary": [
+        0,
+        0,
+        0
+      ]
+    },
+    "reference": {
+      ".thread": {
+        "x": 0,
+        "y": 118,
+        "width": 320,
+        "height": 447
+      },
+      ".composer": {
+        "x": 11,
+        "y": 595,
+        "width": 298,
+        "height": 113
+      },
+      ".composer textarea": {
+        "x": 18,
+        "y": 602,
+        "width": 284,
+        "height": 62
+      },
+      ".comptools": {
+        "x": 18,
+        "y": 664,
+        "width": 284,
+        "height": 37
+      },
+      ".give": {
+        "x": 245,
+        "y": 71,
+        "width": 31,
+        "height": 34
+      },
+      ".modal": {
+        "x": 12,
+        "y": 124,
+        "width": 296,
+        "height": 471
+      },
+      ".modalbody": {
+        "x": 13,
+        "y": 191,
+        "width": 294,
+        "height": 341
+      },
+      ".modalbody select": {
+        "x": 29,
+        "y": 292,
+        "width": 262,
+        "height": 39
+      },
+      ".modalbody textarea": {
+        "x": 29,
+        "y": 374,
+        "width": 262,
+        "height": 90
+      },
+      ".sheetfoot": {
+        "x": 13,
+        "y": 533,
+        "width": 294,
+        "height": 62
+      },
+      ".sheetfoot button.primary": {
+        "x": 210,
+        "y": 546,
+        "width": 83,
+        "height": 37
+      }
+    },
+    "app": {
+      ".thread": {
+        "x": 0,
+        "y": 118,
+        "width": 320,
+        "height": 447
+      },
+      ".composer": {
+        "x": 11,
+        "y": 595,
+        "width": 298,
+        "height": 113
+      },
+      ".composer textarea": {
+        "x": 18,
+        "y": 602,
+        "width": 284,
+        "height": 62
+      },
+      ".comptools": {
+        "x": 18,
+        "y": 664,
+        "width": 284,
+        "height": 37
+      },
+      ".give": {
+        "x": 245,
+        "y": 71,
+        "width": 31,
+        "height": 34
+      },
+      ".modal": {
+        "x": 12,
+        "y": 124,
+        "width": 296,
+        "height": 471
+      },
+      ".modalbody": {
+        "x": 13,
+        "y": 191,
+        "width": 294,
+        "height": 341
+      },
+      ".modalbody select": {
+        "x": 29,
+        "y": 292,
+        "width": 262,
+        "height": 39
+      },
+      ".modalbody textarea": {
+        "x": 29,
+        "y": 374,
+        "width": 262,
+        "height": 90
+      },
+      ".sheetfoot": {
+        "x": 13,
+        "y": 533,
+        "width": 294,
+        "height": 62
+      },
+      ".sheetfoot button.primary": {
+        "x": 210,
+        "y": 546,
+        "width": 83,
+        "height": 37
+      }
+    }
+  },
+  {
+    "theme": "dark",
+    "width": 320,
+    "height": 720,
+    "section": "team",
+    "delta": {
+      ".scroll": [
+        0,
+        0,
+        0
+      ],
+      "thead": [
+        221,
+        0,
+        0
+      ],
+      "tbody tr": [
+        221,
+        0,
+        0
+      ]
+    },
+    "reference": {
+      ".scroll": {
+        "x": 14,
+        "y": 233,
+        "width": 292,
+        "height": 433
+      },
+      "thead": {
+        "x": 14,
+        "y": 233,
+        "width": 552,
+        "height": 41
+      },
+      "tbody tr": {
+        "x": 14,
+        "y": 274,
+        "width": 552,
+        "height": 65
+      }
+    },
+    "app": {
+      ".scroll": {
+        "x": 14,
+        "y": 233,
+        "width": 292,
+        "height": 433
+      },
+      "thead": {
+        "x": 14,
+        "y": 233,
+        "width": 773,
+        "height": 41
+      },
+      "tbody tr": {
+        "x": 14,
+        "y": 274,
+        "width": 773,
+        "height": 65
+      }
+    }
+  },
+  {
+    "theme": "dark",
+    "width": 320,
+    "height": 720,
+    "section": "shifts",
+    "delta": {
+      ".scroll": [
+        0,
+        -130,
+        0
+      ],
+      "thead": [
+        8,
+        0,
+        0
+      ],
+      "tbody tr": [
+        8,
+        0,
+        0
+      ]
+    },
+    "reference": {
+      ".scroll": {
+        "x": 14,
+        "y": 503,
+        "width": 292,
+        "height": 302
+      },
+      "thead": {
+        "x": 14,
+        "y": 503,
+        "width": 402,
+        "height": 41
+      },
+      "tbody tr": {
+        "x": 14,
+        "y": 544,
+        "width": 402,
+        "height": 65
+      }
+    },
+    "app": {
+      ".scroll": {
+        "x": 14,
+        "y": 503,
+        "width": 292,
+        "height": 172
+      },
+      "thead": {
+        "x": 14,
+        "y": 503,
+        "width": 410,
+        "height": 41
+      },
+      "tbody tr": {
+        "x": 14,
+        "y": 544,
+        "width": 410,
+        "height": 65
+      }
+    }
+  },
+  {
+    "theme": "dark",
+    "width": 390,
+    "height": 844,
+    "section": "inbox",
+    "delta": {
+      ".thread": [
+        0,
+        0,
+        0
+      ],
+      ".composer": [
+        0,
+        0,
+        0
+      ],
+      ".composer textarea": [
+        0,
+        0,
+        0
+      ],
+      ".comptools": [
+        0,
+        0,
+        0
+      ],
+      ".give": [
+        0,
+        0,
+        0
+      ],
+      ".modal": [
+        0,
+        0,
+        0
+      ],
+      ".modalbody": [
+        0,
+        0,
+        0
+      ],
+      ".modalbody select": [
+        0,
+        0,
+        0
+      ],
+      ".modalbody textarea": [
+        0,
+        0,
+        0
+      ],
+      ".sheetfoot": [
+        0,
+        0,
+        0
+      ],
+      ".sheetfoot button.primary": [
+        0,
+        0,
+        0
+      ]
+    },
+    "reference": {
+      ".thread": {
+        "x": 0,
+        "y": 118,
+        "width": 390,
+        "height": 571
+      },
+      ".composer": {
+        "x": 11,
+        "y": 719,
+        "width": 368,
+        "height": 113
+      },
+      ".composer textarea": {
+        "x": 18,
+        "y": 726,
+        "width": 354,
+        "height": 62
+      },
+      ".comptools": {
+        "x": 18,
+        "y": 788,
+        "width": 354,
+        "height": 37
+      },
+      ".give": {
+        "x": 315,
+        "y": 71,
+        "width": 31,
+        "height": 34
+      },
+      ".modal": {
+        "x": 12,
+        "y": 186,
+        "width": 366,
+        "height": 471
+      },
+      ".modalbody": {
+        "x": 13,
+        "y": 253,
+        "width": 364,
+        "height": 341
+      },
+      ".modalbody select": {
+        "x": 29,
+        "y": 354,
+        "width": 332,
+        "height": 39
+      },
+      ".modalbody textarea": {
+        "x": 29,
+        "y": 436,
+        "width": 332,
+        "height": 90
+      },
+      ".sheetfoot": {
+        "x": 13,
+        "y": 595,
+        "width": 364,
+        "height": 62
+      },
+      ".sheetfoot button.primary": {
+        "x": 280,
+        "y": 608,
+        "width": 83,
+        "height": 37
+      }
+    },
+    "app": {
+      ".thread": {
+        "x": 0,
+        "y": 118,
+        "width": 390,
+        "height": 571
+      },
+      ".composer": {
+        "x": 11,
+        "y": 719,
+        "width": 368,
+        "height": 113
+      },
+      ".composer textarea": {
+        "x": 18,
+        "y": 726,
+        "width": 354,
+        "height": 62
+      },
+      ".comptools": {
+        "x": 18,
+        "y": 788,
+        "width": 354,
+        "height": 37
+      },
+      ".give": {
+        "x": 315,
+        "y": 71,
+        "width": 31,
+        "height": 34
+      },
+      ".modal": {
+        "x": 12,
+        "y": 186,
+        "width": 366,
+        "height": 471
+      },
+      ".modalbody": {
+        "x": 13,
+        "y": 253,
+        "width": 364,
+        "height": 341
+      },
+      ".modalbody select": {
+        "x": 29,
+        "y": 354,
+        "width": 332,
+        "height": 39
+      },
+      ".modalbody textarea": {
+        "x": 29,
+        "y": 436,
+        "width": 332,
+        "height": 90
+      },
+      ".sheetfoot": {
+        "x": 13,
+        "y": 595,
+        "width": 364,
+        "height": 62
+      },
+      ".sheetfoot button.primary": {
+        "x": 280,
+        "y": 608,
+        "width": 83,
+        "height": 37
+      }
+    }
+  },
+  {
+    "theme": "dark",
+    "width": 390,
+    "height": 844,
+    "section": "team",
+    "delta": {
+      ".scroll": [
+        0,
+        0,
+        0
+      ],
+      "thead": [
+        221,
+        0,
+        0
+      ],
+      "tbody tr": [
+        221,
+        0,
+        0
+      ]
+    },
+    "reference": {
+      ".scroll": {
+        "x": 14,
+        "y": 233,
+        "width": 362,
+        "height": 433
+      },
+      "thead": {
+        "x": 14,
+        "y": 233,
+        "width": 552,
+        "height": 41
+      },
+      "tbody tr": {
+        "x": 14,
+        "y": 274,
+        "width": 552,
+        "height": 65
+      }
+    },
+    "app": {
+      ".scroll": {
+        "x": 14,
+        "y": 233,
+        "width": 362,
+        "height": 433
+      },
+      "thead": {
+        "x": 14,
+        "y": 233,
+        "width": 773,
+        "height": 41
+      },
+      "tbody tr": {
+        "x": 14,
+        "y": 274,
+        "width": 773,
+        "height": 65
+      }
+    }
+  },
+  {
+    "theme": "dark",
+    "width": 390,
+    "height": 844,
+    "section": "shifts",
+    "delta": {
+      ".scroll": [
+        0,
+        -130,
+        0
+      ],
+      "thead": [
+        8,
+        0,
+        0
+      ],
+      "tbody tr": [
+        8,
+        0,
+        0
+      ]
+    },
+    "reference": {
+      ".scroll": {
+        "x": 14,
+        "y": 465,
+        "width": 362,
+        "height": 302
+      },
+      "thead": {
+        "x": 14,
+        "y": 465,
+        "width": 402,
+        "height": 41
+      },
+      "tbody tr": {
+        "x": 14,
+        "y": 506,
+        "width": 402,
+        "height": 65
+      }
+    },
+    "app": {
+      ".scroll": {
+        "x": 14,
+        "y": 465,
+        "width": 362,
+        "height": 172
+      },
+      "thead": {
+        "x": 14,
+        "y": 465,
+        "width": 410,
+        "height": 41
+      },
+      "tbody tr": {
+        "x": 14,
+        "y": 506,
+        "width": 410,
+        "height": 65
+      }
+    }
+  },
+  {
+    "theme": "dark",
+    "width": 768,
+    "height": 1024,
+    "section": "inbox",
+    "delta": {
+      ".thread": [
+        0,
+        0,
+        0
+      ],
+      ".composer": [
+        0,
+        0,
+        0
+      ],
+      ".composer textarea": [
+        0,
+        0,
+        0
+      ],
+      ".comptools": [
+        0,
+        0,
+        0
+      ],
+      ".give": [
+        0,
+        0,
+        0
+      ],
+      ".modal": [
+        0,
+        0,
+        0
+      ],
+      ".modalbody": [
+        0,
+        0,
+        0
+      ],
+      ".modalbody select": [
+        0,
+        0,
+        0
+      ],
+      ".modalbody textarea": [
+        0,
+        0,
+        0
+      ],
+      ".sheetfoot": [
+        0,
+        0,
+        0
+      ],
+      ".sheetfoot button.primary": [
+        0,
+        0,
+        0
+      ]
+    },
+    "reference": {
+      ".thread": {
+        "x": 255,
+        "y": 136,
+        "width": 513,
+        "height": 736
+      },
+      ".composer": {
+        "x": 267,
+        "y": 902,
+        "width": 489,
+        "height": 110
+      },
+      ".composer textarea": {
+        "x": 274,
+        "y": 909,
+        "width": 475,
+        "height": 59
+      },
+      ".comptools": {
+        "x": 274,
+        "y": 968,
+        "width": 475,
+        "height": 37
+      },
+      ".give": {
+        "x": 678,
+        "y": 84,
+        "width": 34,
+        "height": 34
+      },
+      ".modal": {
+        "x": 149,
+        "y": 283,
+        "width": 470,
+        "height": 458
+      },
+      ".modalbody": {
+        "x": 150,
+        "y": 350,
+        "width": 468,
+        "height": 324
+      },
+      ".modalbody select": {
+        "x": 170,
+        "y": 455,
+        "width": 428,
+        "height": 39
+      },
+      ".modalbody textarea": {
+        "x": 170,
+        "y": 536,
+        "width": 428,
+        "height": 83
+      },
+      ".sheetfoot": {
+        "x": 150,
+        "y": 674,
+        "width": 468,
+        "height": 66
+      },
+      ".sheetfoot button.primary": {
+        "x": 507,
+        "y": 689,
+        "width": 91,
+        "height": 37
+      }
+    },
+    "app": {
+      ".thread": {
+        "x": 255,
+        "y": 136,
+        "width": 513,
+        "height": 736
+      },
+      ".composer": {
+        "x": 267,
+        "y": 902,
+        "width": 489,
+        "height": 110
+      },
+      ".composer textarea": {
+        "x": 274,
+        "y": 909,
+        "width": 475,
+        "height": 59
+      },
+      ".comptools": {
+        "x": 274,
+        "y": 968,
+        "width": 475,
+        "height": 37
+      },
+      ".give": {
+        "x": 678,
+        "y": 84,
+        "width": 34,
+        "height": 34
+      },
+      ".modal": {
+        "x": 149,
+        "y": 283,
+        "width": 470,
+        "height": 458
+      },
+      ".modalbody": {
+        "x": 150,
+        "y": 350,
+        "width": 468,
+        "height": 324
+      },
+      ".modalbody select": {
+        "x": 170,
+        "y": 455,
+        "width": 428,
+        "height": 39
+      },
+      ".modalbody textarea": {
+        "x": 170,
+        "y": 536,
+        "width": 428,
+        "height": 83
+      },
+      ".sheetfoot": {
+        "x": 150,
+        "y": 674,
+        "width": 468,
+        "height": 66
+      },
+      ".sheetfoot button.primary": {
+        "x": 507,
+        "y": 689,
+        "width": 91,
+        "height": 37
+      }
+    }
+  },
+  {
+    "theme": "dark",
+    "width": 768,
+    "height": 1024,
+    "section": "team",
+    "delta": {
+      ".scroll": [
+        0,
+        0,
+        0
+      ],
+      "thead": [
+        63,
+        0,
+        0
+      ],
+      "tbody tr": [
+        63,
+        0,
+        0
+      ]
+    },
+    "reference": {
+      ".scroll": {
+        "x": 19,
+        "y": 210,
+        "width": 730,
+        "height": 469
+      },
+      "thead": {
+        "x": 19,
+        "y": 210,
+        "width": 730,
+        "height": 41
+      },
+      "tbody tr": {
+        "x": 19,
+        "y": 251,
+        "width": 730,
+        "height": 71
+      }
+    },
+    "app": {
+      ".scroll": {
+        "x": 19,
+        "y": 210,
+        "width": 730,
+        "height": 469
+      },
+      "thead": {
+        "x": 19,
+        "y": 210,
+        "width": 793,
+        "height": 41
+      },
+      "tbody tr": {
+        "x": 19,
+        "y": 251,
+        "width": 793,
+        "height": 71
+      }
+    }
+  },
+  {
+    "theme": "dark",
+    "width": 768,
+    "height": 1024,
+    "section": "shifts",
+    "delta": {
+      ".scroll": [
+        0,
+        -142,
+        0
+      ],
+      "thead": [
+        0,
+        0,
+        0
+      ],
+      "tbody tr": [
+        0,
+        0,
+        0
+      ]
+    },
+    "reference": {
+      ".scroll": {
+        "x": 19,
+        "y": 464,
+        "width": 730,
+        "height": 326
+      },
+      "thead": {
+        "x": 19,
+        "y": 464,
+        "width": 730,
+        "height": 41
+      },
+      "tbody tr": {
+        "x": 19,
+        "y": 505,
+        "width": 730,
+        "height": 71
+      }
+    },
+    "app": {
+      ".scroll": {
+        "x": 19,
+        "y": 464,
+        "width": 730,
+        "height": 184
+      },
+      "thead": {
+        "x": 19,
+        "y": 464,
+        "width": 730,
+        "height": 41
+      },
+      "tbody tr": {
+        "x": 19,
+        "y": 505,
+        "width": 730,
+        "height": 71
+      }
+    }
+  },
+  {
+    "theme": "dark",
+    "width": 1366,
+    "height": 768,
+    "section": "inbox",
+    "delta": {
+      ".thread": [
+        0,
+        0,
+        0
+      ],
+      ".composer": [
+        0,
+        0,
+        0
+      ],
+      ".composer textarea": [
+        0,
+        0,
+        0
+      ],
+      ".comptools": [
+        0,
+        0,
+        0
+      ],
+      ".give": [
+        0,
+        0,
+        0
+      ],
+      ".modal": [
+        0,
+        0,
+        0
+      ],
+      ".modalbody": [
+        0,
+        0,
+        0
+      ],
+      ".modalbody select": [
+        0,
+        0,
+        0
+      ],
+      ".modalbody textarea": [
+        0,
+        0,
+        0
+      ],
+      ".sheetfoot": [
+        0,
+        0,
+        0
+      ],
+      ".sheetfoot button.primary": [
+        0,
+        0,
+        0
+      ]
+    },
+    "reference": {
+      ".thread": {
+        "x": 506,
+        "y": 136,
+        "width": 573,
+        "height": 471
+      },
+      ".composer": {
+        "x": 526,
+        "y": 640,
+        "width": 533,
+        "height": 110
+      },
+      ".composer textarea": {
+        "x": 533,
+        "y": 647,
+        "width": 519,
+        "height": 59
+      },
+      ".comptools": {
+        "x": 533,
+        "y": 706,
+        "width": 519,
+        "height": 37
+      },
+      ".give": {
+        "x": 956,
+        "y": 84,
+        "width": 107,
+        "height": 33
+      },
+      ".modal": {
+        "x": 448,
+        "y": 155,
+        "width": 470,
+        "height": 458
+      },
+      ".modalbody": {
+        "x": 449,
+        "y": 222,
+        "width": 468,
+        "height": 324
+      },
+      ".modalbody select": {
+        "x": 469,
+        "y": 327,
+        "width": 428,
+        "height": 39
+      },
+      ".modalbody textarea": {
+        "x": 469,
+        "y": 408,
+        "width": 428,
+        "height": 83
+      },
+      ".sheetfoot": {
+        "x": 449,
+        "y": 546,
+        "width": 468,
+        "height": 66
+      },
+      ".sheetfoot button.primary": {
+        "x": 806,
+        "y": 561,
+        "width": 91,
+        "height": 37
+      }
+    },
+    "app": {
+      ".thread": {
+        "x": 506,
+        "y": 136,
+        "width": 573,
+        "height": 471
+      },
+      ".composer": {
+        "x": 526,
+        "y": 640,
+        "width": 533,
+        "height": 110
+      },
+      ".composer textarea": {
+        "x": 533,
+        "y": 647,
+        "width": 519,
+        "height": 59
+      },
+      ".comptools": {
+        "x": 533,
+        "y": 706,
+        "width": 519,
+        "height": 37
+      },
+      ".give": {
+        "x": 956,
+        "y": 84,
+        "width": 107,
+        "height": 33
+      },
+      ".modal": {
+        "x": 448,
+        "y": 155,
+        "width": 470,
+        "height": 458
+      },
+      ".modalbody": {
+        "x": 449,
+        "y": 222,
+        "width": 468,
+        "height": 324
+      },
+      ".modalbody select": {
+        "x": 469,
+        "y": 327,
+        "width": 428,
+        "height": 39
+      },
+      ".modalbody textarea": {
+        "x": 469,
+        "y": 408,
+        "width": 428,
+        "height": 83
+      },
+      ".sheetfoot": {
+        "x": 449,
+        "y": 546,
+        "width": 468,
+        "height": 66
+      },
+      ".sheetfoot button.primary": {
+        "x": 806,
+        "y": 561,
+        "width": 91,
+        "height": 37
+      }
+    }
+  },
+  {
+    "theme": "dark",
+    "width": 1366,
+    "height": 768,
+    "section": "team",
+    "delta": {
+      ".scroll": [
+        0,
+        0,
+        0
+      ],
+      "thead": [
+        0,
+        0,
+        0
+      ],
+      "tbody tr": [
+        0,
+        0,
+        0
+      ]
+    },
+    "reference": {
+      ".scroll": {
+        "x": 244,
+        "y": 219,
+        "width": 1097,
+        "height": 469
+      },
+      "thead": {
+        "x": 244,
+        "y": 219,
+        "width": 1097,
+        "height": 41
+      },
+      "tbody tr": {
+        "x": 244,
+        "y": 260,
+        "width": 1097,
+        "height": 71
+      }
+    },
+    "app": {
+      ".scroll": {
+        "x": 244,
+        "y": 219,
+        "width": 1097,
+        "height": 469
+      },
+      "thead": {
+        "x": 244,
+        "y": 219,
+        "width": 1097,
+        "height": 41
+      },
+      "tbody tr": {
+        "x": 244,
+        "y": 260,
+        "width": 1097,
+        "height": 71
+      }
+    }
+  },
+  {
+    "theme": "dark",
+    "width": 1366,
+    "height": 768,
+    "section": "shifts",
+    "delta": {
+      ".scroll": [
+        0,
+        -142,
+        0
+      ],
+      "thead": [
+        0,
+        0,
+        0
+      ],
+      "tbody tr": [
+        0,
+        0,
+        0
+      ]
+    },
+    "reference": {
+      ".scroll": {
+        "x": 244,
+        "y": 397,
+        "width": 1097,
+        "height": 326
+      },
+      "thead": {
+        "x": 244,
+        "y": 397,
+        "width": 1097,
+        "height": 41
+      },
+      "tbody tr": {
+        "x": 244,
+        "y": 438,
+        "width": 1097,
+        "height": 71
+      }
+    },
+    "app": {
+      ".scroll": {
+        "x": 244,
+        "y": 397,
+        "width": 1097,
+        "height": 184
+      },
+      "thead": {
+        "x": 244,
+        "y": 397,
+        "width": 1097,
+        "height": 41
+      },
+      "tbody tr": {
+        "x": 244,
+        "y": 438,
+        "width": 1097,
+        "height": 71
+      }
+    }
+  },
+  {
+    "theme": "dark",
+    "width": 1440,
+    "height": 900,
+    "section": "inbox",
+    "delta": {
+      ".thread": [
+        0,
+        0,
+        0
+      ],
+      ".composer": [
+        0,
+        0,
+        0
+      ],
+      ".composer textarea": [
+        0,
+        0,
+        0
+      ],
+      ".comptools": [
+        0,
+        0,
+        0
+      ],
+      ".give": [
+        0,
+        0,
+        0
+      ],
+      ".modal": [
+        0,
+        0,
+        0
+      ],
+      ".modalbody": [
+        0,
+        0,
+        0
+      ],
+      ".modalbody select": [
+        0,
+        0,
+        0
+      ],
+      ".modalbody textarea": [
+        0,
+        0,
+        0
+      ],
+      ".sheetfoot": [
+        0,
+        0,
+        0
+      ],
+      ".sheetfoot button.primary": [
+        0,
+        0,
+        0
+      ]
+    },
+    "reference": {
+      ".thread": {
+        "x": 521,
+        "y": 136,
+        "width": 616,
+        "height": 603
+      },
+      ".composer": {
+        "x": 541,
+        "y": 772,
+        "width": 576,
+        "height": 110
+      },
+      ".composer textarea": {
+        "x": 548,
+        "y": 779,
+        "width": 562,
+        "height": 59
+      },
+      ".comptools": {
+        "x": 548,
+        "y": 838,
+        "width": 562,
+        "height": 37
+      },
+      ".give": {
+        "x": 1015,
+        "y": 84,
+        "width": 107,
+        "height": 33
+      },
+      ".modal": {
+        "x": 485,
+        "y": 221,
+        "width": 470,
+        "height": 458
+      },
+      ".modalbody": {
+        "x": 486,
+        "y": 288,
+        "width": 468,
+        "height": 324
+      },
+      ".modalbody select": {
+        "x": 506,
+        "y": 393,
+        "width": 428,
+        "height": 39
+      },
+      ".modalbody textarea": {
+        "x": 506,
+        "y": 474,
+        "width": 428,
+        "height": 83
+      },
+      ".sheetfoot": {
+        "x": 486,
+        "y": 612,
+        "width": 468,
+        "height": 66
+      },
+      ".sheetfoot button.primary": {
+        "x": 843,
+        "y": 627,
+        "width": 91,
+        "height": 37
+      }
+    },
+    "app": {
+      ".thread": {
+        "x": 521,
+        "y": 136,
+        "width": 616,
+        "height": 603
+      },
+      ".composer": {
+        "x": 541,
+        "y": 772,
+        "width": 576,
+        "height": 110
+      },
+      ".composer textarea": {
+        "x": 548,
+        "y": 779,
+        "width": 562,
+        "height": 59
+      },
+      ".comptools": {
+        "x": 548,
+        "y": 838,
+        "width": 562,
+        "height": 37
+      },
+      ".give": {
+        "x": 1015,
+        "y": 84,
+        "width": 107,
+        "height": 33
+      },
+      ".modal": {
+        "x": 485,
+        "y": 221,
+        "width": 470,
+        "height": 458
+      },
+      ".modalbody": {
+        "x": 486,
+        "y": 288,
+        "width": 468,
+        "height": 324
+      },
+      ".modalbody select": {
+        "x": 506,
+        "y": 393,
+        "width": 428,
+        "height": 39
+      },
+      ".modalbody textarea": {
+        "x": 506,
+        "y": 474,
+        "width": 428,
+        "height": 83
+      },
+      ".sheetfoot": {
+        "x": 486,
+        "y": 612,
+        "width": 468,
+        "height": 66
+      },
+      ".sheetfoot button.primary": {
+        "x": 843,
+        "y": 627,
+        "width": 91,
+        "height": 37
+      }
+    }
+  },
+  {
+    "theme": "dark",
+    "width": 1440,
+    "height": 900,
+    "section": "team",
+    "delta": {
+      ".scroll": [
+        0,
+        0,
+        0
+      ],
+      "thead": [
+        0,
+        0,
+        0
+      ],
+      "tbody tr": [
+        0,
+        0,
+        0
+      ]
+    },
+    "reference": {
+      ".scroll": {
+        "x": 244,
+        "y": 219,
+        "width": 1171,
+        "height": 469
+      },
+      "thead": {
+        "x": 244,
+        "y": 219,
+        "width": 1171,
+        "height": 41
+      },
+      "tbody tr": {
+        "x": 244,
+        "y": 260,
+        "width": 1171,
+        "height": 71
+      }
+    },
+    "app": {
+      ".scroll": {
+        "x": 244,
+        "y": 219,
+        "width": 1171,
+        "height": 469
+      },
+      "thead": {
+        "x": 244,
+        "y": 219,
+        "width": 1171,
+        "height": 41
+      },
+      "tbody tr": {
+        "x": 244,
+        "y": 260,
+        "width": 1171,
+        "height": 71
+      }
+    }
+  },
+  {
+    "theme": "dark",
+    "width": 1440,
+    "height": 900,
+    "section": "shifts",
+    "delta": {
+      ".scroll": [
+        0,
+        -142,
+        0
+      ],
+      "thead": [
+        0,
+        0,
+        0
+      ],
+      "tbody tr": [
+        0,
+        0,
+        0
+      ]
+    },
+    "reference": {
+      ".scroll": {
+        "x": 244,
+        "y": 397,
+        "width": 1171,
+        "height": 326
+      },
+      "thead": {
+        "x": 244,
+        "y": 397,
+        "width": 1171,
+        "height": 41
+      },
+      "tbody tr": {
+        "x": 244,
+        "y": 438,
+        "width": 1171,
+        "height": 71
+      }
+    },
+    "app": {
+      ".scroll": {
+        "x": 244,
+        "y": 397,
+        "width": 1171,
+        "height": 184
+      },
+      "thead": {
+        "x": 244,
+        "y": 397,
+        "width": 1171,
+        "height": 41
+      },
+      "tbody tr": {
+        "x": 244,
+        "y": 438,
+        "width": 1171,
+        "height": 71
+      }
+    }
+  },
+  {
+    "theme": "dark",
+    "width": 1920,
+    "height": 1080,
+    "section": "inbox",
+    "delta": {
+      ".thread": [
+        0,
+        0,
+        0
+      ],
+      ".composer": [
+        0,
+        0,
+        0
+      ],
+      ".composer textarea": [
+        0,
+        0,
+        0
+      ],
+      ".comptools": [
+        0,
+        0,
+        0
+      ],
+      ".give": [
+        0,
+        0,
+        0
+      ],
+      ".modal": [
+        0,
+        0,
+        0
+      ],
+      ".modalbody": [
+        0,
+        0,
+        0
+      ],
+      ".modalbody select": [
+        0,
+        0,
+        0
+      ],
+      ".modalbody textarea": [
+        0,
+        0,
+        0
+      ],
+      ".sheetfoot": [
+        0,
+        0,
+        0
+      ],
+      ".sheetfoot button.primary": [
+        0,
+        0,
+        0
+      ]
+    },
+    "reference": {
+      ".thread": {
+        "x": 568,
+        "y": 136,
+        "width": 1014,
+        "height": 783
+      },
+      ".composer": {
+        "x": 592,
+        "y": 952,
+        "width": 966,
+        "height": 110
+      },
+      ".composer textarea": {
+        "x": 599,
+        "y": 959,
+        "width": 952,
+        "height": 59
+      },
+      ".comptools": {
+        "x": 599,
+        "y": 1018,
+        "width": 952,
+        "height": 37
+      },
+      ".give": {
+        "x": 1459,
+        "y": 84,
+        "width": 107,
+        "height": 33
+      },
+      ".modal": {
+        "x": 725,
+        "y": 311,
+        "width": 470,
+        "height": 458
+      },
+      ".modalbody": {
+        "x": 726,
+        "y": 378,
+        "width": 468,
+        "height": 324
+      },
+      ".modalbody select": {
+        "x": 746,
+        "y": 483,
+        "width": 428,
+        "height": 39
+      },
+      ".modalbody textarea": {
+        "x": 746,
+        "y": 564,
+        "width": 428,
+        "height": 83
+      },
+      ".sheetfoot": {
+        "x": 726,
+        "y": 702,
+        "width": 468,
+        "height": 66
+      },
+      ".sheetfoot button.primary": {
+        "x": 1083,
+        "y": 717,
+        "width": 91,
+        "height": 37
+      }
+    },
+    "app": {
+      ".thread": {
+        "x": 568,
+        "y": 136,
+        "width": 1014,
+        "height": 783
+      },
+      ".composer": {
+        "x": 592,
+        "y": 952,
+        "width": 966,
+        "height": 110
+      },
+      ".composer textarea": {
+        "x": 599,
+        "y": 959,
+        "width": 952,
+        "height": 59
+      },
+      ".comptools": {
+        "x": 599,
+        "y": 1018,
+        "width": 952,
+        "height": 37
+      },
+      ".give": {
+        "x": 1459,
+        "y": 84,
+        "width": 107,
+        "height": 33
+      },
+      ".modal": {
+        "x": 725,
+        "y": 311,
+        "width": 470,
+        "height": 458
+      },
+      ".modalbody": {
+        "x": 726,
+        "y": 378,
+        "width": 468,
+        "height": 324
+      },
+      ".modalbody select": {
+        "x": 746,
+        "y": 483,
+        "width": 428,
+        "height": 39
+      },
+      ".modalbody textarea": {
+        "x": 746,
+        "y": 564,
+        "width": 428,
+        "height": 83
+      },
+      ".sheetfoot": {
+        "x": 726,
+        "y": 702,
+        "width": 468,
+        "height": 66
+      },
+      ".sheetfoot button.primary": {
+        "x": 1083,
+        "y": 717,
+        "width": 91,
+        "height": 37
+      }
+    }
+  },
+  {
+    "theme": "dark",
+    "width": 1920,
+    "height": 1080,
+    "section": "team",
+    "delta": {
+      ".scroll": [
+        0,
+        0,
+        0
+      ],
+      "thead": [
+        0,
+        0,
+        0
+      ],
+      "tbody tr": [
+        0,
+        0,
+        0
+      ]
+    },
+    "reference": {
+      ".scroll": {
+        "x": 263,
+        "y": 231,
+        "width": 1624,
+        "height": 469
+      },
+      "thead": {
+        "x": 263,
+        "y": 231,
+        "width": 1624,
+        "height": 41
+      },
+      "tbody tr": {
+        "x": 263,
+        "y": 272,
+        "width": 1624,
+        "height": 71
+      }
+    },
+    "app": {
+      ".scroll": {
+        "x": 263,
+        "y": 231,
+        "width": 1624,
+        "height": 469
+      },
+      "thead": {
+        "x": 263,
+        "y": 231,
+        "width": 1624,
+        "height": 41
+      },
+      "tbody tr": {
+        "x": 263,
+        "y": 272,
+        "width": 1624,
+        "height": 71
+      }
+    }
+  },
+  {
+    "theme": "dark",
+    "width": 1920,
+    "height": 1080,
+    "section": "shifts",
+    "delta": {
+      ".scroll": [
+        0,
+        -142,
+        0
+      ],
+      "thead": [
+        0,
+        0,
+        0
+      ],
+      "tbody tr": [
+        0,
+        0,
+        0
+      ]
+    },
+    "reference": {
+      ".scroll": {
+        "x": 263,
+        "y": 421,
+        "width": 1624,
+        "height": 326
+      },
+      "thead": {
+        "x": 263,
+        "y": 421,
+        "width": 1624,
+        "height": 41
+      },
+      "tbody tr": {
+        "x": 263,
+        "y": 462,
+        "width": 1624,
+        "height": 71
+      }
+    },
+    "app": {
+      ".scroll": {
+        "x": 263,
+        "y": 421,
+        "width": 1624,
+        "height": 184
+      },
+      "thead": {
+        "x": 263,
+        "y": 421,
+        "width": 1624,
+        "height": 41
+      },
+      "tbody tr": {
+        "x": 263,
+        "y": 462,
+        "width": 1624,
+        "height": 71
+      }
+    }
+  }
+]

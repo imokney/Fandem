@@ -1,0 +1,58 @@
+/* Motion is opt-in at paint time. Only interactive elements move after initial entry. */
+.sheet,.modal{animation:none}
+:root{--quick:150ms;--spring:cubic-bezier(.2,.8,.2,1);--settle:cubic-bezier(.25,.9,.28,1.3)}
+:root[data-motion="fast"]{--quick:85ms}
+.motion-choice{display:flex;flex-direction:column;gap:7px;min-width:0}
+.motion-choice .segment button{font-size:.84rem;padding:6px 7px}
+.motion-choice .link{display:flex;align-items:center;gap:5px;font-weight:550;font-size:.81rem}
+.motion-sample{color:var(--key);height:22px;gap:3px;display:inline-flex;align-items:flex-end}
+.motion-sample i{width:3.5px;border-radius:4px;background:currentColor;display:block;transform-origin:center bottom}
+.motion-sample i:nth-child(1){height:38%;opacity:.6}
+.motion-sample i:nth-child(2){height:72%;opacity:.8}
+.motion-sample i:nth-child(3){height:52%;opacity:.74}
+.motion-sample i:nth-child(4){height:94%}
+.motion-choice .segment .chosen{color:var(--key)}
+.motion-choice h3{margin:0 2px}
+.fd-ghost,.fd-ghost *{pointer-events:none!important;user-select:none!important}
+.fd-ghost{position:fixed;inset:0;z-index:24;contain:layout paint}
+.fd-check{display:grid;place-items:center;position:fixed;width:21px;height:21px;border-radius:100%;background:var(--ok);color:var(--paper);pointer-events:none;z-index:28}
+.fd-check:before{content:"";position:absolute;inset:0;border-radius:100%;border:1.5px solid var(--ok);animation:fdRipple .37s ease-out both}
+@keyframes fdRipple{from{transform:scale(.88);opacity:.88}to{transform:scale(1.9);opacity:0}}
+@keyframes fdTheme{from{clip-path:circle(0px at var(--from-x) var(--from-y))}to{clip-path:circle(var(--radius) at var(--from-x) var(--from-y))}}
+:root.fd-theme::view-transition-old(root),:root.fd-theme::view-transition-new(root){animation:none;mix-blend-mode:normal}
+:root.fd-theme::view-transition-new(root){animation:fdTheme .42s cubic-bezier(.36,.1,.18,1) both}
+:root.fd-theme::view-transition{pointer-events:none}
+:root[data-motion]:not([data-motion="off"]) button:not(.point){transition:background-color var(--quick),color var(--quick),border-color var(--quick),box-shadow var(--quick),transform var(--quick) var(--spring),opacity var(--quick)}
+.primary .icon,.ib .icon,.navitem .icon,.brand>svg,.cover img,.star svg,.tune .icon,.metric .metricTop .icon,.striptile img,.part i{transition:transform var(--quick) var(--spring),color var(--quick),fill var(--quick)}
+.cover img,.albumphoto img{transition:transform 370ms cubic-bezier(.25,.85,.25,1)}
+.bubble,.convo,.taskrow,.metric,.part,.tag{transition:background-color var(--quick) ease}
+input,textarea,select,.composer{transition:border-color var(--quick),box-shadow var(--quick)}
+.composer:focus-within{box-shadow:0 0 0 3px var(--faint),0 4px 18px #131c3c05}
+.motion-choice .segment,.tabs.segment{isolation:isolate}
+.motion-arriving{isolation:isolate;position:relative;background:transparent!important;box-shadow:none!important}
+.motion-arriving:before{content:"";display:block;position:absolute;inset:0;background:var(--motion-paint);z-index:-1;border-radius:inherit;pointer-events:none;transform-origin:center left}
+.motion-arriving.navitem:before{background:var(--faint)}
+.thread,.content,.navlist,.sheetbody,.modalbody{overscroll-behavior:contain}
+@media (hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference){
+ .primary:hover{transform:translateY(-1px);box-shadow:0 4px 12px color-mix(in srgb,var(--a) 18%,transparent)}
+ .send:not(:disabled):hover .icon{transform:translateX(2px) rotate(-8deg)}
+ .ib:not(:disabled):hover .icon,.navitem:hover .icon,.metric:hover .metricTop .icon,.tune:hover .icon{transform:scale(1.09)}
+ .navitem:not(.active):hover .icon{transform:translateX(1px)}
+ .brand:hover>svg{transform:translate(1px,-1px) rotate(-5deg)}
+ .tile:hover .cover img{transform:scale(1.048)}
+ .striptile:hover img{transform:translateY(-2px)}
+ button.metric:hover{transform:translateY(-2px);box-shadow:0 6px 16px #2c266a09}
+ .part:hover i{transform:scale(1.28)}
+ .star:hover svg{transform:rotate(-9deg) scale(1.14)}
+ .swatch:hover{transform:scale(1.1)}
+ .ib:active,.primary:active,.minor:active,.tune:active,.tab:active,.striptile:active,.star:active{transform:scale(.965)}
+ .primary:disabled:hover{transform:none;box-shadow:none;background:var(--a)}
+ .metric:active{transform:translateY(0)}
+}
+@media(prefers-reduced-motion:reduce){
+ *,*:before,*:after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
+ .albumcard:hover .albumphoto img{transform:none}
+}
+html[data-motion="off"] *,html[data-motion="off"] *::before,html[data-motion="off"] *::after{transition:none!important;animation:none!important;scroll-behavior:auto!important}
+html[data-motion="off"] :is(button,.icon,.metric,.striptile,.part,.cover,.albumcard,.albumphoto,.brand):not(.point):is(:hover,:active) :is(.icon,img,i,svg),html[data-motion="off"] :is(.ib,.primary,.minor,.tune,.star,.metric,.striptile,.swatch):is(:hover,:active){transform:none!important}
+@media(max-width:405px){.motion-choice .tabs.segment{display:flex;gap:2px}.motion-choice .tabs.segment button{min-width:0;flex:1;padding-inline:3px;font-size:.8rem}}

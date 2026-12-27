@@ -1,0 +1,12 @@
+spec/
+packages/contracts/openapi.json
+packages/contracts/types.ts
+packages/demo-source/
+apps/web/style.css
+apps/web/mobile.css
+apps/web/screens.css
+apps/web/motion.css
+evidence/
+.local/
+**/dist/
+**/node_modules/

@@ -50,3 +50,8 @@ desktop.ini
 .idea/
 .vscode/
 *.swp
+/.local/
+
+/evidence/visual/*.png
+/evidence/visual/*.webp
+/evidence/route/*.png

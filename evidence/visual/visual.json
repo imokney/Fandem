@@ -1,0 +1,250 @@
+[
+  {
+    "file": "home.png",
+    "width": 1440,
+    "height": 900,
+    "overflow": [],
+    "different": 25360,
+    "percent": 1.96
+  },
+  {
+    "file": "inbox.png",
+    "width": 1440,
+    "height": 900,
+    "overflow": [],
+    "different": 42488,
+    "percent": 3.28
+  },
+  {
+    "file": "fans.png",
+    "width": 1440,
+    "height": 900,
+    "overflow": [],
+    "different": 27610,
+    "percent": 2.13
+  },
+  {
+    "file": "tasks.png",
+    "width": 1440,
+    "height": 900,
+    "overflow": [],
+    "different": 13159,
+    "percent": 1.02
+  },
+  {
+    "file": "vault.png",
+    "width": 1440,
+    "height": 900,
+    "overflow": [],
+    "different": 1256,
+    "percent": 0.1
+  },
+  {
+    "file": "calendar.png",
+    "width": 1440,
+    "height": 900,
+    "overflow": [],
+    "different": 5468,
+    "percent": 0.42
+  },
+  {
+    "file": "campaigns.png",
+    "width": 1440,
+    "height": 900,
+    "overflow": [],
+    "different": 28579,
+    "percent": 2.21
+  },
+  {
+    "file": "scripts.png",
+    "width": 1440,
+    "height": 900,
+    "overflow": [],
+    "different": 21307,
+    "percent": 1.64
+  },
+  {
+    "file": "rules.png",
+    "width": 1440,
+    "height": 900,
+    "overflow": [],
+    "different": 13613,
+    "percent": 1.05
+  },
+  {
+    "file": "stats.png",
+    "width": 1440,
+    "height": 900,
+    "overflow": [],
+    "different": 18203,
+    "percent": 1.4
+  },
+  {
+    "file": "traffic.png",
+    "width": 1440,
+    "height": 900,
+    "overflow": [],
+    "different": 18055,
+    "percent": 1.39
+  },
+  {
+    "file": "money.png",
+    "width": 1440,
+    "height": 900,
+    "overflow": [],
+    "different": 22056,
+    "percent": 1.7
+  },
+  {
+    "file": "accounts.png",
+    "width": 1440,
+    "height": 900,
+    "overflow": [],
+    "different": 36492,
+    "percent": 2.82
+  },
+  {
+    "file": "team.png",
+    "width": 1440,
+    "height": 900,
+    "overflow": [],
+    "different": 15737,
+    "percent": 1.21
+  },
+  {
+    "file": "shifts.png",
+    "width": 1440,
+    "height": 900,
+    "overflow": [],
+    "different": 9469,
+    "percent": 0.73
+  },
+  {
+    "file": "audit.png",
+    "width": 1440,
+    "height": 900,
+    "overflow": [],
+    "different": 10963,
+    "percent": 0.85
+  },
+  {
+    "file": "settings.png",
+    "width": 1440,
+    "height": 900,
+    "overflow": [],
+    "different": 19054,
+    "percent": 1.47
+  },
+  {
+    "file": "manager.png",
+    "width": 1440,
+    "height": 900,
+    "overflow": [],
+    "different": 28114,
+    "percent": 2.17
+  },
+  {
+    "file": "operator.png",
+    "width": 1440,
+    "height": 900,
+    "overflow": [],
+    "different": 36752,
+    "percent": 2.84
+  },
+  {
+    "file": "operator-dark.png",
+    "width": 1440,
+    "height": 900,
+    "overflow": [],
+    "different": 38246,
+    "percent": 2.95
+  },
+  {
+    "file": "content.png",
+    "width": 1440,
+    "height": 900,
+    "overflow": [],
+    "different": 5407,
+    "percent": 0.42
+  },
+  {
+    "file": "creator.png",
+    "width": 1440,
+    "height": 900,
+    "overflow": [],
+    "different": 27249,
+    "percent": 2.1
+  },
+  {
+    "file": "handoff.png",
+    "width": 1440,
+    "height": 900,
+    "overflow": [],
+    "different": 31091,
+    "percent": 2.4
+  },
+  {
+    "file": "overlap.png",
+    "width": 1440,
+    "height": 900,
+    "overflow": [],
+    "different": 30023,
+    "percent": 2.32
+  },
+  {
+    "file": "personal.png",
+    "width": 1440,
+    "height": 900,
+    "overflow": [],
+    "different": 11033,
+    "percent": 0.85
+  },
+  {
+    "file": "widgets.png",
+    "width": 1440,
+    "height": 900,
+    "overflow": [],
+    "different": 29395,
+    "percent": 2.27
+  },
+  {
+    "file": "phone-chat.png",
+    "width": 390,
+    "height": 844,
+    "overflow": [],
+    "different": 1689,
+    "percent": 0.51
+  },
+  {
+    "file": "phone-calendar.png",
+    "width": 390,
+    "height": 844,
+    "overflow": [],
+    "different": 4121,
+    "percent": 1.25
+  },
+  {
+    "file": "tablet.png",
+    "width": 768,
+    "height": 1024,
+    "overflow": [],
+    "different": 6118,
+    "percent": 0.78
+  },
+  {
+    "file": "compact.png",
+    "width": 1366,
+    "height": 768,
+    "overflow": [],
+    "different": 21478,
+    "percent": 2.05
+  },
+  {
+    "file": "large.png",
+    "width": 1920,
+    "height": 1080,
+    "overflow": [],
+    "different": 42972,
+    "percent": 2.07
+  }
+]

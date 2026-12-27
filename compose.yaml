@@ -1,0 +1,39 @@
+services:
+  init:
+    image: node:24-bookworm-slim
+    volumes: [creds:/run/fd]
+    command: ["node","-e","const fs=require('fs'),p='/run/fd/db'; if(!fs.existsSync(p))fs.writeFileSync(p,require('crypto').randomBytes(32).toString('hex'),{mode:0o644})"]
+  db:
+    image: postgres:17-bookworm
+    depends_on:
+      init:
+        condition: service_completed_successfully
+    environment:
+      POSTGRES_USER: fandem
+      POSTGRES_DB: fandem
+      POSTGRES_PASSWORD_FILE: /run/fd/db
+    volumes: [database:/var/lib/postgresql/data, creds:/run/fd:ro]
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "fandem"]
+      interval: 3s
+      timeout: 3s
+      retries: 30
+  app:
+    build: .
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:${PORT:-4173}:4173"
+    environment:
+      IN_CONTAINER: "true"
+      APP_ORIGIN: http://127.0.0.1:${PORT:-4173}
+      APP_MODE: local
+      DEMO_LOGIN: "true"
+      MEDIA_ROOT: /srv/media
+      DEMO_DATASET: ${DEMO_DATASET:-acceptance}
+    volumes: [media:/srv/media, creds:/run/fd:ro]
+volumes:
+  creds:
+  database:
+  media:

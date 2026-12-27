@@ -1,0 +1,22 @@
+
+> fandem@0.1.0 test:e2e
+> playwright test
+
+
+Running 6 tests using 1 worker
+
+mark home,inbox,fans,tasks,vault,calendar,campaigns,scripts,rules,stats,traffic,money,accounts,team,shifts,audit,settings
+nika home,inbox,fans,tasks,vault,calendar,campaigns,scripts,rules,stats,traffic,accounts,team,shifts,audit,settings
+sasha home,inbox,fans,tasks,vault,scripts,shifts,settings
+lera home,inbox,fans,tasks,vault,scripts,shifts,settings
+ira home,tasks,vault,calendar,campaigns,scripts,settings
+mia home,tasks,vault,calendar,stats,money,settings
+  ok 1 tests\workflow.spec.ts:32:1 › FD-T05,06,07,09,37 роли, клавиатура и маршруты (14.2s)
+owner route: A → B → A, dates persisted, one demo post published, transfer in audit, Sasha dark on re-entry
+  ok 2 tests\workflow.spec.ts:82:1 › FD-T11–13,23,39,41 три браузера и смена (1.4m)
+  ok 3 tests\workflow.spec.ts:301:1 › FD-T06,07,08,09 конфигурации и две вкладки (22.6s)
+  ok 4 tests\workflow.spec.ts:370:1 › FD-T16 отзыв доступа очищает открытый чат и историю переходов (5.9s)
+  ok 5 tests\workflow.spec.ts:387:1 › FD-T17–21,37 потеря связи, поиск, связанная задача, шаблоны и аудит (10.2s)
+  ok 6 tests\workflow.spec.ts:474:1 › FD-T22,27,28,34,37 загрузка, копия рассылки, тест правила и трафик (7.1s)
+
+  6 passed (2.4m)

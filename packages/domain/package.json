@@ -1,0 +1,6 @@
+{
+  "name": "@fandem/domain",
+  "private": true,
+  "type": "module",
+  "dependencies": {}
+}
