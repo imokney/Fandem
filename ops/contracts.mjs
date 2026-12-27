@@ -9,6 +9,13 @@ const str = { type: 'string' },
   list = (items) => ({ type: 'array', items }),
   ref = (name) => ({ $ref: '#/components/schemas/' + name })
 const extra = {
+  Account: { channel: str },
+  Viewer: {
+    organization: str,
+    agency: str,
+    denied: list(str),
+    directory: list({ type: 'object', properties: { id: str, name: str }, required: ['id', 'name'] }),
+  },
   Summary: {
     earningsByShift: list({
       type: 'object',

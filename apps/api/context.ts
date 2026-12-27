@@ -2,7 +2,7 @@ import type { Tx } from '../../db/connection.ts'
 import { id, now } from '../../db/connection.ts'
 import type { Data } from '../../db/store.ts'
 import type { DemoIdentity, Member } from '../../packages/contracts/types.ts'
-import type { Account } from '../../packages/demo-source/adapter.mts'
+
 export class Problem extends Error {
   status: number
   code: string
@@ -37,7 +37,7 @@ export type Params = Record<string, string>
 export type Ctx = {
   db: Tx
   op: string
-  a: Account
+  a: string
   u: DemoIdentity
   d: Data
   p: Params
@@ -80,8 +80,8 @@ export async function event(
   outcome = 'ok',
 ) {
   await db.query(
-    `with n as (update organizations set cursor=cursor+1 where org_id='fd' returning cursor)
-insert into events(org_id,id,account_id,actor,action,object_id,request_id,outcome,audience) select 'fd',cursor,$1,$2,$3,$4,$5,$6,$7 from n`,
+    `with n as (update organizations set cursor=cursor+1 where org_id=active_org() returning cursor)
+insert into events(org_id,id,account_id,actor,action,object_id,request_id,outcome,audience) select active_org(),cursor,$1,$2,$3,$4,$5,$6,$7 from n`,
     [a, actor, action, object, request, outcome, audience],
   )
 }

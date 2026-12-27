@@ -1,4 +1,8 @@
 import 'reflect-metadata'
+import { network, origin } from '../../db/runtime.ts'
+import { cookie, audit, type Session } from './access.ts'
+import { environment, pilot } from './pilot.ts'
+import { capabilities } from './organizations.ts'
 import { Module, Injectable } from '@nestjs/common'
 import { NestFactory } from '@nestjs/core'
 import { FastifyAdapter, type NestFastifyApplication } from '@nestjs/platform-fastify'
@@ -22,8 +26,6 @@ import { worker, heartbeat, checkSnapshot } from './source.ts'
 import { stream } from './stream.ts'
 const ajv = new Ajv2020({ strict: false })
 formats(ajv)
-const origin = new URL(env.APP_ORIGIN || 'http://127.0.0.1:4173')
-if (!['127.0.0.1', 'localhost', '[::1]'].includes(origin.hostname)) throw Error('Только локальный режим')
 type Operation = {
   operationId: string
   'x-roles': string[]
@@ -94,7 +96,8 @@ class Gateway {
       const write = req.method !== 'GET',
         key = String(headers['idempotency-key'] || ''),
         version = Number(String(headers['if-match'] || '').replace(/^"(\d+)"$/, '$1'))
-      const token = headers.cookie?.match(/(?:^|; *)fd_session=([a-f0-9]+)/)?.[1] || ''
+      const token = cookie(req)
+      let principal: Session | undefined
       reply.header('cache-control', 'no-store').header('X-Content-Type-Options', 'nosniff')
       try {
         allow(
@@ -161,6 +164,31 @@ class Gateway {
               return viewer(db, u)
             }
             const u = await identity(db, token, personalDraft && write)
+            if (network) {
+              principal = u as Session
+              if (name === 'me') return viewer(db, u)
+              allow(principal.org && p.tenant === principal.org && !principal.denied.includes(name))
+              allow(!['sourceControl', 'grant', 'logout'].includes(name))
+              if (name === 'setRate') allow(principal.recent)
+              if (a) {
+                const model = found((await accounts(db, u.id)).find((x) => x.id === a))
+                if (
+                  [
+                    'send',
+                    'confirmOffer',
+                    'previewOffer',
+                    'reconcile',
+                    'scheduleCampaign',
+                    'createRule',
+                    'testRule',
+                    'startShift',
+                  ].includes(name)
+                )
+                  allow(model.channel === 'training')
+                if (['previewCsv', 'commitCsv'].includes(name))
+                  allow(capabilities(model.channel!).includes('csv'))
+              }
+            }
             allow(op['x-roles'].includes(u.role))
             if (headers['x-fd-user']) allow(headers['x-fd-user'] === u.id)
             if (name === 'logout') {
@@ -174,13 +202,13 @@ class Gateway {
               allow(
                 (
                   await db.query(
-                    "select 1 from grants where org_id='fd' and account_id=$1 and user_id=$2 and enabled for share",
+                    'select 1 from grants where org_id=active_org() and account_id=$1 and user_id=$2 and enabled for share',
                     [a, u.id],
                   )
                 ).rowCount,
               )
               await db.query(
-                "select 1 from documents where org_id='fd' and account_id=$1 and kind='chats' and id=$2 for share",
+                "select 1 from documents where org_id=active_org() and account_id=$1 and kind='chats' and id=$2 for share",
                 [a, p.chatId],
               )
             } else if (a) allow((await accounts(db, u.id)).some((x) => x.id === a))
@@ -210,7 +238,7 @@ class Gateway {
             if (write) {
               const prior = (
                 await db.query(
-                  "select fingerprint,result from requests where org_id='fd' and user_id=$1 and key=$2",
+                  'select fingerprint,result from requests where org_id=active_org() and user_id=$1 and key=$2',
                   [u.id, key],
                 )
               ).rows[0]
@@ -228,7 +256,7 @@ class Gateway {
               a && !personalDraft
                 ? (
                     await db.query<Member>(
-                      'select p.id,p.name,p.role,g.enabled granted,g.version::int as "grantVersion" from people p join grants g on g.user_id=p.id and p.org_id=g.org_id where g.account_id=$1 order by p.id',
+                      'select p.id,p.name,p.role,g.enabled granted,g.version::int as "grantVersion" from people p join grants g on g.user_id=p.id and p.org_id=g.org_id where p.org_id=active_org() and g.account_id=$1 order by p.id',
                       [a],
                     )
                   ).rows
@@ -255,7 +283,7 @@ class Gateway {
                 await db.query(
                   `select r.result from requests r join documents d
                   on d.org_id=r.org_id and d.kind='commands' and d.id=r.result->>'commandId'
-                  where r.org_id='fd' and r.user_id=$1 and r.key=$2 and d.account_id=$3
+                  where r.org_id=active_org() and r.user_id=$1 and r.key=$2 and d.account_id=$3
                     and d.payload->>'chatId'=$4 and d.payload->>'userId'=$1`,
                   [u.id, q.submission, a, p.chatId],
                 )
@@ -263,7 +291,7 @@ class Gateway {
               if (receipt?.commandId && receipt.draftVersion) Object.assign(r, { receipt })
             }
             if (write) {
-              await db.query("insert into requests values('fd',$1,$2,$3,$4)", [
+              await db.query('insert into requests values(active_org(),$1,$2,$3,$4)', [
                 u.id,
                 key,
                 fingerprint,
@@ -271,7 +299,11 @@ class Gateway {
               ])
               if (a) {
                 await save(db, a, d, before, u.id)
-                const obj = ctx.object || Object.values(p)[1] || (r as { id?: string }).id || a
+                const obj =
+                  ctx.object ||
+                  Object.entries(p).find(([key]) => !['tenant', 'accountId'].includes(key))?.[1] ||
+                  (r as { id?: string }).id ||
+                  a
                 const readers = /Post$/.test(name)
                   ? ['owner', 'manager', 'model', 'content']
                   : /Album$/.test(name)
@@ -297,9 +329,26 @@ class Gateway {
             ? JSON.stringify([a, p.chatId ?? (body as { chatId?: string }).chatId])
             : undefined,
           personalDraft,
+          network ? { token } : undefined,
         )
+        if (network && principal) {
+          if (!['events', 'sourceStatus', 'notifications', 'me'].includes(name))
+            await pool.query(
+              "update login_sessions set touched_at=now() where token=$1 and touched_at<now()-interval '1 minute'",
+              [hash(token)],
+            )
+          if (['file', 'ledgerCsv', 'fansCsv', 'auditCsv'].includes(name))
+            await audit(principal.id, principal.org, name, 'ok', requestId)
+        }
         if (name === 'events')
-          return stream(reply, token, a, result.streamUser, headers['last-event-id'] as string)
+          return stream(
+            reply,
+            token,
+            a,
+            result.streamUser,
+            headers['last-event-id'] as string,
+            principal?.org || 'fd',
+          )
         if (Buffer.isBuffer(result)) {
           if (name === 'file')
             return reply
@@ -319,6 +368,8 @@ class Gateway {
       } catch (err) {
         const e = err as Problem & { statusCode?: number }
         const status = e.status || e.statusCode || (e.code === '23505' ? 409 : 503)
+        if (network && principal)
+          await audit(principal.id, principal.org, name, 'denied', requestId).catch(() => {})
         if (status >= 500) console.error(name, e.code || e.name, requestId)
         reply.code(status)
         return {
@@ -343,24 +394,39 @@ Injectable()(Gateway)
 class AppModule {}
 Module({ providers: [Gateway] })(AppModule)
 await setup()
-await checkSnapshot()
+if (!network) await checkSnapshot()
 const app = await NestFactory.create<NestFastifyApplication>(
   AppModule,
-  new FastifyAdapter({ bodyLimit: 1024 * 1024 }),
+  new FastifyAdapter({
+    bodyLimit: 1024 * 1024,
+    trustProxy: network && env.TRUSTED_PROXY ? env.TRUSTED_PROXY : false,
+  }),
   { logger: false },
 )
 const server = app.getHttpAdapter().getInstance()
 await server.register(multipart, { limits: { files: 1, fields: 0, fileSize: 10 * 1024 * 1024 } })
-await server.register(serve, { root: resolve('apps/web/dist'), wildcard: false, index: false })
+await server.register(serve, {
+  root: resolve(env.WEB_ROOT || 'apps/web/dist'),
+  wildcard: false,
+  index: false,
+})
+server.get('/api/v1/environment', environment)
+server.get('/api/v1/live', () => ({ status: 'live' }))
+if (network) server.post('/api/v1/pilot/:action', { bodyLimit: 16384 }, pilot)
 for (const [path, methods] of Object.entries(spec.paths))
   for (const [method, op] of Object.entries(methods)) {
+    if (network && ['demoProfiles', 'demoLogin', 'sourceControl', 'grant', 'logout'].includes(op.operationId))
+      continue
     server.route({
       method: method.toUpperCase() as HTTPMethods,
-      url: '/api/v1' + path.replace(/\{(\w+)\}/g, ':$1'),
+      url:
+        '/api/v1' +
+        (network && !['ready', 'me'].includes(op.operationId) ? '/org/:tenant' : '') +
+        path.replace(/\{(\w+)\}/g, ':$1'),
       handler: app.get(Gateway).handler(op),
     })
   }
-for (const route of ['/', ...ui.navigation.map((n) => n.route)])
+for (const route of ['/', '/login', '/invite', '/reset', '/welcome', ...ui.navigation.map((n) => n.route)])
   server.get(route, (_req, reply) => reply.sendFile('index.html'))
 if (!env.PAUSE_WORKER) worker()
 await app.listen(Number(env.PORT || 4173), env.IN_CONTAINER ? '0.0.0.0' : '127.0.0.1')

@@ -78,7 +78,7 @@ export async function finance(c: Ctx) {
     const file = Buffer.from(
       (
         await db.query(
-          "select payload->'record'->>'file' as data from documents where account_id=$1 and kind='history' and payload->>'kind'='csv' and payload->'record'->>'id'=$2",
+          "select payload->'record'->>'file' as data from documents where org_id=active_org() and account_id=$1 and kind='history' and payload->>'kind'='csv' and payload->'record'->>'id'=$2",
           [a, imp.id],
         )
       ).rows[0].data,

@@ -124,7 +124,7 @@ export async function source(c: Ctx) {
   if (p.commandId) {
     const cmd = found(d.commands.find((x) => x.commandId === p.commandId && (lead || x.userId === u.id)))
     if (op === 'reconcile' && ['unknown', 'review'].includes(cmd.state) && !s.paused && s.state === 'online')
-      reconcile((await provider(db)).channel(a), d, cmd)
+      reconcile((await provider(db)).channel(a as Account), d, cmd)
     const { state, version, commandId, messageId, calls } = cmd
     return { state, version, commandId, messageId, calls }
   }
@@ -142,13 +142,13 @@ export async function source(c: Ctx) {
     case 'connect':
     case 'sync': {
       const box = await provider(db)
-      ingest(d, box.channel(a))
+      ingest(d, box.channel(a as Account))
       break
     }
     case 'gap': {
       found(d.chats.find((x) => x.chatId === b.chatId))
       const box = await provider(db)
-      const gap = box.simulateGap(a, b.chatId)
+      const gap = box.simulateGap(a as Account, b.chatId)
       s.gap = Math.min(...gap.map((m) => m.seq))
       s.state = 'stale'
       await db.query("update simulator set snapshot=$1 where org_id='fd'", [box.save()])

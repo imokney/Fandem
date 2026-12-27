@@ -19,7 +19,7 @@ if (process.env.DATABASE_URL) {
 assert.equal(url.search, '')
 assert.equal(url.hash, '')
 const port = process.env.FD_TEST_PORT || (process.env.FD_SHOW ? '4275' : '4274')
-assert.match(port,/^42\d\d$/)
+assert.match(port, /^42\d\d$/)
 export const origin = 'http://127.0.0.1:' + port,
   base = origin + '/api/v1',
   A = '/accounts/studio-a',
@@ -33,6 +33,12 @@ export async function fresh() {
   if (tables.length) {
     assert.ok(tables.some((x) => x.tablename === 'schema_migrations'))
     assert.equal((await db.query('select dataset from organizations')).rows[0].dataset, dataset)
+    if (tables.some((x) => x.tablename === 'environment_guard')) {
+      assert.equal((await db.query('select environment from environment_guard')).rows[0].environment, dataset)
+      await db.query(
+        'drop table provider_receipts,identity_audit,attempts,challenges,invitations,login_sessions,logins,environment_guard;drop function active_org()',
+      )
+    }
     await db.query(
       'drop table events,ledger,requests,calls,simulator,documents,layouts,grants,accounts,sessions,people,organizations,schema_migrations',
     )

@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "Fandem · локальная CRM",
-    "version": "0.1.1",
+    "version": "0.2.0",
     "description": "Базовые маршруты и типы команд. Границы проекций уточняются в 03 и 07."
   },
   "servers": [
@@ -10190,6 +10190,9 @@
           "timezone": {
             "type": "string",
             "minLength": 1
+          },
+          "channel": {
+            "type": "string"
           }
         },
         "required": [
@@ -10246,6 +10249,36 @@
             "items": {
               "type": "string",
               "minLength": 1
+            }
+          },
+          "organization": {
+            "type": "string"
+          },
+          "agency": {
+            "type": "string"
+          },
+          "denied": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "directory": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "name": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "id",
+                "name"
+              ]
             }
           }
         },

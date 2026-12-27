@@ -38,7 +38,7 @@ export function assignment(d: Data, chat: Chat, actor: string, note: string, to?
   if (to) notify(d, to.userId, 'chat', chat.chatId, 'Вам назначен чат')
   return { chatId: chat.chatId, shiftId: chat.shiftId, assignmentVersion: chat.assignmentVersion }
 }
-function end(c: Ctx, s: D.Shift) {
+export function end(c: Pick<Ctx, 'd' | 'u'>, s: D.Shift) {
   for (const ch of c.d.chats.filter((x) => x.shiftId === s.id)) assignment(c.d, ch, c.u.id, 'Смена закрыта')
   s.state = 'closed'
   s.endedAt = now()
@@ -108,8 +108,8 @@ export async function work(c: Ctx) {
   const user = u.id
   if (op === 'members') {
     const shared = await db.query<{ user_id: string; name: string }>(
-      'select g.user_id, a.name from grants g join accounts a on a.org_id=g.org_id and a.id=g.account_id join grants viewer on viewer.account_id=a.id and viewer.org_id=a.org_id where g.enabled and viewer.enabled and viewer.user_id=$1 and a.org_id=$2 order by a.id',
-      [user, 'fd'],
+      'select g.user_id, a.name from grants g join accounts a on a.org_id=g.org_id and a.id=g.account_id join grants viewer on viewer.account_id=a.id and viewer.org_id=a.org_id where g.enabled and viewer.enabled and viewer.user_id=$1 and a.org_id=active_org() order by a.id',
+      [user],
     )
     return c.members
       .filter((m) => m.granted || u.role === 'owner')
@@ -156,7 +156,7 @@ export async function work(c: Ctx) {
     }
     history(d, 'grant', { ...b, userId: m.id, actor: user })
     await db.query(
-      "update grants set enabled=$1,version=version+1,updated_at=now() where org_id='fd' and account_id=$2 and user_id=$3",
+      'update grants set enabled=$1,version=version+1,updated_at=now() where org_id=active_org() and account_id=$2 and user_id=$3',
       [b.enabled, a, m.id],
     )
     return { enabled: b.enabled, userId: m.id, version: version + 1 }
@@ -280,7 +280,7 @@ export async function work(c: Ctx) {
   if (op === 'audit' || op === 'auditCsv') {
     const rows = (
       await db.query<D.AuditEvent>(
-        `select id::text,at,actor as "actorId",action,object_id as "objectId",outcome,request_id as "requestId" from events where account_id=$1 and action not in ('saveDraft','readChat') order by id desc`,
+        `select id::text,at,actor as "actorId",action,object_id as "objectId",outcome,request_id as "requestId" from events where org_id=active_org() and account_id=$1 and action not in ('saveDraft','readChat') order by id desc`,
         [a],
       )
     ).rows.filter(
