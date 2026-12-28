@@ -1,0 +1,214 @@
+.modal:has(.shift-result) {
+  border: none;
+  border-radius: 22px;
+  isolation: isolate;
+}
+.modal:has(.shift-result) .sheettop {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  z-index: 1;
+  padding: 0;
+  border: 0;
+}
+.modal:has(.shift-result) .sheettop h2 {
+  display: none;
+}
+.modal:has(.shift-result) .sheettop .ib {
+  color: #fff;
+  background: #ffffff19;
+  border-radius: 50%;
+  width: 32px;
+  min-height: 32px;
+}
+.modal:has(.shift-result) .sheettop .ib:hover {
+  background: #ffffff36;
+}
+.modal:has(.shift-result) .sheettop .ib:focus-visible {
+  outline-color: white;
+}
+.modal:has(.shift-result) .modalbody {
+  padding: 0;
+}
+.modal:has(.shift-result) .sheetfoot {
+  padding: 0 24px 24px;
+  border: 0;
+}
+.modal:has(.shift-result) .sheetfoot button {
+  width: 100%;
+  min-height: 44px;
+  font-size: 0.95rem;
+  border-radius: 12px;
+}
+.shift-result {
+  --inset: 24px;
+  text-align: center;
+}
+.shift-banner {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  color: #fff;
+  background:
+    radial-gradient(ellipse at 50% 22%, #b5a4ff70, transparent 58%),
+    linear-gradient(130deg, #372291, #5541ca 55%, #41319b);
+  padding: 20px 14px 52px;
+}
+.shift-banner::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: repeating-conic-gradient(from 6deg at 50% 30%, #ffffff12 0deg 9deg, transparent 9deg 23deg);
+  mask-image: radial-gradient(ellipse at 50% 30%, black 2%, transparent 72%);
+}
+.shift-cup {
+  width: 220px;
+  max-width: 100%;
+  margin: 0 auto 4px;
+}
+.shift-prize,
+.shift-sparks {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+.shift-prize {
+  filter: drop-shadow(0 5px 8px #2c167d59);
+}
+.shift-banner h3 {
+  font-size: 1.72rem;
+  line-height: 1.22;
+  letter-spacing: -0.04em;
+  font-weight: 720;
+}
+.shift-banner p {
+  font-size: 0.84rem;
+  margin-top: 6px;
+  color: #f1eeff;
+}
+.shift-result dd {
+  margin: 0;
+  line-height: 1.2;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+}
+.shift-money,
+.shift-stats {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  margin: 0 var(--inset);
+}
+.shift-money {
+  position: relative;
+  margin-top: -32px;
+  background: var(--paper);
+  border: 1px solid var(--edge);
+  box-shadow: 0 6px 16px #2114510a;
+  border-radius: 16px;
+  padding: 18px 0;
+}
+.shift-money > div {
+  padding: 0 6px;
+}
+.shift-money > div + div {
+  border-left: 1px solid var(--edge);
+}
+.shift-money dt,
+.shift-stats dt {
+  color: var(--sub);
+  font-weight: 500;
+  font-size: 0.85rem;
+}
+.shift-money dd {
+  margin-top: 5px;
+  font-size: 1.95rem;
+  overflow-wrap: anywhere;
+}
+.shift-money > div + div dd {
+  color: var(--ok);
+}
+.shift-refunds {
+  color: var(--sub);
+  font-size: 0.8rem;
+  margin: 10px var(--inset) 0;
+}
+.shift-stats {
+  text-align: left;
+  gap: 20px 16px;
+  padding: 24px 6px;
+}
+.shift-stats > div {
+  position: relative;
+  padding-left: 52px;
+}
+.shift-stats dt svg {
+  position: absolute;
+  top: 50%;
+  left: 0;
+  transform: translateY(-50%);
+  color: var(--key);
+  background: var(--faint);
+  width: 40px;
+  height: 40px;
+  padding: 10px;
+  border-radius: 12px;
+}
+.shift-stats > div:nth-child(2) svg {
+  color: var(--ok);
+  background: var(--good);
+}
+.shift-stats > div:nth-child(3) svg {
+  color: #2877c7;
+  background: #478ed819;
+}
+[data-theme='dark'] .shift-stats > div:nth-child(3) svg {
+  color: #86c1ff;
+}
+.shift-stats > div:last-child svg {
+  color: var(--warn);
+  background: var(--caution);
+}
+.shift-stats dd {
+  margin-top: 2px;
+  font-size: 1.22rem;
+}
+@media (max-width: 450px) {
+  .shift-result {
+    --inset: 14px;
+  }
+  .modal:has(.shift-result) .sheetfoot {
+    padding: 0 14px 16px;
+  }
+  .shift-money dt,
+  .shift-stats dt {
+    font-size: 0.77rem;
+  }
+  .shift-money dd {
+    font-size: 1.5rem;
+  }
+  .shift-stats {
+    gap: 16px 8px;
+    padding: 20px 0;
+  }
+  .shift-stats > div {
+    padding-left: 38px;
+  }
+  .shift-stats dt svg {
+    width: 32px;
+    height: 32px;
+    padding: 7px;
+    border-radius: 10px;
+  }
+  .shift-stats dd {
+    font-size: 1rem;
+  }
+  .shift-cup {
+    width: 180px;
+  }
+  .shift-banner h3 {
+    font-size: 1.4rem;
+  }
+  .shift-banner p {
+    font-size: 0.75rem;
+  }
+}

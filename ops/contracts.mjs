@@ -1,6 +1,7 @@
 import fs from 'node:fs'
 const root = 'packages/contracts/'
 const spec = JSON.parse(fs.readFileSync('spec/Fandem-MVP/contracts/openapi.json'))
+spec.info.version = JSON.parse(fs.readFileSync('package.json')).version
 const s = spec.components.schemas
 const str = { type: 'string' },
   num = { type: 'integer' },
@@ -9,6 +10,14 @@ const str = { type: 'string' },
   ref = (name) => ({ $ref: '#/components/schemas/' + name })
 const extra = {
   Summary: {
+    earningsByShift: list({
+      type: 'object',
+      properties: { shiftId: str, startedAt: str, bps: num, earningsMinor: num },
+      required: ['earningsMinor'],
+      additionalProperties: false,
+      description:
+        'Own posted earnings by event date. Missing shiftId means explicitly unlinked. Multiple rates omit bps.',
+    }),
     previous: num,
     baseline: list(num),
     target: num,
@@ -27,7 +36,18 @@ const extra = {
   Config: { indicator: bool },
   SourceStatus: { oldestJobAt: str, paused: bool, loseNext: bool, calls: num },
   Member: { accountNames: list(str), chatCount: num, bps: num },
-  Shift: { chatIds: list(str), bps: num, transfers: num },
+  Shift: {
+    chatIds: list(str),
+    bps: num,
+    transfers: num,
+    summary: {
+      type: 'object',
+      properties: { salesMinor: num, refundsMinor: num, netMinor: num, salesCount: num, commissionBps: num },
+      required: ['salesMinor', 'refundsMinor', 'netMinor', 'salesCount'],
+      additionalProperties: false,
+      description: 'Current totals for own closed shifts. Rate omitted for zero sales or multiple rates.',
+    },
+  },
   Contact: { active: bool, avatar: str, paidMinor: num, purchases: num },
   Chat: {
     lastText: str,

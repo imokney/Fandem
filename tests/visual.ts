@@ -15,10 +15,13 @@ mkdirSync(dir, { recursive: true })
 const report = []
 try {
   await fresh()
-  await start({ TEST_CLOCK: '2026-12-25T12:00:00Z' })
+  const referenceTime = '2026-12-25T12:00:00Z'
+  await start({ TEST_CLOCK: referenceTime })
   for (const s of shots) {
     const { width, height, file } = s
     const page = await browser.newPage({ viewport: { width, height }, reducedMotion: 'reduce' })
+    // The calendar reads the browser date. Keep it aligned with the API and reference.
+    await page.clock.setFixedTime(new Date(referenceTime))
     page.setDefaultTimeout(5000)
     page.on('pageerror', (e) => console.error(file, e.message))
     const headers = { Origin: origin, 'Idempotency-Key': crypto.randomUUID() }

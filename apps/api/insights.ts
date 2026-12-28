@@ -35,7 +35,24 @@ export function insights(c: Ctx): SummaryData | undefined {
       add('waiting', 'Ждут ответа', summary.waiting)
       add('free', 'Свободны', chats.filter((x) => !x.shiftId).length)
       add('tasks', 'Задачи', tasks)
-      add('earnings', 'Мои начисления', totals(rows.filter((x) => x.userId === u.id)).earnings, 'USD')
+      const own = rows.filter((x) => x.userId === u.id)
+      add('earnings', 'Мои начисления', totals(own).earnings, 'USD')
+      const starts = new Map(d.shifts.filter((s) => s.userId === u.id).map((s) => [s.id, s.startedAt]))
+      const groups = new Map<string | undefined, typeof own>()
+      for (const row of own) {
+        const key = row.shiftId && starts.has(row.shiftId) ? row.shiftId : undefined
+        if (!groups.has(key)) groups.set(key, [])
+        groups.get(key)!.push(row)
+      }
+      summary.earningsByShift = [...groups].map(([shiftId, entries]) => {
+        const rates = new Set(entries.map((r) => r.bps))
+        return {
+          shiftId,
+          startedAt: shiftId ? starts.get(shiftId) : undefined,
+          bps: rates.size === 1 ? entries[0].bps : undefined,
+          earningsMinor: totals(entries).earnings,
+        }
+      })
       return summary
     }
     const samples: number[] = []

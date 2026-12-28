@@ -1,4 +1,7 @@
 import { useState } from 'react'
+import { useSearchParams } from 'react-router-dom'
+import { usePeriod } from './period'
+import { ShiftResult } from './shift-result'
 import type * as D from '../../packages/contracts/types'
 import {
   useApp,
@@ -30,6 +33,9 @@ export function Start() {
       Начать смену
     </Btn>
   )
+}
+export function ChatShiftPrompt() {
+  return <Empty action={<Start />}>Для работы с чатами откройте смену.</Empty>
 }
 export function TaskForm({ task, fanId, close }: { task?: D.WorkTask; fanId?: string; close: () => void }) {
   const { run, a, people, me, lead } = useApp(),
@@ -337,10 +343,74 @@ export function Team() {
     </>
   )
 }
+function PersonalEarnings({ open }: { open: (s: D.Shift) => void }) {
+  const { a, shifts } = useApp()
+  const { picker, query } = usePeriod()
+  const summary = useRead<D.Summary>(a + '/overview' + query)
+  const amount = summary?.metrics.find((m) => m.code === 'earnings')?.value
+  return (
+    <Card title="Мои начисления">
+      <div className="padded vert">
+        <div className="row wrap">
+          {picker}
+          {amount !== undefined && <strong className="pill green">Итого {money(amount)}</strong>}
+        </div>
+        <p className="sub">
+          Продажи и возвраты за выбранные даты по UTC. В итогах смены учтены все её операции, включая более
+          поздние возвраты.
+        </p>
+      </div>
+      {!summary ? (
+        <Empty>Загрузка начислений…</Empty>
+      ) : !summary.earningsByShift?.length ? (
+        <Empty>За этот период начислений нет</Empty>
+      ) : (
+        <Table
+          cols={['Начало смены · UTC', 'Ставка', 'Начислено', '']}
+          rows={summary.earningsByShift.map((row) => {
+            const current = shifts.find((s) => s.id === row.shiftId)
+            return [
+              row.shiftId ? stamp(row.startedAt) : 'Без смены',
+              row.bps === undefined ? 'Разные' : row.bps / 100 + '%',
+              money(row.earningsMinor),
+              current?.summary ? (
+                <Btn cl="link" on={() => open(current)}>
+                  Итоги
+                </Btn>
+              ) : null,
+            ]
+          })}
+        />
+      )}
+    </Card>
+  )
+}
+const shiftTabs = ['schedule', 'operators', 'earnings', 'transfers']
 export function Shifts() {
   const { a, lead, me, shift, shifts, run, people } = useApp(),
     [plan, set] = useState(false),
-    [tab, pick] = useState(0)
+    [report, showReport] = useState<D.Shift>(),
+    [params, setParams] = useSearchParams(),
+    tab = Math.max(0, shiftTabs.indexOf(params.get('tab') || ''))
+  function pick(index: number) {
+    if (tab === index) return
+    const next = new URLSearchParams(params)
+    if (index) next.set('tab', shiftTabs[index])
+    else next.delete('tab')
+    setParams(next)
+  }
+  async function finishShift() {
+    if (!shift) return
+    const chats = shift.chatIds ?? []
+    const question =
+      'Завершить смену? В очередь вернутся чаты (' +
+      chats.length +
+      ')' +
+      (chats.length ? ' · ' + chats.join(', ') : '')
+    if (!confirm(question)) return
+    const closed = (await run(a + '/shifts/' + shift.id + '/end', {}, shift.version)) as D.Shift
+    showReport(closed)
+  }
   return (
     <>
       <Head
@@ -359,14 +429,7 @@ export function Shifts() {
           </Btn>
         )}
         {shift ? (
-          <Btn
-            cl="primary"
-            on={() =>
-              confirm(
-                'Вернуть в очередь чаты ' + (shift.chatIds?.join(', ') || '—') + ' и завершить смену?',
-              ) && run(a + '/shifts/' + shift.id + '/end', {}, shift.version)
-            }
-          >
+          <Btn cl="primary" on={finishShift}>
             Завершить смену
           </Btn>
         ) : (
@@ -386,66 +449,91 @@ export function Shifts() {
         ))}
       </div>
       <Tabs items={['Расписание', 'Операторы', 'Начисления', 'Передачи']} value={tab} set={pick} />
-      <Card title={['График', 'Показатели смен', 'Начисления по сменам', 'Передачи по сменам'][tab]}>
-        <Table
-          cols={
-            tab === 0
-              ? ['Сотрудник', 'Дата · UTC', 'Время', 'Статус']
-              : tab === 2
-                ? ['Сотрудник', 'Начало · UTC', 'Ставка', 'Начислено']
-                : tab === 3
-                  ? ['Сотрудник', 'Начало · UTC', 'Завершение · UTC', 'Передачи']
-                  : [
-                      'Сотрудник',
-                      'Начало · UTC',
-                      'Окончание',
-                      'Статус',
-                      'Ответы',
-                      'Передачи',
-                      'Ставка',
-                      'Начислено',
-                    ]
-          }
-          rows={shifts.map((x) => {
-            const member = (
-                <div className="row">
-                  <Avatar uid={x.userId} title={name(x.userId)} />
-                  <Unit sub={label(people.find((p) => p.id === x.userId)?.role || me.role)}>
-                    {name(x.userId)}
-                  </Unit>
-                </div>
-              ),
-              start = stamp(x.startedAt || x.scheduledStart),
-              end = stamp(x.endedAt || x.scheduledEnd),
-              status =
-                x.state === 'open' ? (
-                  <span className="pill green">На смене</span>
-                ) : x.state === 'closed' ? (
-                  <span className="pill">Завершена</span>
-                ) : x.userId === me.id ? (
-                  <Btn on={() => run(a + '/shifts/start', { shiftId: x.id })}>Начать по плану</Btn>
-                ) : (
-                  <span className="pill purple">По плану</span>
+      {tab === 2 && me.role === 'operator' ? (
+        <PersonalEarnings open={showReport} />
+      ) : (
+        <Card title={['График', 'Показатели смен', 'Начисления по сменам', 'Передачи по сменам'][tab]}>
+          <Table
+            cols={
+              tab === 0
+                ? ['Сотрудник', 'Дата · UTC', 'Время', 'Статус']
+                : tab === 2
+                  ? ['Сотрудник', 'Начало · UTC', 'Ставка', 'Начислено']
+                  : tab === 3
+                    ? ['Сотрудник', 'Начало · UTC', 'Завершение · UTC', 'Передачи']
+                    : [
+                        'Сотрудник',
+                        'Начало · UTC',
+                        'Окончание',
+                        'Статус',
+                        'Ответы',
+                        'Передачи',
+                        'Ставка',
+                        'Начислено',
+                      ]
+            }
+            rows={shifts.map((x) => {
+              const member = (
+                  <div className="row">
+                    <Avatar uid={x.userId} title={name(x.userId)} />
+                    <Unit sub={label(people.find((p) => p.id === x.userId)?.role || me.role)}>
+                      {name(x.userId)}
+                    </Unit>
+                  </div>
                 ),
-              pay = x.bps === undefined ? '—' : x.bps / 100 + '%',
-              amount = x.earningsMinor === undefined ? '—' : money(x.earningsMinor)
-            return tab === 0
-              ? [
-                  member,
-                  start.slice(0, 10),
-                  start.slice(11) +
-                    ' – ' +
-                    (end === '—' ? '…' : end.startsWith(start.slice(0, 10)) ? end.slice(11) : end),
-                  status,
-                ]
-              : tab === 2
-                ? [member, start, pay, amount]
-                : tab === 3
-                  ? [member, start, end, x.transfers]
-                  : [member, start, end, status, x.sentCount, x.transfers, pay, amount]
-          })}
+                start = stamp(x.startedAt || x.scheduledStart),
+                end = stamp(x.endedAt || x.scheduledEnd),
+                status =
+                  x.state === 'open' ? (
+                    <span className="pill green">На смене</span>
+                  ) : x.state === 'closed' ? (
+                    <div className="row">
+                      <span className="pill">Завершена</span>
+                      {x.userId === me.id && x.summary && (
+                        <Btn cl="link" on={() => showReport(x)}>
+                          Итоги
+                        </Btn>
+                      )}
+                    </div>
+                  ) : x.userId === me.id ? (
+                    <Btn on={() => run(a + '/shifts/start', { shiftId: x.id })}>Начать по плану</Btn>
+                  ) : (
+                    <span className="pill purple">По плану</span>
+                  ),
+                pay = x.bps === undefined ? '—' : x.bps / 100 + '%',
+                amount = x.earningsMinor === undefined ? '—' : money(x.earningsMinor)
+              return tab === 0
+                ? [
+                    member,
+                    start.slice(0, 10),
+                    start.slice(11) +
+                      ' – ' +
+                      (end === '—' ? '…' : end.startsWith(start.slice(0, 10)) ? end.slice(11) : end),
+                    status,
+                  ]
+                : tab === 2
+                  ? [member, start, pay, amount]
+                  : tab === 3
+                    ? [member, start, end, x.transfers]
+                    : [member, start, end, status, x.sentCount, x.transfers, pay, amount]
+            })}
+          />
+        </Card>
+      )}
+      {report && (
+        <ShiftResult
+          shift={shifts.find((s) => s.id === report.id && s.state === 'closed') ?? report}
+          close={() => {
+            showReport(undefined)
+            requestAnimationFrame(() => {
+              if (document.activeElement === document.body)
+                document
+                  .querySelector<HTMLElement>('.page .headline .primary')
+                  ?.focus({ preventScroll: true })
+            })
+          }}
         />
-      </Card>
+      )}
       {plan && (
         <Modal
           title="Новая смена"

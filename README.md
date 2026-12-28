@@ -18,9 +18,11 @@
 
 [![Обзор владельца в Fandem](spec/Fandem-MVP/design/screens/home.png)](spec/Fandem-MVP/design/screens/home.png)
 
-## Запуск локальной CRM 0.1
+[Итоги смены и переход к начислениям](docs/0.2/shift-motion.md) · [Запуск и проверка](RUNBOOK.md)
 
-В ветке `feature/fandem-mvp` из каталога проекта запустите Docker Desktop и выполните
+## Запуск локальной CRM 0.1.1
+
+В ветке `fix/0.1.1-shift-motion` из каталога проекта запустите Docker Desktop и выполните
 
 ```sh
 docker compose up --build

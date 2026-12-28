@@ -1,0 +1,254 @@
+[
+  {
+    "width": 320,
+    "height": 720,
+    "section": "home",
+    "overflow": []
+  },
+  {
+    "width": 320,
+    "height": 720,
+    "section": "inbox",
+    "overflow": []
+  },
+  {
+    "width": 320,
+    "height": 720,
+    "section": "money",
+    "overflow": []
+  },
+  {
+    "width": 320,
+    "height": 720,
+    "section": "calendar",
+    "overflow": []
+  },
+  {
+    "width": 320,
+    "height": 720,
+    "section": "vault",
+    "overflow": []
+  },
+  {
+    "width": 320,
+    "height": 720,
+    "section": "tasks",
+    "overflow": []
+  },
+  {
+    "width": 320,
+    "height": 720,
+    "section": "settings",
+    "overflow": []
+  },
+  {
+    "width": 390,
+    "height": 844,
+    "section": "home",
+    "overflow": []
+  },
+  {
+    "width": 390,
+    "height": 844,
+    "section": "inbox",
+    "overflow": []
+  },
+  {
+    "width": 390,
+    "height": 844,
+    "section": "money",
+    "overflow": []
+  },
+  {
+    "width": 390,
+    "height": 844,
+    "section": "calendar",
+    "overflow": []
+  },
+  {
+    "width": 390,
+    "height": 844,
+    "section": "vault",
+    "overflow": []
+  },
+  {
+    "width": 390,
+    "height": 844,
+    "section": "tasks",
+    "overflow": []
+  },
+  {
+    "width": 390,
+    "height": 844,
+    "section": "settings",
+    "overflow": []
+  },
+  {
+    "width": 768,
+    "height": 1024,
+    "section": "home",
+    "overflow": []
+  },
+  {
+    "width": 768,
+    "height": 1024,
+    "section": "inbox",
+    "overflow": []
+  },
+  {
+    "width": 768,
+    "height": 1024,
+    "section": "money",
+    "overflow": []
+  },
+  {
+    "width": 768,
+    "height": 1024,
+    "section": "calendar",
+    "overflow": []
+  },
+  {
+    "width": 768,
+    "height": 1024,
+    "section": "vault",
+    "overflow": []
+  },
+  {
+    "width": 768,
+    "height": 1024,
+    "section": "tasks",
+    "overflow": []
+  },
+  {
+    "width": 768,
+    "height": 1024,
+    "section": "settings",
+    "overflow": []
+  },
+  {
+    "width": 1366,
+    "height": 768,
+    "section": "home",
+    "overflow": []
+  },
+  {
+    "width": 1366,
+    "height": 768,
+    "section": "inbox",
+    "overflow": []
+  },
+  {
+    "width": 1366,
+    "height": 768,
+    "section": "money",
+    "overflow": []
+  },
+  {
+    "width": 1366,
+    "height": 768,
+    "section": "calendar",
+    "overflow": []
+  },
+  {
+    "width": 1366,
+    "height": 768,
+    "section": "vault",
+    "overflow": []
+  },
+  {
+    "width": 1366,
+    "height": 768,
+    "section": "tasks",
+    "overflow": []
+  },
+  {
+    "width": 1366,
+    "height": 768,
+    "section": "settings",
+    "overflow": []
+  },
+  {
+    "width": 1440,
+    "height": 900,
+    "section": "home",
+    "overflow": []
+  },
+  {
+    "width": 1440,
+    "height": 900,
+    "section": "inbox",
+    "overflow": []
+  },
+  {
+    "width": 1440,
+    "height": 900,
+    "section": "money",
+    "overflow": []
+  },
+  {
+    "width": 1440,
+    "height": 900,
+    "section": "calendar",
+    "overflow": []
+  },
+  {
+    "width": 1440,
+    "height": 900,
+    "section": "vault",
+    "overflow": []
+  },
+  {
+    "width": 1440,
+    "height": 900,
+    "section": "tasks",
+    "overflow": []
+  },
+  {
+    "width": 1440,
+    "height": 900,
+    "section": "settings",
+    "overflow": []
+  },
+  {
+    "width": 1920,
+    "height": 1080,
+    "section": "home",
+    "overflow": []
+  },
+  {
+    "width": 1920,
+    "height": 1080,
+    "section": "inbox",
+    "overflow": []
+  },
+  {
+    "width": 1920,
+    "height": 1080,
+    "section": "money",
+    "overflow": []
+  },
+  {
+    "width": 1920,
+    "height": 1080,
+    "section": "calendar",
+    "overflow": []
+  },
+  {
+    "width": 1920,
+    "height": 1080,
+    "section": "vault",
+    "overflow": []
+  },
+  {
+    "width": 1920,
+    "height": 1080,
+    "section": "tasks",
+    "overflow": []
+  },
+  {
+    "width": 1920,
+    "height": 1080,
+    "section": "settings",
+    "overflow": []
+  }
+]

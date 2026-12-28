@@ -200,7 +200,7 @@ test('FD-T16 отзыв доступа до принятия команды', as
 })
 
 test('FD-T22–24 медиатека, состав, цена, отмена и покупка', async () => {
-  const { s, m, i, l } = await reset()
+  const { s, m, i, l, ss, ls, n } = await reset()
   const files = []
   for (const file of ['m1.webp', 'm2.webp', 'bad']) {
     const form = new FormData()
@@ -252,6 +252,51 @@ test('FD-T22–24 медиатека, состав, цена, отмена и п
   assert.equal((await m.api(A + '/ledger')).length, 1)
   assert.equal((await preview(2000)).valid, false)
   assert.equal((await m.api(A + '/fans/f01')).fileIds.length, 18)
+  const shifts = A + '/shifts'
+  const own = async () => (await s.api(shifts))[0]
+  assert.equal((await own()).summary, undefined)
+  const key = crypto.randomUUID()
+  const finish = () => s.api(shifts + '/' + ss.id + '/end', {}, ss.version, 'POST', 200, key)
+  const result = await finish()
+  assert.equal(result.state, 'closed')
+  assert.equal(result.earningsMinor, 200)
+  assert.deepEqual(result.summary, {
+    salesMinor: 2000,
+    refundsMinor: 0,
+    netMinor: 2000,
+    salesCount: 1,
+    commissionBps: 1000,
+  })
+  assert.deepEqual(await finish(), result)
+  assert.deepEqual((await own()).summary, result.summary)
+  const empty = await l.api(shifts + '/' + ls.id + '/end', {}, ls.version)
+  assert.equal(empty.summary.netMinor, 0)
+  assert.equal(empty.earningsMinor, 0)
+  assert.equal((await l.api(shifts)).length, 1)
+  const team = await n.api(shifts)
+  assert.ok(
+    team.every(
+      (x: { summary?: unknown; earningsMinor?: number }) => !x.summary && x.earningsMinor === undefined,
+    ),
+  )
+  const refund = new FormData()
+  refund.append(
+    'file',
+    new Blob([
+      'account,external_id,kind,parent_id,occurred_at,currency,amount_minor\n' +
+        'studio-a,r-pay1,refund,demo-pay1,' +
+        new Date().toISOString() +
+        ',USD,-500\n',
+    ]),
+    'refund.csv',
+  )
+  const batch = await m.api(A + '/imports', refund)
+  await m.api(A + '/imports/' + batch.id + '/confirm', {}, 1)
+  const updated = await own()
+  assert.equal(updated.summary.netMinor, 1500)
+  assert.equal(updated.summary.refundsMinor, 500)
+  assert.equal(updated.earningsMinor, 150)
+  assert.equal((await finish()).summary.netMinor, 2000)
   assert.equal((await m.api(A + '/executions')).length, 1)
 })
 test('FD-T25–28 редакции, задания, аудитория, правила', async () => {
@@ -530,4 +575,60 @@ test('FD-T17,39 повреждённый снимок сохраняется д�
   }
   await start()
   assert.equal((await m.api(src, { action: 'sync' })).state, 'online')
+})
+
+test('A2 · ставка в момент продажи, граница суток, возврат после смены и начисления без смены', async () => {
+  await stop()
+  await fresh()
+  const day = '2026-12-27'
+  await start({ TEST_CLOCK: day + 'T23:40:00Z' })
+  const m = await user('mark'),
+    s = await user('sasha'),
+    l = await user('lera')
+  const path = A + '/shifts',
+    shift = await s.api(path + '/start', {})
+  await m.api(A + '/members/sasha/rates', { bps: 2000, startsAt: '2026-12-28T00:00:00Z' })
+  await stop()
+  await start({ TEST_CLOCK: '2026-12-28T00:10:00Z' })
+  await s.api(path + '/' + shift.id + '/end', {}, shift.version)
+  const post = async (lines: string) => {
+    const data = new FormData()
+    data.append(
+      'file',
+      new Blob(['account,external_id,kind,parent_id,occurred_at,currency,amount_minor\n' + lines]),
+      'shift.csv',
+    )
+    const p = await m.api(A + '/imports', data)
+    await m.api(A + '/imports/' + p.id + '/confirm', {}, 1)
+  }
+  await post(
+    'studio-a,a1,sale,,2026-12-27T23:50:00Z,USD,4000\nstudio-a,a2,sale,,2026-12-28T00:01:00Z,USD,600\nstudio-a,a3,sale,,2026-12-28T00:02:00Z,USD,300\n',
+  )
+  const link = (id: string, shiftId?: string) =>
+    m.api(A + '/ledger/' + id + '/allocation', { userId: 'sasha', shiftId, reason: 'Сверка' }, 1, 'PUT')
+  await link('a1', shift.id)
+  await link('a3')
+  const current = async () => (await s.api(path))[0]
+  assert.equal((await current()).earningsMinor, 400)
+  await post('studio-a,r1,refund,a1,2026-12-28T00:11:00Z,USD,-1000\n')
+  const closed = await current()
+  assert.equal(closed.summary.netMinor, 3000)
+  assert.equal(closed.earningsMinor, 300)
+  assert.equal(closed.summary.commissionBps, 1000)
+  await link('a2', shift.id)
+  const mixed = await current()
+  assert.equal(mixed.earningsMinor, 420)
+  assert.equal(mixed.bps, undefined)
+  assert.equal(mixed.summary.commissionBps, undefined)
+  const range = A + '/overview?from=2026-12-28&to=2026-12-29'
+  const own = await s.api(range)
+  assert.equal(own.metrics.at(-1).value, 80)
+  assert.deepEqual(
+    own.earningsByShift.map((x: { earningsMinor: number }) => x.earningsMinor).sort(),
+    [20, 60],
+  )
+  assert.equal(own.earningsByShift.find((x: { shiftId?: string }) => !x.shiftId).earningsMinor, 60)
+  assert.deepEqual((await l.api(range)).earningsByShift, [])
+  assert.equal((await m.api(range)).earningsByShift, undefined)
+  assert.equal((await s.raw(A + '/ledger')).status, 403)
 })

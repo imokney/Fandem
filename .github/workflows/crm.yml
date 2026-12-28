@@ -1,9 +1,10 @@
 name: Fandem CRM
 on:
+  # Both release branches run on PR updates, once per comparison.
   push:
-    branches: [feature/fandem-mvp]
+    branches: [main, feature/fandem-mvp]
   pull_request:
-    branches: [main]
+    branches: [main, fix/0.1.1-shift-motion, feature/0.2-team-pilot]
   workflow_dispatch:
 permissions:
   contents: read
@@ -35,6 +36,7 @@ jobs:
           cache: npm
       - run: node spec/Fandem-MVP/tools/verify.mjs
       - run: npm ci
+      - run: node ops/contracts.mjs && git diff --exit-code packages/contracts
       - run: npm run typecheck
       - run: npm run lint
       - run: npm run build
@@ -45,6 +47,12 @@ jobs:
       - run: psql "$TEST_DATABASE_URL" -c 'CREATE DATABASE fandem_test_showcase'
       - run: npm run test:revision
       - run: npm run test:motion
+      - run: node tests/shift-motion.ts
+      - name: Restore using the same PostgreSQL major as the service
+        run: |
+          PG_BIN="$(pg_config --bindir)"
+          if [ -x /usr/lib/postgresql/17/bin/pg_dump ]; then PG_BIN=/usr/lib/postgresql/17/bin; fi
+          PATH="$PG_BIN:$PATH" npm run test:restore
       - run: npm run test:visual
       - run: node tests/controls.ts
       - run: node ops/contact-sheets.mjs
@@ -53,6 +61,7 @@ jobs:
         with:
           name: synthetic-visual-comparison
           path: |
+            evidence/0.1.1/
             evidence/visual/
             evidence/route/
             evidence/revision/

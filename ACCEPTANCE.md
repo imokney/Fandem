@@ -1,5 +1,7 @@
 # Приёмка Fandem 0.1
 
+[Отдельная проверка 0.1.1](docs/0.2/shift-motion.md). Ниже сохранён протокол PR #2.
+
 25.12.2026 · [исходный код стенда](https://github.com/imokney/Fandem/commit/c22779e3d316783a7fd7cf88163dbc84b8e30a94) · [матрица наблюдений](evidence/results.json) · [ограничения](KNOWN_ISSUES.md).
 
 После сборки изменились только проверки и отчёт. [Версия тестов](https://github.com/imokney/Fandem/commit/ac410860f3601fed1290a87c4fefa223905c584e) проверяет каждый видимый блок при загрузке шрифта и отличает полные UUID рассылок от ID подписчиков. [Прогон в GitHub Actions](https://github.com/imokney/Fandem/actions/runs/51816057398) включает сборку с нуля и рестарт контейнера.

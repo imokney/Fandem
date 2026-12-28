@@ -1,6 +1,6 @@
 // Motion design, adapted from the approved keyframes. This module owns only
 // transient geometry and animations. No timers drive domain or React state.
-import { useLayoutEffect, useSyncExternalStore } from 'react'
+import { useLayoutEffect, useRef, useSyncExternalStore } from 'react'
 import { flushSync } from 'react-dom'
 const $ = (s: string) => document.querySelector<HTMLElement>(s)
 const $$ = (s: string, scope: ParentNode = document) =>
@@ -91,31 +91,66 @@ export function useMotionSettings(motion: number) {
   useLayoutEffect(() => {
     preference = motion
     configure()
+    reduced.addEventListener('change', configure)
+    return () => reduced.removeEventListener('change', configure)
   }, [motion])
 }
 const subscribe = (notify: () => void) => {
-  const change = () => {
-    configure()
-    notify()
-  }
-  reduced.addEventListener('change', change)
-  return () => reduced.removeEventListener('change', change)
+  reduced.addEventListener('change', notify)
+  return () => reduced.removeEventListener('change', notify)
 }
 export function useReduced() {
   return useSyncExternalStore(subscribe, () => reduced.matches)
 }
 
+// Route selection is ready before the page data. Keep the paint below every
+// label, and redirect from the current frame if the user clicks mid-flight.
+export function useNavHighlight(view: string, account: string, menuOpen: boolean) {
+  const last = useRef<{ button: HTMLElement; account: string; slide?: Animation } | null>(null)
+  useLayoutEffect(() => {
+    const previous = last.current
+    const button = view && !menuOpen ? $('.nav .navitem.active') : null
+    last.current = button && { button, account }
+    if (!previous) return
+    const { button: from, slide } = previous
+    const transform = slide && from.isConnected ? getComputedStyle(from, '::before').transform : 'none'
+    slide?.cancel()
+    if (!last.current || !button || !speed() || !from.isConnected || previous.account !== account) return
+    const r = from.getBoundingClientRect()
+    const b = button.getBoundingClientRect()
+    if (!r.width || !b.width) return
+    const offset = transform === 'none' ? null : new DOMMatrixReadOnly(transform)
+    const dx = r.left + (offset?.m41 ?? 0) - b.left
+    const dy = r.top + (offset?.m42 ?? 0) - b.top
+    if (Math.abs(dx) + Math.abs(dy) < 2 || Math.abs(dy) > 295 || Math.abs(dx) > 400) return
+    last.current.slide = slideHighlight(button, dx, dy, (r.width * (offset?.m11 ?? 1)) / b.width)
+  }, [view, account, menuOpen])
+  useLayoutEffect(() => () => last.current?.slide?.cancel(), [])
+}
+
+function slideHighlight(n: HTMLElement, dx: number, dy: number, scale: number) {
+  return animate(
+    n,
+    [
+      { transform: 'translate(' + dx + 'px,' + dy + 'px) scaleX(' + scale + ')' },
+      { transform: 'translate(0px,0px) scaleX(1)' },
+    ],
+    235,
+    0,
+    ease,
+    { pseudoElement: '::before' },
+  )
+}
+
 type RectState = { r: DOMRect; on: boolean; id: string }
 type Geometry = Map<string, RectState>
-const focusSelector = '.tabs .chosen,.navitem.active,.convo.selected,.dateBtn.chosen'
+const focusSelector = '.tabs .chosen,.convo.selected,.dateBtn.chosen'
 const focusKey = (n: HTMLElement) =>
-  n.matches('.navitem')
-    ? 'nav'
-    : n.matches('.convo')
-      ? 'convo'
-      : n.matches('.dateBtn')
-        ? 'date'
-        : (n.closest('dialog') ? 'dialog:' : 'page:') + n.parentElement?.dataset.group
+  n.matches('.convo')
+    ? 'convo'
+    : n.matches('.dateBtn')
+      ? 'date'
+      : (n.closest('dialog') ? 'dialog:' : 'page:') + n.parentElement?.dataset.group
 const itemKey = (n: HTMLElement) => n.dataset.order ?? n.classList[1]
 const label = (n: HTMLElement) => n.getAttribute('aria-label') || (n.textContent || '').replace(/ \d+$/, '')
 function collect(selector: string, key: (n: HTMLElement) => string) {
@@ -158,17 +193,7 @@ function highlight(prev: Geometry) {
       n.classList.remove('motion-arriving')
       n.style.removeProperty('--motion-paint')
     }
-    const a = animate(
-      n,
-      [
-        { transform: 'translate(' + dx + 'px,' + dy + 'px) scaleX(' + r.width / b.width + ')' },
-        { transform: 'translate(0px,0px) scaleX(1)' },
-      ],
-      235,
-      0,
-      ease,
-      { pseudoElement: '::before' },
-    )
+    const a = slideHighlight(n, dx, dy, r.width / b.width)
     if (a) a.finished.then(done, done)
     else done()
   })
@@ -529,6 +554,23 @@ export function overlay(panel: HTMLElement, dialog?: HTMLDialogElement) {
       0,
       settle,
     )
+  const result = panel.querySelector<HTMLElement>('.shift-result')
+  if (result) {
+    pop(result.querySelector('.shift-prize'), 490)
+    animate(
+      result.querySelector('.shift-sparks'),
+      [
+        { transform: 'scale(.42)', opacity: 0 },
+        { transform: 'scale(1.05)', opacity: 1, offset: 0.7 },
+        { transform: 'scale(1)', opacity: 1 },
+      ],
+      580,
+      110,
+      ease,
+    )
+    lift(result.querySelector('.shift-money'), 10, 300, 135)
+    $$('.shift-stats > div', result).forEach((el, i) => lift(el, 7, 240, 190 + i * 36))
+  }
   if (panel.querySelector('.motion-sample'))
     panel
       .querySelectorAll('.motion-sample i')

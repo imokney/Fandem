@@ -1,4 +1,4 @@
-import { useMotion, useMotionSettings, overlay } from './motion'
+import { useMotion, useMotionSettings, useNavHighlight, overlay } from './motion'
 import { clearDrafts } from './drafts'
 import { createRoot } from 'react-dom/client'
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
@@ -291,6 +291,7 @@ function Workspace({ me, choose }: { me: D.Viewer; choose: (s: string) => Promis
       side ? 'menu-open' : '',
     ].join(' ')
   }, [v, side])
+  useNavHighlight(v && cur ? path : '', a, side)
   useEffect(() => {
     document.title = (cur?.label || 'Демо') + ' · Fandem'
     const page = document.querySelector('main')
