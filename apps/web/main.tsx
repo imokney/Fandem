@@ -246,6 +246,7 @@ function Workspace({ me, choose }: { me: D.Viewer; choose: (s: string) => Promis
       stream.addEventListener('changed', (event) => {
         const { reason } = JSON.parse(event.data)
         const paths: Record<string, string[]> = {
+          'queue.changed': ['chats', 'members', 'shifts', 'overview', 'tasks'],
           createTask: ['tasks', 'members', 'notifications', 'overview'],
           editTask: ['tasks', 'members', 'notifications', 'overview'],
           readChat: ['chats', 'overview'],

@@ -19,7 +19,7 @@ test('FD-T01 FD-T02 запуск, повторная миграция, сесс�
   await stop()
   await start()
   assert.equal((await m.api('/me')).id, 'mark')
-  assert.equal((await db.query('select * from schema_migrations')).rowCount, 2)
+  assert.equal((await db.query('select * from schema_migrations')).rowCount, 3)
   const s = await user('sasha')
   await s.api(B + '/overview', undefined, undefined, 'GET', 403)
   const stream = await m.raw(A + '/events')

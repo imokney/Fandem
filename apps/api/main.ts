@@ -24,6 +24,7 @@ import { accounts, demo, identity, login, personal, viewer } from './identity.ts
 import { Problem, allow, check, found, active, event, type Ctx, type Params } from './context.ts'
 import { domain } from './domains.ts'
 import { worker, heartbeat, checkSnapshot } from './source.ts'
+import { lookup, remember, notificationAccount } from './replay.ts'
 import { stream } from './stream.ts'
 const ajv = new Ajv2020({ strict: false })
 formats(ajv)
@@ -266,22 +267,10 @@ class Gateway {
                   )
                 : empty()
             if (u.role === 'operator' && chatOps.includes(name)) allow(active(d, u.id))
+            const scope = name === 'readNotification' ? await notificationAccount(db, u.id, p.noticeId) : a
             if (write) {
-              const prior = (
-                await db.query(
-                  'select fingerprint,result from requests where org_id=active_org() and user_id=$1 and key=$2',
-                  [u.id, key],
-                )
-              ).rows[0]
-              if (prior) {
-                check(
-                  prior.fingerprint === fingerprint,
-                  'Ключ уже использован для другой команды',
-                  409,
-                  'IDEMPOTENCY_CONFLICT',
-                )
-                return prior.result
-              }
+              const prior = await lookup(db, u.id, key, scope, fingerprint)
+              if (prior) return prior.result
             }
             const members =
               a && !personalDraft
@@ -310,24 +299,22 @@ class Gateway {
             const before = write ? snapshot(d) : new Map()
             const r = found(a ? await domain(ctx) : await personal(ctx))
             if (name === 'draft' && q.submission) {
-              const receipt = (
-                await db.query(
-                  `select r.result from requests r join documents d
-                  on d.org_id=r.org_id and d.kind='commands' and d.id=r.result->>'commandId'
-                  where r.org_id=active_org() and r.user_id=$1 and r.key=$2 and d.account_id=$3
-                    and d.payload->>'chatId'=$4 and d.payload->>'userId'=$1`,
-                  [u.id, q.submission, a, p.chatId],
-                )
-              ).rows[0]?.result
-              if (receipt?.commandId && receipt.draftVersion) Object.assign(r, { receipt })
+              const receipt = (await lookup(db, u.id, q.submission, a))?.result
+              if (
+                receipt?.commandId &&
+                receipt.draftVersion &&
+                (
+                  await db.query(
+                    `select 1 from documents where org_id=active_org() and kind='commands'
+                 and account_id=$1 and id=$2 and payload->>'chatId'=$3 and payload->>'userId'=$4`,
+                    [a, receipt.commandId, p.chatId, u.id],
+                  )
+                ).rowCount
+              )
+                Object.assign(r, { receipt })
             }
             if (write) {
-              await db.query('insert into requests values(active_org(),$1,$2,$3,$4)', [
-                u.id,
-                key,
-                fingerprint,
-                JSON.stringify(r),
-              ])
+              await remember(db, u.id, key, scope, fingerprint, r)
               if (a) {
                 await save(db, a, d, before, u.id)
                 const obj =

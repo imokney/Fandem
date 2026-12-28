@@ -4,6 +4,7 @@ import { join, resolve, dirname } from 'node:path'
 import { mkdir, cp, writeFile, readFile } from 'node:fs/promises'
 import { createHash } from 'node:crypto'
 import pg from 'pg'
+import { lookup } from '../apps/api/replay.ts'
 if (!process.env.TEST_DATABASE_URL) process.loadEnvFile('.env')
 const url = new URL(process.env.TEST_DATABASE_URL!)
 assert.match(url.pathname, /^\/fandem_test(_[a-z0-9]+)*$/)
@@ -74,11 +75,35 @@ try {
     await admin.query('create database ' + dest)
     try {
       run(base, 'db/setup.ts')
+      const old = new pg.Client({ connectionString: env.DATABASE_URL })
+      await old.connect()
+      try {
+        await old.query(`insert into requests values ('fd','sasha','before-003','original','{"id":"task"}')`)
+      } finally {
+        await old.end()
+      }
       const original = await state()
       run('.', 'ops/backup.ts', 'backup', backup)
       run('.', 'db/setup.ts')
       run('.', 'db/setup.ts')
       assert.equal(await state(), original)
+      const pool = new pg.Pool({ connectionString: env.DATABASE_URL })
+      const tx = await pool.connect()
+      try {
+        await tx.query("begin; set local fandem.org='fd'")
+        const retry = (fingerprint = 'original') => lookup(tx, 'sasha', 'before-003', 'studio-a', fingerprint)
+        await assert.rejects(retry('wrong'), { status: 409 })
+        assert.deepEqual((await retry()).result, { id: 'task' })
+        assert.deepEqual((await retry()).result, { id: 'task' })
+        await tx.query(
+          "update grants set version=version+2,updated_at=clock_timestamp() where user_id='sasha' and account_id='studio-a'",
+        )
+        await assert.rejects(retry(), { status: 409 })
+      } finally {
+        await tx.query('rollback')
+        tx.release()
+        await pool.end()
+      }
       assert.throws(() =>
         execFileSync(process.execPath, ['db/setup.ts'], {
           env,
@@ -96,6 +121,7 @@ try {
         source,
         dataset,
         original,
+        legacyReplay: true,
         afterUpgrade: true,
         repeat: true,
         oldAppRefusesNewSchema: true,

@@ -405,6 +405,9 @@ try {
   await focus(lera)
   const box = lera.locator('#message')
   await box.fill(reply)
+  const dispatched = lera.waitForRequest(
+    (r) => r.method() === 'POST' && r.url() === acct + chatUrl + '/messages',
+  )
   await btn(lera, 'Отправить в учебный канал')
   await expect(box).toHaveValue('')
   await box.fill(next)
@@ -412,6 +415,35 @@ try {
   await expect.poll(async () => (await read(lera, chatUrl + '/draft')).text).toBe(next)
   await expect(box).toHaveValue(next)
   expect((await db.query('select * from provider_receipts')).rowCount).toBe(1)
+  const submission = await dispatched
+  const sendKey = submission.headers()['idempotency-key']
+  const changeOther = async (accounts: string[]) =>
+    pilot(lead, 'member', {
+      org,
+      id: (await me(lera)).id,
+      role: 'operator',
+      accounts,
+      denied: [],
+      reason: 'Смена второй карточки',
+      active: true,
+    })
+  await changeOther(['model-1', 'model-2'])
+  await changeOther(['model-1'])
+  const retried = await lera.request.post(submission.url(), {
+    headers: { Origin: origin, 'Idempotency-Key': sendKey, 'If-Match': submission.headers()['if-match'] },
+    data: submission.postDataJSON(),
+  })
+  expect(retried.status()).toBe(202)
+  const receipt = (await read(lera, chatUrl + '/draft?submission=' + sendKey)).receipt
+  expect(receipt.commandId).toBe((await retried.json()).data.commandId)
+  expect(
+    (
+      await db.query(
+        "select count(*)::int as n from documents where kind='commands' and org_id=$1 and account_id='model-1'",
+        [org],
+      )
+    ).rows[0].n,
+  ).toBe(1)
   await lera.screenshot({ path: '.local/pilot-chat.png' })
   console.log('PASS presets, race, single draft save, transfer, receipt and new draft')
   const sid = (await read(lera, '/shifts'))[0].id as string
@@ -895,8 +927,128 @@ try {
     errors: 0,
   }
   console.log('PASS 10 operators', report.load)
+  // A grant change in model-1 must not erase the task or its receipt in model-2.
+  const worker = actors[4].p,
+    peer = actors[2].p
+  const operatorId = (await me(worker)).id
+  const reason = 'Private change 7391'
+  const access = (both: boolean) =>
+    pilot(lead, 'member', {
+      org,
+      id: operatorId,
+      role: 'operator',
+      active: true,
+      reason,
+      denied: [],
+      accounts: both ? ['model-1', 'model-2'] : ['model-2'],
+    })
+  await access(true)
+  const taskKey = crypto.randomUUID()
+  const bCard = orgApi + '/accounts/model-2'
+  const data = {
+    title: 'Keep this task on B',
+    done: false,
+    userId: operatorId,
+    dueAt: new Date(Date.now() + 3600000).toISOString(),
+  }
+  const create = (account: string, key: string, title = data.title) =>
+    worker.request.post(account + '/tasks', { headers: headers(1, key), data: { ...data, title } })
+  const originalTask = (await (await create(bCard, taskKey)).json()).data
+  expect(originalTask.id).toBeTruthy()
+  const oldKey = crypto.randomUUID()
+  const originalA = (await (await create(acct, oldKey)).json()).data
+  const channel = await peer.context().newCDPSession(peer)
+  await channel.send('Network.enable')
+  const frames: string[] = []
+  channel.on('Network.eventSourceMessageReceived', (e) => {
+    if (e.eventName === 'changed') frames.push(e.data)
+  })
+  await peer.goto(origin + '/inbox?chat=c05')
+  const thread = peer.locator('.conversation[data-chat="c05"]')
+  await expect(thread).toBeVisible()
+  let navigations = 0
+  peer.on('framenavigated', (frame) => {
+    if (frame === peer.mainFrame()) navigations++
+  })
+  const times: number[] = []
+  const repeats = 20
+  for (let i = 0; i < repeats; i++) {
+    if (i) await access(true)
+    const shift = await post(worker, '/shifts/start')
+    expect(shift.status()).toBe(200)
+    const { id: shiftId } = (await shift.json()).data
+    const conversation = (await read(worker, '/chats')).find((x: { chatId: string }) => x.chatId === 'c05')
+    const claim = await post(worker, '/chats/c05/claim', {}, conversation.assignmentVersion)
+    expect(claim.status()).toBe(200)
+    await expect(thread).toHaveAttribute('data-owner', shiftId)
+    const offset = frames.length
+    const started = performance.now()
+    await access(false)
+    if (i === 0) {
+      const repeat = await create(bCard, taskKey)
+      expect(repeat.status()).toBe(200)
+      expect((await repeat.json()).data).toEqual(originalTask)
+    }
+    await peer.locator('.conversation[data-chat="c05"][data-owner=""]').waitFor({ timeout: 4000 })
+    times.push(Math.round(performance.now() - started))
+    expect(
+      frames
+        .slice(offset)
+        .map((x) => JSON.parse(x))
+        .filter((x) => x.reason === 'queue.changed'),
+    ).toEqual([{ accountId: 'model-1', objectId: 'model-1', reason: 'queue.changed' }])
+    expect(frames.slice(offset).join('')).not.toContain(reason)
+    await expect(peer.locator('.convo.selected')).toContainText('Без оператора')
+    if (!i) {
+      const denied = await create(acct, oldKey)
+      expect(denied.status()).toBe(404)
+      expect(await denied.text()).not.toContain(originalA.id)
+    }
+    if (i === 1) {
+      expect((await create(bCard, taskKey, 'Changed body')).status()).toBe(409)
+    }
+  }
+  expect(navigations).toBe(0)
+  await btn(peer, 'Взять чат')
+  await expect(peer.locator('#message')).toBeEnabled()
+  expect((await read(peer, '/chats')).find((x: { chatId: string }) => x.chatId === 'c05').ownerId).toBe(
+    (await me(peer)).id,
+  )
+  const p95 = [...times].sort((a, b) => a - b)[Math.ceil(0.95 * repeats) - 1]
+  expect(p95).toBeLessThanOrEqual(2000)
+  report.release = { ms: times, p95, navigations, claimed: true, privateReasonHidden: true }
+  console.log('PASS SSE revoke to visible release', report.release)
+  await access(true)
+  const stale = await create(acct, oldKey)
+  expect(stale.status()).toBe(409)
+  expect(await stale.text()).not.toContain(originalA.id)
+  const independent = await create(acct, taskKey, 'Separate A')
+  expect(independent.status()).toBe(200)
+  expect((await independent.json()).data.id).not.toBe(originalTask.id)
+  const counts = async () =>
+    (
+      await db.query(
+        `select
+    count(*) filter(where kind='tasks' and payload->>'title'=$2)::int tasks,
+    count(*) filter(where kind='notices' and payload->>'kind'='task' and payload->>'userId'=$3)::int notices
+    from documents where org_id=$1 and account_id='model-2'`,
+        [org, data.title, operatorId],
+      )
+    ).rows[0]
+  expect(await counts()).toEqual({ tasks: 1, notices: 1 })
+  await peer.goto('about:blank')
   await stop()
   await start()
+  expect((await (await create(bCard, taskKey)).json()).data).toEqual(originalTask)
+  expect(await counts()).toEqual({ tasks: 1, notices: 1 })
+  report.idempotency = {
+    ...(await counts()),
+    sameKeyAcrossAccounts: true,
+    replayedAfterRestart: true,
+    revoked: 404,
+    stale: 409,
+  }
+  console.log('PASS per-account idempotency', report.idempotency)
   expect((await read(lera, '/shifts'))[0].earningsMinor).toBe(300)
   expect((await db.query('select * from provider_receipts')).rowCount).toBe(1)
   expect(await jobs()).toEqual(['cancelled', 'done'])

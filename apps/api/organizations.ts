@@ -208,8 +208,28 @@ async function stopAccess(db: Tx, a: string, target: string, s: Session, reason:
       cmd.version++
     }
   await save(db, a, d, prev, s.id)
-  await db.query('delete from requests where org_id=active_org() and user_id=$1', [target])
+  // The grant version changes in this transaction. Retain consumed keys for every account.
   await event(db, a, s.id, 'access.revoked', target, id(), [s.id, target])
+  if (shift) {
+    // Colleagues need to refetch the queue, not the identity or reason for the change.
+    const audience = await db.query<{ user_id: string }>(
+      `
+      select g.user_id from grants g join people p on p.org_id=g.org_id and p.id=g.user_id
+      where g.org_id=active_org() and g.account_id=$1 and g.enabled and g.user_id<>$2 and p.active
+        and (p.role in ('owner','manager') or (p.role='operator' and g.user_id=any($3::text[])))`,
+      [a, target, d.shifts.filter((x) => x.state === 'open').map((x) => x.userId)],
+    )
+    if (audience.rowCount)
+      await event(
+        db,
+        a,
+        s.id,
+        'queue.changed',
+        a,
+        id(),
+        audience.rows.map((x) => x.user_id),
+      )
+  }
   await db.query(
     "insert into identity_audit(org_id,actor,action,outcome,request_id,reason) values(active_org(),$1,'access.revoked','ok',$2,$3)",
     [s.id, id(), reason],
@@ -404,7 +424,10 @@ export async function manage(db: Tx, s: Session, op: string, b: Input, send: (m:
     }
     if (changed || !b.active) {
       await db.query('delete from challenges where org_id=active_org() and user_id=$1', [target])
-      await db.query('delete from requests where org_id=active_org() and user_id=$1', [target])
+      await db.query(
+        'update requests set result=null where org_id=active_org() and user_id=$1 and account_id is null',
+        [target],
+      )
       await db.query('delete from login_sessions where org_id=active_org() and user_id=$1', [target])
       await db.query(
         'update invitations set revoked=now() where org_id=active_org() and issuer=$1 and revoked is null and redeemed is null',
