@@ -1,3 +1,4 @@
+import { validateStorage } from './storage-config.ts'
 import { readFileSync } from 'node:fs'
 const e = process.env
 for (const k of ['MFA_KEY', 'DATABASE_URL', 'SMTP_PASS', 'S3_SECRET_KEY']) {
@@ -82,12 +83,6 @@ export function validateEnvironment() {
     !/^(127\.0\.0\.1|172\.16\.0\.0\/12|10\.0\.0\.0\/8|192\.168\.0\.0\/16)$/.test(e.TRUSTED_PROXY)
   )
     throw Error('Проверьте доверенную сеть прокси')
-  if (e.S3_ENDPOINT) {
-    const url = parseUrl(e.S3_ENDPOINT)
-    if (url.origin !== e.S3_ENDPOINT || (!loopback(url.hostname) && url.protocol !== 'https:'))
-      throw Error('Проверьте адрес хранилища')
-  }
-  if (e.S3_ENDPOINT && (!e.S3_BUCKET?.includes(mode) || !e.S3_ACCESS_KEY || !e.S3_SECRET_KEY))
-    throw Error('Неполная конфигурация S3')
+  validateStorage(e, mode)
 }
 validateEnvironment()

@@ -28,6 +28,7 @@
     "pilot": "node ops/local-pilot.ts",
     "test:upgrade": "node tests/upgrade.ts",
     "test:pilot": "node tests/environment.ts && node tests/pilot.ts",
+    "test:pilot:s3": "node tests/pilot.ts --s3",
     "test:restore": "node tests/restore.ts"
   },
   "devDependencies": {

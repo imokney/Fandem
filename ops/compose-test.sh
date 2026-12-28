@@ -13,6 +13,17 @@ if dc ps -aq | grep -q .; then trap - EXIT; echo 'Use an isolated Docker project
 dc build app maintenance
 mkdir -p "$PILOT_DIR"
 docker run --rm --user "$PILOT_UID:$PILOT_GID" -v "$PILOT_DIR:/private/staging" -e PILOT_DIR=/private/staging "fandem-api:$BUILD_ID" node ops/init-pilot.ts
+node ops/check-storage.ts
+printf 'S3_ENDPOINT=http://127.0.0.1:5000\nS3_BUCKET=fd-staging-test\nS3_REGION=us-east-1\n' > "$PILOT_DIR/media.env"
+printf 'S3_ACCESS_KEY=app-ci\nS3_SECRET_KEY=app-ci-secret\n' > "$PILOT_DIR/transport.env"
+printf 'S3_ACCESS_KEY=ops-ci\nS3_SECRET_KEY=ops-ci-secret\n' > "$PILOT_DIR/storage.env"
+dc run --no-deps --rm storage-check
+check='if(process.env.S3_BUCKET!=="fd-staging-test" || process.env.S3_REGION!=="us-east-1" || process.env.S3_ENDPOINT!=="http://127.0.0.1:5000" || process.env.S3_ACCESS_KEY!==process.argv[1] || process.env.S3_SECRET_KEY!==process.argv[1]+"-secret") process.exit(1)'
+dc run --no-deps --rm app node -e "$check" app-ci
+dc run --no-deps --rm --entrypoint node maintenance -e "$check" ops-ci
+printf 'S3_BUCKET=wrong-staging\n' >> "$PILOT_DIR/storage.env"
+if dc run --no-deps --rm storage-check; then exit 1; fi
+for file in media.env storage.env transport.env; do : > "$PILOT_DIR/$file"; done
 dc up --no-build -d --wait
 ready(){ curl --cacert "$PILOT_DIR/keys/tls.pem" --retry 10 --retry-delay 2 --retry-all-errors -fsS "$APP_ORIGIN/api/v1/ready"; }
 ready
@@ -37,6 +48,12 @@ docker run --rm -i --network host --user "$PILOT_UID:$PILOT_GID" -v "$PILOT_DIR:
  -e NODE_EXTRA_CA_CERTS=/private/staging/keys/tls.pem "fandem-api:$BUILD_ID" node --input-type=module < tests/compose-user.mjs
 printf '%s\n' "$BUILD_ID" > "$PILOT_DIR/current"
 export CANARY_FILE="$PILOT_DIR/reject.json"
+before=$(dc ps -q app)
+printf 'S3_BUCKET=wrong-staging\n' > "$PILOT_DIR/storage.env"
+if BUILD_ID=$(git rev-parse HEAD) bash ops/rollout.sh; then exit 1; fi
+: > "$PILOT_DIR/storage.env"
+test "$(dc ps -q app)" = "$before"
+ready
 if BUILD_ID=$(git rev-parse HEAD) bash ops/rollout.sh; then exit 1; fi
 grep -q '"release"' "$PILOT_DIR/metrics/alerts.jsonl"
 test "$(cat "$PILOT_DIR/current")" = "$BUILD_ID"

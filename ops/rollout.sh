@@ -11,10 +11,12 @@ docker image inspect "fandem-api:$old" >/dev/null
 dc(){ docker compose -f compose.pilot.yml "$@"; }
 docker image inspect "fandem-ops:$old" >/dev/null
 test -d "$PILOT_DIR/metrics"
+node ops/check-storage.ts
 dc config --quiet
 if ! node --input-type=module -e 'await import("otpauth")' 2>/dev/null; then
   npm ci --ignore-scripts --no-audit --no-fund
 fi
+export STORAGE_CHECK_BUILD="$BUILD_ID"
 dc build app maintenance
 rollback(){
  trap - ERR

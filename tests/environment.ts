@@ -2,6 +2,7 @@
 import { strict as assert } from 'node:assert'
 import { spawnSync } from 'node:child_process'
 import { randomBytes } from 'node:crypto'
+import { mkdirSync, writeFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import pg from 'pg'
 if (!process.env.TEST_DATABASE_URL) process.loadEnvFile('.env')
@@ -44,10 +45,35 @@ for (const bad of [
   { MFA_KEY: '' },
   { MAIL_DIR: 'staging' },
   { S3_ENDPOINT: 'http://example.test' },
+  { S3_BUCKET: 'fd-production' },
+  { S3_SECRET_KEY: 'orphan' },
+  { S3_REGION: 'us-west-1' },
   { MEDIA_ROOT: 'staging' },
   { SMTP_ENABLED: 'true' },
 ])
   child(['db/runtime.ts'], bad, false)
+const privateDir = resolve('.local', name, 'settings')
+mkdirSync(privateDir, { recursive: true })
+const shared = 'S3_ENDPOINT=https://s3.example.test\nS3_BUCKET=fd-production\nS3_REGION=us-west-1\n'
+const app = 'S3_ACCESS_KEY=app\nS3_SECRET_KEY=' + cfg.MFA_KEY + '\n'
+const archive = 'S3_ACCESS_KEY=backup\nS3_SECRET_KEY=synthetic-backup\n'
+function preflight(media: string, transport: string, storage: string, valid = false) {
+  for (const [file, text] of Object.entries({ media, transport, storage }))
+    writeFileSync(resolve(privateDir, file + '.env'), text, { mode: 0o600 })
+  child(['ops/check-storage.ts'], { PILOT_DIR: privateDir }, valid)
+}
+preflight('', '', '', true)
+preflight(shared, app, archive, true)
+preflight('', shared + app, '')
+preflight(shared, app, '')
+preflight(shared, app, app)
+preflight(shared, app, archive.replace('backup', 'app'))
+preflight(shared, app, archive.replace('synthetic-backup', cfg.MFA_KEY!))
+for (const field of ['S3_BUCKET', 'S3_ENDPOINT', 'S3_REGION'])
+  preflight(shared, app, archive + field + '=other\n')
+preflight(shared, app, archive + 'S3_ACCESS_KEY=duplicate\n')
+preflight(shared.replace('production', 'staging'), app, archive)
+console.log('PASS disk, S3, split targets, credentials and preflight redaction')
 const admin = new pg.Client({ connectionString: new URL('/postgres', url).href })
 await admin.connect()
 try {

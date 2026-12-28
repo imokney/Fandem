@@ -1,4 +1,5 @@
 import { execFileSync } from 'node:child_process'
+import { startS3 } from './s3-service.ts'
 import { ui } from '../packages/contracts/index.ts'
 import sharp from 'sharp'
 import { cpus, totalmem } from 'node:os'
@@ -171,7 +172,9 @@ const invite = async (email: string, rate: number) => {
   await expect(lead.locator('dialog')).toHaveCount(0)
   await expect(lead.getByText(email, { exact: true })).toBeVisible()
 }
-const report: Record<string, unknown> = {}
+const useS3 = process.argv.includes('--s3')
+let s3: Awaited<ReturnType<typeof startS3>> | undefined
+const report: Record<string, unknown> = { backend: useS3 ? 'Moto S3' : 'disk' }
 const encoder = process.env.FD_FFMPEG
 const frames: { file: string; at: number }[] = []
 let endSegment: (() => Promise<void>) | undefined
@@ -275,6 +278,10 @@ const visual = async (p: Page, screen: string) => {
 }
 const checks: { screen: string; theme: string; width: number; height: number; overflow: string[] }[] = []
 try {
+  if (useS3) {
+    s3 = await startS3()
+    Object.assign(env, s3.app)
+  }
   await mkdir(root, { recursive: true })
   await mkdir(env.METRICS_DIR!)
   await mkdir(env.BACKUP_DIR!)
@@ -1074,7 +1081,12 @@ try {
   async function vault(op: string, invalid = false) {
     const store = spawn(process.execPath, ['ops/vault.ts', op, dest], {
       windowsHide: true,
-      env: { ...env, BACKUP_KEY: invalid ? keyBackup.slice(1) : keyBackup, FD_STOPPED: 'yes' },
+      env: {
+        ...env,
+        ...s3?.maintenance,
+        BACKUP_KEY: invalid ? keyBackup.slice(1) : keyBackup,
+        FD_STOPPED: 'yes',
+      },
     })
     let output = ''
     store.stdout.on('data', (s) => (output += s))
@@ -1100,7 +1112,12 @@ try {
     const faults = await watch({ ...env, DATABASE_URL: down.href })
     expect(faults.alarms).toContain('database')
     expect(faults.alarms).toContain('backup-failed')
+    if (s3) {
+      expect(await s3.count(s3.app.S3_BUCKET)).toBe(13)
+      expect(await s3.count(s3.destination)).toBe(0)
+    }
     report.backup = await vault('backup')
+    expect(report.backup).toMatchObject({ files: 13, backup: true })
     await delay(5500)
     const recovered = await watch()
     expect(recovered.alarms).toEqual([])
@@ -1109,12 +1126,24 @@ try {
     await stop()
     env.DATABASE_URL = new URL('/' + copy, url).href
     env.MEDIA_ROOT = restored
+    if (s3) {
+      env.FD_EMPTY_BUCKET = s3.app.S3_BUCKET
+      await vault('restore', true)
+      env.FD_EMPTY_BUCKET = env.S3_BUCKET = s3.destination
+    }
     report.restore = await vault('restore')
+    expect(report.restore).toMatchObject({ files: 13, restored: true, permissions: true })
+    if (s3) expect(await s3.count(s3.destination)).toBe(13)
     await start()
     expect(await me(lead)).toBeUndefined()
     await pilot(lera, 'login', { email: le, password })
     expect((await read(lera, '/shifts'))[0].earningsMinor).toBe(300)
     expect((await (await lera.request.get(fileUrl)).body()).equals(await image(1))).toBeTruthy()
+    await pilot(sasha, 'login', { email: se, password })
+    expect((await me(sasha)).id).toBe(sashaId)
+    for (const path of [fileUrl, fileUrl + '?preview=1'])
+      expect((await sasha.request.get(path)).status()).toBe(404)
+    report.media = { emptyDestination: true, checksums: 13, allowed: 200, revoked: 404, previewRevoked: 404 }
     const verify = new pg.Client({ connectionString: env.DATABASE_URL })
     await verify.connect()
     try {
@@ -1136,7 +1165,10 @@ try {
     await admin.query('drop database ' + copy)
   }
   expect(errors).toEqual([])
-  await writeFile('.local/pilot-results.json', JSON.stringify(report, null, 2))
+  await writeFile(
+    useS3 ? '.local/pilot-s3-results.json' : '.local/pilot-results.json',
+    JSON.stringify(report, null, 2),
+  )
 } catch (e) {
   for (const p of [lead, sasha, lera])
     console.log(
@@ -1148,6 +1180,7 @@ try {
       await p.screenshot({ path: '.local/pilot-error' + i + '.png', timeout: 1500 }).catch(() => {})
   throw e
 } finally {
+  await s3?.stop()
   await browser.close()
   proxy.closeAllConnections()
   proxy.close()

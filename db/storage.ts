@@ -5,6 +5,7 @@ import {
   GetObjectCommand,
   PutObjectCommand,
   HeadBucketCommand,
+  ListObjectsV2Command,
   DeleteObjectCommand,
 } from '@aws-sdk/client-s3'
 import { network } from './runtime.ts'
@@ -15,6 +16,7 @@ function valid(key: string) {
   return key
 }
 export interface Storage {
+  emptyBucket?(): Promise<boolean>
   ready(): Promise<void>
   read(key: string): Promise<Buffer>
   put(key: string, bytes: Buffer): Promise<void>
@@ -48,6 +50,10 @@ export function s3Storage(
     requestHandler: { requestTimeout: 8000, connectionTimeout: 2500 },
   })
   return {
+    async emptyBucket() {
+      const first = await client.send(new ListObjectsV2Command({ Bucket, MaxKeys: 1 }))
+      return first.KeyCount === 0 && !first.IsTruncated
+    },
     async ready() {
       await client.send(new HeadBucketCommand({ Bucket }))
     },

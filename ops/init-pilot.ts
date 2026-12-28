@@ -10,6 +10,14 @@ const local = process.argv.includes('--native')
 const secret = () => randomBytes(32).toString('hex')
 const paths = ['keys', 'media', 'metrics', 'copies', 'postgres', ...(mode === 'staging' ? ['mail'] : [])]
 for (const item of paths) await mkdir(join(dir, item), { recursive: true, mode: 0o700 })
+if (!local)
+  for (const name of ['media.env', 'transport.env', 'storage.env']) {
+    try {
+      await writeFile(join(dir, name), '', { mode: 0o600, flag: 'wx' })
+    } catch (e) {
+      if ((e as NodeJS.ErrnoException).code !== 'EEXIST') throw e
+    }
+  }
 const key = (name: string) => join(dir, 'keys', name)
 async function save(name: string, v: string) {
   await writeFile(key(name), v, { flag: 'wx', mode: 0o600 })

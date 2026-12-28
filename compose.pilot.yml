@@ -21,7 +21,37 @@ x-env: &env
   MAIL_DIR: ${MAIL_DIR-/data/staging/mail}
   METRICS_DIR: /data/metrics
   TRUSTED_PROXY: '172.16.0.0/12'
+x-media: &media
+  path: ${PILOT_DIR:-./.local/staging}/media.env
+  required: false
+  format: raw
 services:
+  storage-check:
+    <<: *service
+    image: fandem-api:${STORAGE_CHECK_BUILD:-${BUILD_ID:-local}}
+    command: ['node', 'ops/check-storage.ts']
+    network_mode: none
+    read_only: true
+    restart: 'no'
+    environment:
+      APP_MODE: ${APP_MODE:-staging}
+      PILOT_DIR: /check
+    volumes:
+      - type: bind
+        source: ${PILOT_DIR:-./.local/staging}/media.env
+        target: /check/media.env
+        read_only: true
+        bind: { create_host_path: false }
+      - type: bind
+        source: ${PILOT_DIR:-./.local/staging}/transport.env
+        target: /check/transport.env
+        read_only: true
+        bind: { create_host_path: false }
+      - type: bind
+        source: ${PILOT_DIR:-./.local/staging}/storage.env
+        target: /check/storage.env
+        read_only: true
+        bind: { create_host_path: false }
   db:
     <<: *service
     image: postgres:17-bookworm
@@ -51,10 +81,13 @@ services:
       args: { BUILD_ID: '${BUILD_ID:-local}' }
     depends_on:
       db: { condition: service_healthy }
+      storage-check: { condition: service_completed_successfully }
     environment: *env
     env_file:
+      - *media
       - path: ${PILOT_DIR:-./.local/staging}/transport.env
         required: false
+        format: raw
     volumes:
       - ${PILOT_DIR:-./.local/staging}/keys/mfa:/run/fd/mfa:ro
       - ${PILOT_DIR:-./.local/staging}/keys/url:/run/fd/url:ro
@@ -99,8 +132,10 @@ services:
       BACKUP_DIR: /copies
       BACKUP_KEY_FILE: /run/fd/backup
     env_file:
+      - *media
       - path: ${PILOT_DIR:-./.local/staging}/storage.env
         required: false
+        format: raw
     volumes:
       - ${PILOT_DIR:-./.local/staging}/keys/mfa:/run/fd/mfa:ro
       - ${PILOT_DIR:-./.local/staging}/keys/url:/run/fd/url:ro
