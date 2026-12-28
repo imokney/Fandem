@@ -1,0 +1,574 @@
+{
+  "date": "2026-12-28",
+  "testedCommit": "36bca31e8b8aee1f86d6bb04ec29f03704add634",
+  "tree": "8db73530ede74aa0c80bbac4c5ff911ad441c4cb",
+  "base": "2d3b7c5f2e32845bed98f338cc88a133369a46e1",
+  "platform": "win32",
+  "browser": "159.0.8154.113",
+  "node": "24.22.3",
+  "postgresql": "17.12",
+  "s3Service": "Moto Server 5.1.18 on 127.0.0.1",
+  "cleanCheckout": true,
+  "synthetic": true,
+  "checks": [
+    "node spec/Fandem-MVP/tools/verify.mjs",
+    "ci --no-audit --no-fund --prefer-offline",
+    "node ops/contracts.mjs",
+    "git diff --exit-code packages/contracts",
+    "run typecheck",
+    "run lint",
+    "run build",
+    "test",
+    "run test:integration",
+    "run test:e2e",
+    "run test:revision",
+    "run test:motion",
+    "node tests/shift-motion.ts",
+    "run test:visual",
+    "run test:restore",
+    "node tests/controls.ts",
+    "node ops/contact-sheets.mjs",
+    "node spec/Fandem-MVP/tools/check-results.mjs evidence/results.json",
+    "node spec/Fandem-MVP/tools/check-results.mjs evidence/0.1.1/results.json",
+    "node spec/Fandem-MVP/tools/check-results.mjs evidence/0.2/results.json",
+    "run test:upgrade",
+    "run test:pilot",
+    "run test:pilot:s3"
+  ],
+  "pass": [
+    "✔ one lost acknowledgement, one provider message even after restart (0.9908ms)",
+    "✔ bad commands and impossible cursors do not change the provider (0.3918ms)",
+    "ℹ pass 12",
+    "ℹ fail 0",
+    "✔ async provider: lost response followed by receipt only, revocation and no outbound operations on CSV (13.4302ms)",
+    "✔ conflicting sequence rejects the whole batch before applying any prefix in either order (0.9846ms)",
+    "ℹ pass 7",
+    "ℹ pass 13",
+    "8 passed (1.7m)",
+    "PASS 30 previews and source replay",
+    "PASS Mia projection",
+    "PASS shift ownership and boundaries",
+    "PASS album review invalidation",
+    "PASS 3 concurrent clients",
+    "PASS independent database writes",
+    "PASS dispatch and sync benchmark",
+    "PASS typing and delayed responses",
+    "PASS save A in flight, identical B, switch and duplicate click",
+    "PASS two tabs, failed save and unknown HTTP result",
+    "PASS reader position and incoming messages",
+    "Geometry 36 []",
+    "FD-T38 PASS: original intact, restored source, file, assignment, preference, ledger, sessions and effects checked",
+    "FD-T09,33,36,37 OK",
+    "PASS acceptance upgrade, repeat, rollback 42558ab956e1767a4c503b506d01f1c6f3f319e3eb0bff63854bd51028451e41",
+    "PASS showcase upgrade, repeat, rollback 102abb2b41a995e4ae30b996d3b601ef533c275455f357e8a8b304a07e33f70c",
+    "PASS disk, S3, split targets, credentials and preflight redaction",
+    "PASS production configuration, clean repeated startup, guard and disabled mail",
+    "PASS enrollment, HTTPS, MFA, agency, models and two employees",
+    "PASS presets, race, single draft save, transfer, receipt and new draft",
+    "PASS sale, changed rate, partial refund, CSV replay, net $30 and commission $3",
+    "PASS live revocation and stale command denial",
+    "PASS expiry, revoke, reissue, concurrent redemption, recovery replay, devices and password reset",
+    "PASS five roles, scoped media, 12 to 11 attachments, approval and cancellation",
+    "PASS overlapping IDs, distinct scopes, switching and separate transaction locks",
+    "PASS bounded history and stable scroll"
+  ],
+  "upgrade": [
+    {
+      "source": "48d6e0bbaf6619047f5062f289d2d6b14a2d48d3",
+      "dataset": "acceptance",
+      "original": "42558ab956e1767a4c503b506d01f1c6f3f319e3eb0bff63854bd51028451e41",
+      "legacyReplay": true,
+      "afterUpgrade": true,
+      "repeat": true,
+      "oldAppRefusesNewSchema": true,
+      "rollback": true
+    },
+    {
+      "source": "48d6e0bbaf6619047f5062f289d2d6b14a2d48d3",
+      "dataset": "showcase",
+      "original": "102abb2b41a995e4ae30b996d3b601ef533c275455f357e8a8b304a07e33f70c",
+      "legacyReplay": true,
+      "afterUpgrade": true,
+      "repeat": true,
+      "oldAppRefusesNewSchema": true,
+      "rollback": true
+    }
+  ],
+  "motion": {
+    "observed": {
+      "max": 1,
+      "durations": [
+        235,
+        235,
+        235,
+        235,
+        235,
+        235,
+        235,
+        235,
+        235,
+        235,
+        235,
+        235,
+        235,
+        235
+      ],
+      "active": "Обзор"
+    },
+    "sizes": [
+      {
+        "theme": "dark",
+        "width": 1440,
+        "height": 900
+      },
+      {
+        "theme": "dark",
+        "width": 320,
+        "height": 720
+      },
+      {
+        "theme": "dark",
+        "width": 390,
+        "height": 844
+      },
+      {
+        "theme": "dark",
+        "width": 768,
+        "height": 1024
+      },
+      {
+        "theme": "dark",
+        "width": 1366,
+        "height": 768
+      },
+      {
+        "theme": "dark",
+        "width": 1920,
+        "height": 1080
+      },
+      {
+        "theme": "light",
+        "width": 1440,
+        "height": 900
+      },
+      {
+        "theme": "light",
+        "width": 320,
+        "height": 720
+      },
+      {
+        "theme": "light",
+        "width": 390,
+        "height": 844
+      },
+      {
+        "theme": "light",
+        "width": 768,
+        "height": 1024
+      },
+      {
+        "theme": "light",
+        "width": 1366,
+        "height": 768
+      },
+      {
+        "theme": "light",
+        "width": 1920,
+        "height": 1080
+      }
+    ],
+    "failures": []
+  },
+  "ui": {
+    "sections": 17,
+    "checks": 60,
+    "overflows": [],
+    "viewportChecks": 42,
+    "viewportErrors": [],
+    "reference": [
+      {
+        "file": "home.png",
+        "percent": 1.96,
+        "deltaMismatchCountVsPreviousRun": 0
+      },
+      {
+        "file": "inbox.png",
+        "percent": 3.28,
+        "deltaMismatchCountVsPreviousRun": 16
+      },
+      {
+        "file": "fans.png",
+        "percent": 2.13,
+        "deltaMismatchCountVsPreviousRun": 0
+      },
+      {
+        "file": "tasks.png",
+        "percent": 1.02,
+        "deltaMismatchCountVsPreviousRun": 0
+      },
+      {
+        "file": "vault.png",
+        "percent": 0.1,
+        "deltaMismatchCountVsPreviousRun": 0
+      },
+      {
+        "file": "calendar.png",
+        "percent": 0.42,
+        "deltaMismatchCountVsPreviousRun": 0
+      },
+      {
+        "file": "campaigns.png",
+        "percent": 2.21,
+        "deltaMismatchCountVsPreviousRun": 0
+      },
+      {
+        "file": "scripts.png",
+        "percent": 1.64,
+        "deltaMismatchCountVsPreviousRun": 0
+      },
+      {
+        "file": "rules.png",
+        "percent": 1.05,
+        "deltaMismatchCountVsPreviousRun": 0
+      },
+      {
+        "file": "stats.png",
+        "percent": 1.4,
+        "deltaMismatchCountVsPreviousRun": 0
+      },
+      {
+        "file": "traffic.png",
+        "percent": 1.39,
+        "deltaMismatchCountVsPreviousRun": 0
+      },
+      {
+        "file": "money.png",
+        "percent": 1.7,
+        "deltaMismatchCountVsPreviousRun": 0
+      },
+      {
+        "file": "accounts.png",
+        "percent": 2.82,
+        "deltaMismatchCountVsPreviousRun": 0
+      },
+      {
+        "file": "team.png",
+        "percent": 1.21,
+        "deltaMismatchCountVsPreviousRun": 0
+      },
+      {
+        "file": "shifts.png",
+        "percent": 0.73,
+        "deltaMismatchCountVsPreviousRun": 0
+      },
+      {
+        "file": "audit.png",
+        "percent": 0.85,
+        "deltaMismatchCountVsPreviousRun": 0
+      },
+      {
+        "file": "settings.png",
+        "percent": 1.47,
+        "deltaMismatchCountVsPreviousRun": 0
+      },
+      {
+        "file": "manager.png",
+        "percent": 2.17,
+        "deltaMismatchCountVsPreviousRun": 0
+      },
+      {
+        "file": "operator.png",
+        "percent": 2.84,
+        "deltaMismatchCountVsPreviousRun": -1
+      },
+      {
+        "file": "operator-dark.png",
+        "percent": 2.95,
+        "deltaMismatchCountVsPreviousRun": 0
+      },
+      {
+        "file": "content.png",
+        "percent": 0.42,
+        "deltaMismatchCountVsPreviousRun": 0
+      },
+      {
+        "file": "creator.png",
+        "percent": 2.1,
+        "deltaMismatchCountVsPreviousRun": 0
+      },
+      {
+        "file": "handoff.png",
+        "percent": 2.4,
+        "deltaMismatchCountVsPreviousRun": -1
+      },
+      {
+        "file": "overlap.png",
+        "percent": 2.32,
+        "deltaMismatchCountVsPreviousRun": 1
+      },
+      {
+        "file": "personal.png",
+        "percent": 0.85,
+        "deltaMismatchCountVsPreviousRun": -1
+      },
+      {
+        "file": "widgets.png",
+        "percent": 2.27,
+        "deltaMismatchCountVsPreviousRun": 0
+      },
+      {
+        "file": "phone-chat.png",
+        "percent": 0.51,
+        "deltaMismatchCountVsPreviousRun": 0
+      },
+      {
+        "file": "phone-calendar.png",
+        "percent": 1.25,
+        "deltaMismatchCountVsPreviousRun": 0
+      },
+      {
+        "file": "tablet.png",
+        "percent": 0.78,
+        "deltaMismatchCountVsPreviousRun": 0
+      },
+      {
+        "file": "compact.png",
+        "percent": 2.05,
+        "deltaMismatchCountVsPreviousRun": 0
+      },
+      {
+        "file": "large.png",
+        "percent": 2.07,
+        "deltaMismatchCountVsPreviousRun": 0
+      }
+    ],
+    "referenceErrors": [],
+    "geometryComparisons": 36
+  },
+  "latencyMs": {
+    "contexts": 3,
+    "errors": 0,
+    "readP95": 7.84,
+    "syncP95": 343.12
+  },
+  "trials": [
+    {
+      "backend": "disk",
+      "load": {
+        "cpu": "AMD Ryzen 5 3500X 6-Core Processor             ",
+        "logical": 6,
+        "ramGiB": 32,
+        "users": 10,
+        "agencies": 2,
+        "operations": 150,
+        "ms": 408,
+        "p50": 21,
+        "p95": 39,
+        "errors": 0
+      },
+      "release": {
+        "ms": [
+          220,
+          226,
+          220,
+          326,
+          220,
+          220,
+          327,
+          328,
+          219,
+          318,
+          312,
+          311,
+          217,
+          216,
+          325,
+          219,
+          218,
+          325,
+          218,
+          220
+        ],
+        "p95": 327,
+        "navigations": 0,
+        "claimed": true,
+        "privateReasonHidden": true
+      },
+      "idempotency": {
+        "tasks": 1,
+        "notices": 1,
+        "sameKeyAcrossAccounts": true,
+        "replayedAfterRestart": true,
+        "revoked": 404,
+        "stale": 409
+      },
+      "shift": {
+        "claim": [
+          200,
+          412
+        ],
+        "draftWrites": 1,
+        "visibleOtherDraft": false,
+        "receipts": 1,
+        "net": 3000,
+        "earnings": 300,
+        "duplicates": 2
+      },
+      "backup": {
+        "backup": true,
+        "bytes": 125721,
+        "files": 13,
+        "ms": 335
+      },
+      "restore": {
+        "restored": true,
+        "permissions": true,
+        "bytes": 125721,
+        "files": 13,
+        "ms": 356,
+        "stats": {
+          "schema": 3,
+          "effects": "1",
+          "total": "3250",
+          "receipts": "1",
+          "sessions": "0",
+          "jobs": "0"
+        }
+      },
+      "media": {
+        "emptyDestination": true,
+        "checksums": 13,
+        "allowed": 200,
+        "revoked": 404,
+        "previewRevoked": 404
+      },
+      "monitoring": {
+        "faults": [
+          "sse",
+          "database",
+          "backup-age",
+          "backup-failed"
+        ],
+        "recovered": [],
+        "received": true
+      },
+      "smoke": {
+        "ready": true,
+        "login": true,
+        "sse": true,
+        "preferences": true,
+        "source": true,
+        "logout": true
+      }
+    },
+    {
+      "backend": "Moto S3",
+      "load": {
+        "cpu": "AMD Ryzen 5 3500X 6-Core Processor             ",
+        "logical": 6,
+        "ramGiB": 32,
+        "users": 10,
+        "agencies": 2,
+        "operations": 150,
+        "ms": 428,
+        "p50": 22,
+        "p95": 39,
+        "errors": 0
+      },
+      "release": {
+        "ms": [
+          333,
+          313,
+          216,
+          324,
+          221,
+          210,
+          329,
+          310,
+          218,
+          217,
+          327,
+          218,
+          213,
+          216,
+          305,
+          323,
+          216,
+          220,
+          309,
+          325
+        ],
+        "p95": 329,
+        "navigations": 0,
+        "claimed": true,
+        "privateReasonHidden": true
+      },
+      "idempotency": {
+        "tasks": 1,
+        "notices": 1,
+        "sameKeyAcrossAccounts": true,
+        "replayedAfterRestart": true,
+        "revoked": 404,
+        "stale": 409
+      },
+      "shift": {
+        "claim": [
+          200,
+          412
+        ],
+        "draftWrites": 1,
+        "visibleOtherDraft": false,
+        "receipts": 1,
+        "net": 3000,
+        "earnings": 300,
+        "duplicates": 2
+      },
+      "backup": {
+        "backup": true,
+        "bytes": 125052,
+        "files": 13,
+        "ms": 462
+      },
+      "restore": {
+        "restored": true,
+        "permissions": true,
+        "bytes": 125052,
+        "files": 13,
+        "ms": 588,
+        "stats": {
+          "schema": 3,
+          "effects": "1",
+          "total": "3250",
+          "receipts": "1",
+          "sessions": "0",
+          "jobs": "0"
+        }
+      },
+      "media": {
+        "emptyDestination": true,
+        "checksums": 13,
+        "allowed": 200,
+        "revoked": 404,
+        "previewRevoked": 404
+      },
+      "monitoring": {
+        "faults": [
+          "database",
+          "backup-age",
+          "backup-failed"
+        ],
+        "recovered": [],
+        "received": true
+      },
+      "smoke": {
+        "ready": true,
+        "login": true,
+        "sse": true,
+        "preferences": true,
+        "source": true,
+        "logout": true
+      }
+    }
+  ],
+  "currentBaseline": "evidence/0.2/baseline/results.json"
+}
