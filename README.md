@@ -22,7 +22,7 @@
 
 ## Командный пилот 0.2
 
-Откройте [инструкцию запуска](docs/0.2/deploy.md). Сборка для проверки доступна в [PR #4](https://github.com/imokney/Fandem/pull/4) поверх [исправлений 0.1.1](https://github.com/imokney/Fandem/pull/3). Для трёх участников понадобятся три профиля браузера, тестовые адреса и приложение TOTP для владельца.
+Откройте [инструкцию запуска](docs/0.2/deploy.md). Сборка для проверки доступна в [PR #4](https://github.com/imokney/Fandem/pull/4) с базой `main` после принятия [исправлений 0.1.1](https://github.com/imokney/Fandem/pull/3). Для трёх участников понадобятся три профиля браузера, тестовые адреса и приложение TOTP для владельца.
 
 В Windows с Node.js 24, локальным PostgreSQL 17 и переменной TEST_DATABASE_URL для отдельного тестового экземпляра выполните из корня ветки `feature/0.2-team-pilot`
 
@@ -33,6 +33,8 @@ npm run pilot -- bootstrap owner@example.test
 node ops/mail.mjs owner@example.test
 npm run pilot
 ```
+
+Перед обновлением Compose проверьте [общие настройки S3 и раздельные ключи](docs/0.2/deploy.md#конфигурация). Проверки повторных запросов, очереди, источника и восстановления собраны в [протоколе PR #4](docs/0.2/acceptance.md#повторная-проверка-pr-4).
 
 [Локальный вход по HTTPS](https://127.0.0.1:8443) · [Первое приглашение и сертификат](docs/0.2/deploy.md) · [Маршрут на 10–15 минут](docs/0.2/acceptance.md) · [Контракт пилота](packages/contracts/pilot.openapi.json) · [Матрица источников](docs/0.2/provider-matrix.md)
 
