@@ -91,7 +91,7 @@ type Doc = { kind: keyof Data; id: string; payload: Data[keyof Data][number] }
 export async function loadDraft(db: Tx, a: string, user: string, chatId: string) {
   const d = empty()
   const docs = await db.query<Doc>(
-    `select kind,payload from documents where org_id='fd' and account_id=$1 and (
+    `select kind,payload from documents where org_id=active_org() and account_id=$1 and (
    (kind='chats' and id=$2) or (kind='drafts' and id=$3) or
    (kind='shifts' and payload->>'state'='open' and payload->>'userId'=$4))`,
     [a, chatId, JSON.stringify([user, chatId]), user],
@@ -99,17 +99,17 @@ export async function loadDraft(db: Tx, a: string, user: string, chatId: string)
   for (const { kind, payload } of docs.rows) (d[kind] as Doc['payload'][]).push(payload)
   return d
 }
-export async function load(db: Tx, a: string, finance = true) {
+export async function load(db: Tx, a: string, finance = true, kinds?: string[], chat?: string) {
   const d = empty()
   const docs = await db.query<Doc>(
-    "select kind,payload from documents where org_id='fd' and account_id=$1 and kind<>'history' order by created_at,id",
-    [a],
+    "select kind,payload from documents where org_id=active_org() and account_id=$1 and kind<>'history' and ($2::text[] is null or kind=any($2)) and ($3::text is null or kind='shifts' or (kind='chats' and id=$3) or (kind='messages' and payload->>'chatId'=$3)) order by created_at,id",
+    [a, kinds ?? null, chat ?? null],
   )
   for (const { kind, payload } of docs.rows) (d[kind] as Doc['payload'][]).push(payload)
   if (finance)
     d.ledger = (
       await db.query<{ payload: Row }>(
-        "select payload from ledger where org_id='fd' and account_id=$1 order by occurred_at,id",
+        'select payload from ledger where org_id=active_org() and account_id=$1 order by occurred_at,id',
         [a],
       )
     ).rows.map((r) => r.payload)
@@ -159,13 +159,13 @@ export async function save(db: Tx, a: string, d: Data, before: Map<string, strin
   if (changes.some((x) => x.kind !== 'ledger'))
     await db.query(
       `insert into documents(org_id,account_id,kind,id,payload,author)
- select 'fd',$1,kind,id,payload,$2 from jsonb_to_recordset($3) x(kind text,id text,payload jsonb)
+ select active_org(),$1,kind,id,payload,$2 from jsonb_to_recordset($3) x(kind text,id text,payload jsonb)
  on conflict(org_id,account_id,kind,id) do update set payload=excluded.payload,version=documents.version+1,author=$2,updated_at=now()`,
       [a, actor, JSON.stringify(changes.filter((x) => x.kind !== 'ledger'))],
     )
   if (changes.some((x) => x.kind === 'ledger'))
     await db.query(
-      `insert into ledger select 'fd',$1,id,payload->>'kind',(payload->>'amountMinor')::bigint,(payload->>'occurredAt')::timestamptz,payload->>'parentId',payload from jsonb_to_recordset($2) x(id text,payload jsonb) on conflict(org_id,account_id,id) do update set payload=excluded.payload`,
+      `insert into ledger select active_org(),$1,id,payload->>'kind',(payload->>'amountMinor')::bigint,(payload->>'occurredAt')::timestamptz,payload->>'parentId',payload from jsonb_to_recordset($2) x(id text,payload jsonb) on conflict(org_id,account_id,id) do update set payload=excluded.payload`,
       [a, JSON.stringify(changes.filter((x) => x.kind === 'ledger'))],
     )
   return changes.length

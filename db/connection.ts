@@ -1,12 +1,12 @@
+import { dataset, network } from './runtime.ts'
+export { dataset }
 import pg from 'pg'
 import { createHash, randomUUID } from 'node:crypto'
 import { resolve } from 'node:path'
 export const id = () => randomUUID() as string
 export const hash = (s: string | Buffer) => createHash('sha256').update(s).digest('hex')
 export const env = process.env,
-  media = resolve(env.MEDIA_ROOT || '.local/media'),
-  dataset = env.DEMO_DATASET || 'acceptance'
-if (!['acceptance', 'showcase'].includes(dataset)) throw Error('Проверьте DATABASE_URL и DEMO_DATASET')
+  media = resolve(env.MEDIA_ROOT || '.local/media')
 if (
   (env.TEST_CLOCK || env.TEST_PAUSE_SEND || env.TEST_PAUSE_PROJECTION) &&
   !new URL(env.DATABASE_URL!).pathname.startsWith('/fandem_test')
@@ -26,6 +26,7 @@ export async function transaction<T>(
   write = true,
   draftKey?: string,
   independent = false,
+  scope?: string | { token: string },
 ) {
   const db = await pool.connect()
   try {
@@ -33,9 +34,26 @@ export async function transaction<T>(
     // Cross-document commands acquire their existing lock first. Draft-only
     // writes never queue behind it. Send, automation and save serialize on
     // the same account/chat key, including a not-yet-created draft.
-    if (write && !independent) await db.query('select pg_advisory_xact_lock(41001)')
+    const org = !network
+      ? 'fd'
+      : typeof scope === 'string'
+        ? scope
+        : scope
+          ? (
+              await db.query('select org_id from login_sessions where token=$1 and expires>now()', [
+                hash(scope.token),
+              ])
+            ).rows[0]?.org_id
+          : ''
+    await db.query("select set_config('fandem.org',$1,true)", [org || ''])
+    if (write && !independent) {
+      if (!network) await db.query('select pg_advisory_xact_lock(41001)')
+      else if (org) await db.query('select pg_advisory_xact_lock(hashtextextended($1,41001))', [org])
+    }
     if (write && draftKey)
-      await db.query('select pg_advisory_xact_lock(hashtextextended($1, 41))', [draftKey])
+      await db.query('select pg_advisory_xact_lock(hashtextextended($1, 41))', [
+        network ? JSON.stringify([org, draftKey]) : draftKey,
+      ])
     const r = await work(db)
     await db.query('commit')
     return r

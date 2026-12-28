@@ -28,6 +28,7 @@ const price = (f: FormData, k: string) => Math.round(Number(field(f, k)) * 100)
 const states: Record<string, string> = {
   draft: 'Черновик',
   review: 'На проверке',
+  approved: 'Согласовано · без публикации',
   scheduled: 'В расписании',
   published: 'Опубликовано в демо',
   returned: 'На доработке',
@@ -37,8 +38,14 @@ const states: Record<string, string> = {
 }
 const segments = { active: 'Все активные', vip: 'VIP', noPurchase: 'Без покупок' }
 function Photo({ file, cl = 'thumb' }: { file?: string; cl?: string }) {
-  const { a } = useApp()
-  return file ? <img alt="" className={cl} src={api + a + '/files/' + file} /> : null
+  const { a, me } = useApp()
+  return file ? (
+    <img
+      alt=""
+      className={cl}
+      src={api + a + '/files/' + file + (me.organization && cl ? '?preview=1' : '')}
+    />
+  ) : null
 }
 export function Vault() {
   const { a, lead, me, run, go } = useApp(),
@@ -52,7 +59,12 @@ export function Vault() {
     <>
       <Head title="Медиатека">
         {can ? (
-          <Btn cl="primary" icon="Plus" on={() => set(null)}>
+          <Btn
+            disabled={me.denied?.includes('createAlbum') || me.denied?.includes('upload')}
+            cl="primary"
+            icon="Plus"
+            on={() => set(null)}
+          >
             Новый альбом
           </Btn>
         ) : (
@@ -236,7 +248,7 @@ export function Picker({ chat, tab }: { chat: D.Chat; tab: number }) {
   )
 }
 function Offer({ chat, x, close }: { chat: D.Chat; x: D.Album; close: () => void }) {
-  const { a, account, run } = useApp(),
+  const { a, account, run, me } = useApp(),
     url = a + '/chats/' + chat.chatId + '/offers',
     [cost, set] = useState(String(x.priceMinor / 100)),
     [repeat, toggle] = useState(false),
@@ -308,7 +320,7 @@ function Offer({ chat, x, close }: { chat: D.Chat; x: D.Album; close: () => void
                 }
               }}
             >
-              Подтвердить в демо
+              {me.organization ? 'Подтвердить в учебном канале' : 'Подтвердить в демо'}
             </Btn>
           ) : (
             <Btn cl="primary" on={calc}>
@@ -547,7 +559,7 @@ function PlanForm({
   mass: boolean
   albums: D.Album[]
 }) {
-  const { a, me, run } = useApp(),
+  const { a, me, run, account } = useApp(),
     [preview, set] = useState<D.Audience>(),
     [review, decide] = useState(false)
   const [photo, enlarge] = useState(''),
@@ -649,7 +661,19 @@ function PlanForm({
                       {x.reason} · {x.count}
                     </span>
                   ))}
-                  <Btn on={() => cmd('schedule', { previewId: preview.previewId })}>Запланировать в демо</Btn>
+                  <Btn
+                    disabled={
+                      !!me.organization &&
+                      (account.channel !== 'training' || me.denied?.includes('scheduleCampaign'))
+                    }
+                    on={() => cmd('schedule', { previewId: preview.previewId })}
+                  >
+                    {!me.organization
+                      ? 'Запланировать в демо'
+                      : account.channel === 'training'
+                        ? 'В учебное расписание'
+                        : 'Канал не подключён'}
+                  </Btn>
                 </>
               )}
               {cur.eligible !== undefined && (
@@ -711,11 +735,13 @@ function PlanForm({
               {!unavailable && cur.state === 'review' && me.role !== 'content' && (
                 <div className="row wrap">
                   <Btn
-                    disabled={loaded.length !== files.length}
+                    disabled={me.denied?.includes('reviewPost') || loaded.length !== files.length}
                     cl="primary"
                     on={() => cmd('review', { revision: cur.revision, decision: 'approve' })}
                   >
-                    Утвердить
+                    {me.organization && account.channel !== 'training'
+                      ? 'Утвердить без публикации'
+                      : 'Утвердить'}
                   </Btn>
                   <Btn on={() => decide(true)}>Вернуть</Btn>
                 </div>
@@ -747,6 +773,7 @@ const triggers = ['newSubscription', 'waiting15m', 'firstPurchase'],
   names = ['Новая подписка', 'Ожидание от 15 минут', 'Первая покупка'],
   actions = ['draft', 'reminder', 'tag']
 export function Rules() {
+  const { account, me } = useApp()
   const { a, run } = useApp(),
     path = a + '/rules',
     rules = useRead<D.Rule[]>(path) || [],
@@ -763,8 +790,14 @@ export function Rules() {
   }
   return (
     <>
-      <Head title="Автоматизации">
+      <Head
+        title="Автоматизации"
+        note={me.organization && account.channel !== 'training' ? 'Источник не подключён' : undefined}
+      >
         <Btn
+          disabled={
+            !!me.organization && (account.channel !== 'training' || me.denied?.includes('createRule'))
+          }
           icon="Plus"
           cl="primary"
           on={() => {

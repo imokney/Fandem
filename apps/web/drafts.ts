@@ -1,6 +1,6 @@
 import { useEffect, useLayoutEffect, useSyncExternalStore } from 'react'
 import type { NoteText, Command } from '../../packages/contracts/types'
-import { actor, cache, ApiError, request, warn } from './ui'
+import { tenant, actor, cache, ApiError, request, warn } from './ui'
 
 type BufferText = { text: string; edit: number }
 const buffers = new Map<string, Composer>()
@@ -12,6 +12,7 @@ export function clearDrafts() {
 // One writer and a single replaceable edit per private conversation. A submit
 // freezes the selected edit, not the live buffer. Nothing retries a POST.
 class Composer {
+  org = tenant
   user: string
   url: string
   value: BufferText = { text: '', edit: 0 }
@@ -45,7 +46,7 @@ class Composer {
     return this.value.edit !== this.saved
   }
   get active() {
-    return this.user === actor && !this.controller.signal.aborted
+    return this.org === tenant && this.user === actor && !this.controller.signal.aborted
   }
   private check() {
     if (!this.active) throw Error('Сессия изменена')
@@ -84,7 +85,7 @@ class Composer {
     this.check()
     this.saved = edit
     this.version = note.version
-    cache.setQueryData([this.user, this.url + '/draft'], note)
+    cache.setQueryData([this.user, this.url + '/draft', this.org], note)
   }
   private async save(item: BufferText) {
     try {
@@ -193,7 +194,7 @@ class Composer {
   }
 }
 export function useComposer(user: string, url: string, draft?: NoteText) {
-  const key = JSON.stringify([user, url])
+  const key = JSON.stringify([user, url, tenant])
   let buffer = buffers.get(key)
   if (!buffer) {
     buffer = new Composer(user, url)

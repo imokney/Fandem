@@ -1,0 +1,10 @@
+#!/bin/sh
+set -eu
+export FD_ROLE_PASSWORD="$(cat /run/fd/app-password)"
+psql -v ON_ERROR_STOP=1 --username "$POSTGRES_USER" --dbname "$POSTGRES_DB" <<'SQL'
+\getenv pass FD_ROLE_PASSWORD
+CREATE ROLE fandem LOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE PASSWORD :'pass';
+REVOKE CREATE ON SCHEMA public FROM PUBLIC;
+GRANT USAGE,CREATE ON SCHEMA public TO fandem;
+SQL
+unset FD_ROLE_PASSWORD

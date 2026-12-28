@@ -4,6 +4,7 @@ import { useSearchParams } from 'react-router-dom'
 import type * as D from '../../packages/contracts/types'
 import {
   api,
+  request,
   useApp,
   useRead,
   warn,
@@ -113,7 +114,7 @@ export function Fans() {
                 {x.displayName} {x.vip && <span className="pill purple">VIP</span>}
               </Btn>,
               x.tags.join(' · '),
-              x.months + ' мес.',
+              (x.months ?? 0) + ' мес.',
               x.purchases,
               money(x.paidMinor || 0),
               x.source,
@@ -125,9 +126,9 @@ export function Fans() {
       </Card>
       {f && (
         <Modal sheet title="Карточка подписчика" close={() => pick('')}>
-          <Unit sub={f.source + ' · ' + stamp(f.syncedAt)}>{f.displayName}</Unit>
+          <Unit sub={(f.source || 'Учебный канал') + ' · ' + stamp(f.syncedAt)}>{f.displayName}</Unit>
           <p>
-            {f.months} мес. · {f.purchases} покупок · {money(f.paidMinor || 0)}
+            {f.months ?? 0} мес. · {f.purchases} покупок · {money(f.paidMinor || 0)}
           </p>
           <p>
             {f.vip ? 'VIP · ' : ''}
@@ -156,7 +157,7 @@ export function Fans() {
   )
 }
 export function Inbox() {
-  const { a, shift, lead, me, cfg } = useApp(),
+  const { a, shift, lead, me, cfg, account } = useApp(),
     [params, select] = useSearchParams()
   const list = useRead<D.Chat[]>(a + '/chats', lead || !!shift) || [],
     [filter, set] = useState(0),
@@ -210,7 +211,7 @@ export function Inbox() {
     window.addEventListener('keydown', handle)
     return () => window.removeEventListener('keydown', handle)
   })
-  if (!lead && !shift) return <ChatShiftPrompt />
+  if ((!lead && !shift) || (me.organization && account.channel !== 'training')) return <ChatShiftPrompt />
   if (!cur) return <Empty>Загрузка чатов…</Empty>
   const sortLabels = ['По ожиданию', 'По сумме', 'По имени']
   return (
@@ -335,7 +336,13 @@ function Conversation({
 }) {
   const { a, me, lead, shift, run, cfg, account, source } = useApp(),
     url = a + '/chats/' + c.chatId
-  const messages = useRead<D.Entry[]>(url + '/messages') || [],
+  const recent = useRead<D.Entry[]>(url + '/messages?recent=1') || [],
+    [archive, setArchive] = useState<D.Entry[]>(),
+    [loadingPage, setLoadingPage] = useState(false),
+    [reached, setReached] = useState(false),
+    anchor = useRef<{ node: Element; top: number } | null>(null),
+    messages = archive ?? recent,
+    detached = !!archive && archive.at(-1)?.id !== recent.at(-1)?.id,
     draft = useRead<D.NoteText>(url + '/draft'),
     f = c.contact!,
     aid = cfg.aids
@@ -354,15 +361,47 @@ function Conversation({
   useEffect(() => {
     if (
       atEnd &&
+      !detached &&
       c.unread &&
       messages.some((m) => m.seq === c.lastIncoming) &&
       document.visibilityState === 'visible'
     )
       void run(url + '/read', { seq: c.lastIncoming }).catch(warn)
-  }, [atEnd, c.unread, c.lastIncoming, messages.length])
+  }, [atEnd, detached, c.unread, c.lastIncoming, messages.length])
   useLayoutEffect(() => {
-    if (atEnd && thread.current) thread.current.scrollTop = thread.current.scrollHeight
-  }, [messages.length])
+    if (anchor.current !== null && thread.current) {
+      const { node, top } = anchor.current
+      if (node.isConnected) thread.current.scrollTop += node.getBoundingClientRect().top - top
+      anchor.current = null
+    } else if (atEnd && thread.current) thread.current.scrollTop = thread.current.scrollHeight
+  }, [archive, messages.length, messages.at(-1)?.id, reached])
+  function latest() {
+    setArchive(undefined)
+    setReached(false)
+    setEnd(true)
+  }
+  async function loadPage(earlier: boolean) {
+    if (loadingPage) return
+    setLoadingPage(true)
+    try {
+      const cursor = earlier ? messages[0] : messages.at(-1)!
+      const items = await request<D.Entry[]>(
+        url + '/messages?recent=1&' + (earlier ? 'before=' : 'after=') + encodeURIComponent(cursor.id),
+      )
+      const el = thread.current
+      if (!el) return
+      const edge = earlier ? el.querySelector('article') : el.querySelector('article:last-of-type')
+      if (edge) anchor.current = { node: edge, top: edge.getBoundingClientRect().top }
+      // Only retain the three adjacent pages. The live query stays separate.
+      setReached(earlier && items.length < 50)
+      setEnd(false)
+      setArchive(earlier ? [...items, ...messages].slice(0, 150) : [...messages, ...items].slice(-150))
+    } catch (error) {
+      warn(error)
+    } finally {
+      setLoadingPage(false)
+    }
+  }
   const targets = c.operators?.filter((o) => o.shiftId !== c.shiftId) ?? []
   const can = mine || lead
   return (
@@ -390,7 +429,13 @@ function Conversation({
             />
           )}
           {can && (
-            <Btn cl="minor give" icon="ArrowRightLeft" title="Передать чат" on={() => open('give')}>
+            <Btn
+              cl="minor give"
+              icon="ArrowRightLeft"
+              disabled={me.denied?.includes('transfer')}
+              title="Передать чат"
+              on={() => open('give')}
+            >
               <span>Передать</span>
             </Btn>
           )}
@@ -410,6 +455,11 @@ function Conversation({
             if (atEnd && thread.current) thread.current.scrollTop = thread.current.scrollHeight
           }}
         >
+          {messages.length >= 50 && !reached && (
+            <Btn cl="link" disabled={loadingPage} on={() => loadPage(true)}>
+              Ранние сообщения
+            </Btn>
+          )}
           <div className="day">{tr ? 'Перевод · демо' : 'Переписка · UTC'}</div>
           {messages.map((m) => (
             <article key={m.id} data-message={m.id}>
@@ -431,7 +481,7 @@ function Conversation({
                             Отменить
                           </Btn>
                         )}
-                        {lead && (
+                        {lead && !me.organization && (
                           <Btn
                             on={() =>
                               run(a + '/source/control', {
@@ -488,6 +538,16 @@ function Conversation({
               )}
             </article>
           ))}
+          {detached && (
+            <div className="row wrap">
+              <Btn cl="link" disabled={loadingPage} on={() => loadPage(false)}>
+                Следующие сообщения
+              </Btn>
+              <Btn cl="link" disabled={loadingPage} on={latest}>
+                К последним сообщениям
+              </Btn>
+            </div>
+          )}
         </div>
         <div className="comppad">
           {c.blockedText && (
@@ -500,7 +560,9 @@ function Conversation({
             <div className="row between">
               <span>
                 {c.pending.state === 'queued'
-                  ? 'Передаём в демо'
+                  ? me.organization
+                    ? 'Передаём в учебный канал'
+                    : 'Передаём в демо'
                   : 'Результат неизвестен · вызовов ' + c.pending.calls}
               </span>
               <Btn on={() => run(a + '/commands/' + c.pending!.commandId + '/reconcile')}>Сверить</Btn>
@@ -564,7 +626,11 @@ function Conversation({
                   {!shift ? (
                     <Start />
                   ) : !c.shiftId ? (
-                    <Btn cl="primary" on={() => run(url + '/claim', {}, v)}>
+                    <Btn
+                      disabled={me.denied?.includes('claim')}
+                      cl="primary"
+                      on={() => run(url + '/claim', {}, v)}
+                    >
                       Взять чат
                     </Btn>
                   ) : (
@@ -576,7 +642,7 @@ function Conversation({
           ) : !shift ? (
             <Start />
           ) : !c.shiftId ? (
-            <Btn cl="primary" on={() => run(url + '/claim', {}, v)}>
+            <Btn disabled={me.denied?.includes('claim')} cl="primary" on={() => run(url + '/claim', {}, v)}>
               Взять чат
             </Btn>
           ) : !mine ? (
@@ -584,7 +650,7 @@ function Conversation({
           ) : (
             <>
               <div className="route">
-                {account.name} · для {f.displayName} · демо{' '}
+                {account.name} · для {f.displayName} · {me.organization ? 'Учебный канал' : 'демо'}{' '}
                 {composer.dirty && !composer.error ? '· сохраняется…' : ''}
               </div>
               {composer.error && (
@@ -597,7 +663,7 @@ function Conversation({
                   id="message"
                   placeholder="Написать сообщение…"
                   value={value}
-                  disabled={!draft}
+                  disabled={!draft || me.denied?.includes('saveDraft')}
                   rows={2}
                   maxLength={4000}
                   onChange={(e) => change(e.target.value)}
@@ -621,8 +687,9 @@ function Conversation({
                   <Btn
                     cl="primary send"
                     icon="SendHorizontal"
-                    title="Отправить в демо"
+                    title={me.organization ? 'Отправить в учебный канал' : 'Отправить в демо'}
                     disabled={
+                      me.denied?.includes('send') ||
                       composer.sending ||
                       !!composer.unknown ||
                       composer.error ||

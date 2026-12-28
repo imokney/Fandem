@@ -1,3 +1,5 @@
+import { network, mode } from '../../db/runtime.ts'
+import { session, type Session } from './access.ts'
 import { randomBytes } from 'node:crypto'
 import { env, now, hash, id, type Tx } from '../../db/connection.ts'
 import { preset, sections, ui } from '../../packages/contracts/index.ts'
@@ -5,6 +7,7 @@ import type * as D from '../../packages/contracts/types.ts'
 import { allow, check, found, match, type Ctx } from './context.ts'
 export const demo = () => env.APP_MODE === 'local' && env.DEMO_LOGIN === 'true'
 export async function identity(db: Tx, token: string, lock = false) {
+  if (network) return session(db, token, lock)
   const user = (
     await db.query<D.DemoIdentity>(
       'select p.id,p.role,p.name from sessions s join people p on p.org_id=s.org_id and p.id=s.user_id where token=$1 and expires>now()' +
@@ -18,7 +21,11 @@ export async function identity(db: Tx, token: string, lock = false) {
 export async function login(db: Tx, profile: string, old: string) {
   allow(demo())
   const u = found(
-    (await db.query<D.DemoIdentity>('select id,name,role from people where id=$1', [profile])).rows[0],
+    (
+      await db.query<D.DemoIdentity>('select id,name,role from people where org_id=active_org() and id=$1', [
+        profile,
+      ])
+    ).rows[0],
   )
   const token = randomBytes(32).toString('hex')
   await db.query('delete from sessions where token=$1 or expires<=now()', [hash(old)])
@@ -32,22 +39,38 @@ export async function login(db: Tx, profile: string, old: string) {
 export async function accounts(db: Tx, user: string) {
   return (
     await db.query<D.Account>(
-      'select a.id,a.name,a.timezone from accounts a join grants g on g.org_id=a.org_id and g.account_id=a.id where g.user_id=$1 and enabled order by a.id',
+      'select a.id,a.name,a.timezone,a.channel from accounts a join grants g on g.org_id=a.org_id and g.account_id=a.id where a.org_id=active_org() and not a.archived and g.user_id=$1 and enabled order by a.id',
       [user],
     )
   ).rows
 }
 export async function viewer(db: Tx, u: D.DemoIdentity) {
   const list = await accounts(db, u.id)
+  const s = u as Session
+  const directory =
+    network && s.org
+      ? (
+          await db.query(
+            "select distinct p.id,p.name from people p join grants g on g.org_id=p.org_id and g.user_id=p.id where p.org_id=active_org() and g.enabled and g.account_id=any($1) and p.active and $2 in ('operator','owner','manager')",
+            [list.map((x) => x.id), u.role],
+          )
+        ).rows
+      : undefined
   return {
-    ...u,
+    id: u.id,
+    name: u.name,
+    role: u.role,
+    agency: s.agency,
+    organization: s.org,
+    denied: s.denied,
+    directory,
     accounts: list,
-    permissions: sections(u.role),
-    mode: 'local',
+    permissions: u.role ? sections(u.role) : [],
+    mode,
     serverTime: now(),
     activeShiftIds: (
       await db.query(
-        "select id from documents where account_id=any($1) and kind='shifts' and payload->>'userId'=$2 and payload->>'state'='open'",
+        "select id from documents where org_id=active_org() and account_id=any($1) and kind='shifts' and payload->>'userId'=$2 and payload->>'state'='open'",
         [list.map((a) => a.id), u.id],
       )
     ).rows.map((x) => x.id),
@@ -79,48 +102,59 @@ export async function personal(c: Ctx) {
       return viewer(db, u)
     case 'preferences':
     case 'savePreferences': {
-      const current = (await db.query('select prefs as config,version::int from people where id=$1', args))
-        .rows[0]
+      const current = (
+        await db.query(
+          'select prefs as config,version::int from people where org_id=active_org() and id=$1',
+          args,
+        )
+      ).rows[0]
       if (op === 'preferences') return current
       match(current.version, version)
       return (
         await db.query(
-          'update people set prefs=$2,version=version+1 where id=$1 returning prefs as config,version::int',
+          'update people set prefs=$2,version=version+1 where org_id=active_org() and id=$1 returning prefs as config,version::int',
           [u.id, validate(body(), u.role)],
         )
       ).rows[0]
     }
     case 'layouts':
       return (
-        await db.query('select id,name,version::int,config from layouts where user_id=$1 order by name', args)
+        await db.query(
+          'select id,name,version::int,config from layouts where org_id=active_org() and user_id=$1 order by name',
+          args,
+        )
       ).rows
     case 'createLayout': {
       const b = body<D.CreateLayoutInput>()
       check(b.name.trim())
       return (
-        await db.query("insert into layouts values('fd',$1,$2,$3,$4) returning id,name,version::int,config", [
-          u.id,
-          id(),
-          b.name.trim(),
-          validate(b.config, u.role),
-        ])
+        await db.query(
+          'insert into layouts values(active_org(),$1,$2,$3,$4) returning id,name,version::int,config',
+          [u.id, id(), b.name.trim(), validate(b.config, u.role)],
+        )
       ).rows[0]
     }
     case 'removeLayout': {
       const key = [u.id, p.layoutId]
       match(
-        found((await db.query('select version::int from layouts where user_id=$1 and id=$2', key)).rows[0])
-          .version,
+        found(
+          (
+            await db.query(
+              'select version::int from layouts where org_id=active_org() and user_id=$1 and id=$2',
+              key,
+            )
+          ).rows[0],
+        ).version,
         version,
       )
-      await db.query('delete from layouts where user_id=$1 and id=$2', key)
+      await db.query('delete from layouts where org_id=active_org() and user_id=$1 and id=$2', key)
       return { ok: true }
     }
     case 'notifications':
     case 'readNotification': {
       const rows = (
         await db.query<{ payload: D.Notice & { userId: string } }>(
-          "select payload from documents d join grants g using(org_id,account_id) where g.enabled and g.user_id=$1 and d.kind='notices' and d.payload->>'userId'=$1 order by d.created_at desc",
+          "select payload from documents d join grants g using(org_id,account_id) where d.org_id=active_org() and g.enabled and g.user_id=$1 and d.kind='notices' and d.payload->>'userId'=$1 order by d.created_at desc",
           args,
         )
       ).rows.map(({ payload: { userId: _user, ...n } }) => n)
@@ -129,11 +163,10 @@ export async function personal(c: Ctx) {
       match(n.version, version)
       n.read = true
       n.version++
-      await db.query("update documents set payload=$1 where kind='notices' and id=$2 and account_id=$3", [
-        { ...n, userId: u.id },
-        n.id,
-        n.accountId,
-      ])
+      await db.query(
+        "update documents set payload=$1 where org_id=active_org() and kind='notices' and id=$2 and account_id=$3",
+        [{ ...n, userId: u.id }, n.id, n.accountId],
+      )
       return n
     }
   }

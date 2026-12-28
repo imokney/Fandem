@@ -1,3 +1,4 @@
+import { network } from '../../db/runtime.ts'
 import type * as D from '../../packages/contracts/types.ts'
 import { id, now, transaction, pool } from '../../db/connection.ts'
 import { load, save, snapshot, type Data } from '../../db/store.ts'
@@ -41,8 +42,9 @@ function record(d: Data, objectId: string, revision: number, result: string, rea
 export function trigger(d: Data, trigger: string, fanId: string, event: string) {
   const f = found(d.fans.find((x) => x.id === fanId)),
     ch = found(d.chats.find((x) => x.fanId === fanId))
-  const uid = d.shifts.find((s) => s.id === ch.shiftId)?.userId || 'mark'
+  const assignee = d.shifts.find((s) => s.id === ch.shiftId)?.userId
   for (const rule of d.rules.filter((r) => r.trigger === trigger)) {
+    const uid = assignee || (network ? rule.userId : 'mark')
     const key = rule.id + ':' + event
     if (d.effects.some((x) => x.id === key)) continue
     d.effects.push({ id: key, at: now() })
@@ -178,16 +180,17 @@ export function planning(c: Ctx) {
         x.state = 'returned'
       } else {
         check(x.scheduledAt > now(), 'Перенесите публикацию на будущее')
-        x.state = 'scheduled'
-        d.jobs.push({
-          id: id(),
-          kind: 'post',
-          objectId: x.id,
-          userId: u.id,
-          scheduledAt: x.scheduledAt,
-          state: 'scheduled',
-          revision: x.revision,
-        })
+        x.state = network && !d.source[0].capabilities.includes('posts') ? 'approved' : 'scheduled'
+        if (x.state === 'scheduled')
+          d.jobs.push({
+            id: id(),
+            kind: 'post',
+            objectId: x.id,
+            userId: u.id,
+            scheduledAt: x.scheduledAt,
+            state: 'scheduled',
+            revision: x.revision,
+          })
       }
       x.feedback = b.comment
     }
@@ -242,66 +245,98 @@ export function planning(c: Ctx) {
     return x
   }
 }
-async function due(a: string) {
-  await transaction(async (db) => {
-    const d = await load(db, a),
-      before = snapshot(d)
-    const grants = (
-      await db.query('select user_id from grants where enabled and account_id=$1', [a])
-    ).rows.map((r) => r.user_id)
-    for (const j of d.jobs.filter((j) => j.state === 'scheduled' && j.scheduledAt <= now())) {
-      const x = found([...d.posts, ...d.campaigns].find((x) => x.id === j.objectId))
-      if (x.revision !== j.revision || x.state !== 'scheduled') {
-        j.state = 'cancelled'
-        continue
+async function due(a: string, org: string) {
+  await transaction(
+    async (db) => {
+      const d = await load(db, a),
+        before = snapshot(d)
+      const users = (
+        await db.query(
+          "select p.id,p.role,p.denied from people p join grants g on g.org_id=p.org_id and g.user_id=p.id join accounts a on a.org_id=g.org_id and a.id=g.account_id where g.enabled and g.org_id=active_org() and g.account_id=$1 and p.active and not a.archived and a.channel in ('training','demo')",
+          [a],
+        )
+      ).rows
+      const grants = users.map((r) => r.id)
+      for (const rule of d.rules)
+        if (
+          rule.enabled &&
+          !users.some(
+            (u) =>
+              u.id === rule.userId &&
+              !u.denied.includes('createRule') &&
+              ['owner', 'manager'].includes(u.role),
+          )
+        ) {
+          rule.enabled = false
+          rule.version++
+        }
+      for (const j of d.jobs.filter((j) => j.state === 'scheduled' && j.scheduledAt <= now())) {
+        const x = found([...d.posts, ...d.campaigns].find((x) => x.id === j.objectId))
+        if (x.revision !== j.revision || x.state !== 'scheduled') {
+          j.state = 'cancelled'
+          continue
+        }
+        if (
+          !users.some(
+            (u) =>
+              u.id === j.userId &&
+              !u.denied.includes(j.kind === 'post' ? 'reviewPost' : 'scheduleCampaign') &&
+              (j.kind === 'post' ? ['owner', 'manager', 'model'] : ['owner', 'manager', 'content']).includes(
+                u.role,
+              ),
+          ) ||
+          (!('segment' in x) && !currentAlbum(d, x)) ||
+          (x.albumId && !d.albums.some((m) => m.id === x.albumId && m.version === x.albumVersion))
+        )
+          x.state = 'needsReview'
+        else if ('segment' in x) {
+          const current = new Set(audience(d, x).ids),
+            ids = j.ids!.filter((i) => current.has(i))
+          x.executed = ids.length
+          x.skipped = j.ids!.length - ids.length
+          x.state = 'completed'
+          for (const uid of ids) d.effects.push({ id: j.id + ':' + uid, at: now() })
+        } else {
+          x.state = 'published'
+          d.effects.push({ id: j.id, at: now() })
+        }
+        x.version++
+        j.state = 'done'
+        record(d, x.id, x.revision, x.state, network ? 'training' : 'demo')
+        await event(
+          db,
+          a,
+          'worker',
+          x.state,
+          x.id,
+          id(),
+          users
+            .filter((u) => u.role !== 'operator' && (j.kind === 'post' || u.role !== 'model'))
+            .map((u) => u.id),
+        )
       }
-      if (
-        !grants.includes(j.userId) ||
-        (!('segment' in x) && !currentAlbum(d, x)) ||
-        (x.albumId && !d.albums.some((m) => m.id === x.albumId && m.version === x.albumVersion))
-      )
-        x.state = 'needsReview'
-      else if ('segment' in x) {
-        const current = new Set(audience(d, x).ids),
-          ids = j.ids!.filter((i) => current.has(i))
-        x.executed = ids.length
-        x.skipped = j.ids!.length - ids.length
-        x.state = 'completed'
-        for (const uid of ids) d.effects.push({ id: j.id + ':' + uid, at: now() })
-      } else {
-        x.state = 'published'
-        d.effects.push({ id: j.id, at: now() })
+      if (d.rules.some((r) => r.trigger === 'waiting15m' && r.enabled)) {
+        for (const ch of d.chats) {
+          const rows = entries(d, ch),
+            last = rows.at(-1)!
+          if (last.direction !== 'in') continue
+          const first = rows[rows.findLastIndex((r) => r.direction === 'out') + 1]
+          if (Date.parse(now()) - Date.parse(first.receivedAt || first.at) >= 900000)
+            trigger(d, 'waiting15m', ch.fanId, last.id)
+        }
       }
-      x.version++
-      j.state = 'done'
-      record(d, x.id, x.revision, x.state, 'demo')
-      await event(
-        db,
-        a,
-        'worker',
-        x.state,
-        x.id,
-        id(),
-        grants.filter((u) => !['sasha', 'lera'].includes(u) && (j.kind === 'post' || u !== 'mia')),
-      )
-    }
-    if (d.rules.some((r) => r.trigger === 'waiting15m' && r.enabled)) {
-      for (const ch of d.chats) {
-        const rows = entries(d, ch),
-          last = rows.at(-1)!
-        if (last.direction !== 'in') continue
-        const first = rows[rows.findLastIndex((r) => r.direction === 'out') + 1]
-        if (Date.parse(now()) - Date.parse(first.receivedAt || first.at) >= 900000)
-          trigger(d, 'waiting15m', ch.fanId, last.id)
-      }
-    }
-    if (await save(db, a, d, before, 'worker')) await event(db, a, 'worker', 'refresh', a, id(), grants)
-  })
+      if (await save(db, a, d, before, 'worker')) await event(db, a, 'worker', 'refresh', a, id(), grants)
+    },
+    true,
+    undefined,
+    false,
+    org,
+  )
 }
 export async function planTick() {
   const rows = await pool.query(
-    `select distinct account_id from documents where (kind='jobs' and payload->>'state'='scheduled' and payload->>'scheduledAt'<=$1) or (kind='rules' and payload->>'trigger'='waiting15m' and payload->>'enabled'='true')`,
+    `select distinct org_id,account_id from documents where (kind='jobs' and payload->>'state'='scheduled' and payload->>'scheduledAt'<=$1) or (kind='rules' and payload->>'trigger'='waiting15m' and payload->>'enabled'='true')`,
     [now()],
   )
-  for (const r of rows.rows) await due(r.account_id)
+  await Promise.all(rows.rows.map((r) => due(r.account_id, r.org_id)))
 }

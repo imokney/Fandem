@@ -1,0 +1,17 @@
+FROM node:24-bookworm-slim AS build
+WORKDIR /srv
+COPY . .
+RUN npm ci --no-fund --no-audit && npm run build
+FROM build AS runtime
+ARG BUILD_ID=local
+LABEL org.opencontainers.image.revision=$BUILD_ID
+ENV NODE_ENV=production
+USER node
+CMD ["node","apps/api/dist/apps/api/main.js"]
+FROM postgres:17-bookworm AS tools
+COPY --from=build /usr/local/bin/node /usr/local/bin/node
+COPY --from=build /srv /srv
+WORKDIR /srv
+USER 1000:1000
+ENTRYPOINT ["node"]
+CMD ["ops/maintenance.ts"]

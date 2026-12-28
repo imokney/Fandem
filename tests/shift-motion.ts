@@ -122,17 +122,21 @@ try {
   })
   const offer = await op.api(path, { previewId, fileIds, priceMinor }, 2)
   await lead.api(A + '/source/control', { action: 'purchase', offerId: offer.id, eventId: 'check' })
+  // Derive the refund time from the sale. Windows processes can sample different wall clocks.
+  const [sale] = await lead.api(A + '/ledger')
+  expect(sale.externalId).toBe('demo-check')
   const f = new FormData()
   f.append(
     'file',
     new Blob([
       'account,external_id,kind,parent_id,occurred_at,currency,amount_minor\nstudio-a,r,refund,demo-check,' +
-        new Date().toISOString() +
+        new Date(Date.parse(sale.occurredAt) + 1).toISOString() +
         ',USD,-1000\n',
     ]),
     'refund.csv',
   )
   const batch = await lead.api(A + '/imports', f)
+  expect(batch.errors).toEqual([])
   await lead.api(A + '/imports/' + batch.id + '/confirm', {}, 1)
   await menu('Смены').click()
   await page.waitForTimeout(525)

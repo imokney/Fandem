@@ -1,7 +1,8 @@
 import type * as D from '../../packages/contracts/types.ts'
-import { id, now, media, hash } from '../../db/connection.ts'
-import { join } from 'node:path'
-import { readFile, writeFile } from 'node:fs/promises'
+import { id, now, env, hash } from '../../db/connection.ts'
+import { storage } from '../../db/storage.ts'
+import { network } from '../../db/runtime.ts'
+import type { Session } from './access.ts'
 import sharp from 'sharp'
 import { check, match, allow, found, history, notify, type Ctx } from './context.ts'
 import { owned } from './inbox.ts'
@@ -41,8 +42,11 @@ function calculate(c: Ctx, b: D.PreviewOfferInput) {
 }
 export async function studio(c: Ctx) {
   const { op, d, u, version, body, p, a } = c
+  const prefix = network ? (u as Session).org + '/' + a + '/' : a + '/'
   if (op === 'upload') {
     const buf = found(c.file)
+    const limit = Number(env.MEDIA_QUOTA_BYTES || 10737418240)
+    check(d.files.reduce((sum, f) => sum + f.bytes, buf.length) <= limit, 'Исчерпана квота аккаунта', 413)
     const img = sharp(buf, { limitInputPixels: 24000000, failOn: 'error' })
     const meta = await img.metadata().catch(() => null)
     check(
@@ -60,16 +64,22 @@ export async function studio(c: Ctx) {
       415,
     )
     const file = { id: id(), mime: 'image/' + meta.format, bytes: buf.length, state: 'ready' },
-      path = a + '/' + file.id
-    await writeFile(join(media, path), buf, { flag: 'wx' })
+      path = prefix + file.id
+    await storage.put(path, buf)
     d.files.push({ ...file, path, checksum: hash(buf) })
     return file
   }
   if (op === 'file') {
-    const f = found(d.files.find((x) => x.id === p.fileId)),
-      b = await readFile(join(media, f.path))
-    check(hash(b) === f.checksum, 'Файл повреждён', 503)
-    return b
+    const f = found(d.files.find((x) => x.id === p.fileId && x.state === 'ready'))
+    allow(f.path.startsWith(prefix) && !f.path.slice(prefix.length).includes('/'))
+    const b = await storage.read(f.path)
+    check(hash(b) === f.checksum && b.length === f.bytes, 'Файл повреждён', 503)
+    return c.q.preview === '1'
+      ? sharp(b)
+          .resize({ width: 320, height: 320, fit: 'inside', withoutEnlargement: true })
+          .webp()
+          .toBuffer()
+      : b
   }
   if (op === 'albums')
     return d.albums.map((m) => {

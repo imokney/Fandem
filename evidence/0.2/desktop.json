@@ -1,0 +1,517 @@
+{
+  "onboarding": {
+    "sessions": 3,
+    "accounts": 3,
+    "agency": "Север",
+    "recovery": 8
+  },
+  "shift": {
+    "claim": [
+      200,
+      412
+    ],
+    "draftWrites": 1,
+    "visibleOtherDraft": false,
+    "receipts": 1,
+    "net": 3000,
+    "earnings": 300,
+    "duplicates": 2
+  },
+  "visual": {
+    "sections": 17,
+    "checks": [
+      {
+        "screen": "login",
+        "theme": "light",
+        "width": 320,
+        "height": 720,
+        "overflow": []
+      },
+      {
+        "screen": "login",
+        "theme": "light",
+        "width": 390,
+        "height": 844,
+        "overflow": []
+      },
+      {
+        "screen": "login",
+        "theme": "light",
+        "width": 768,
+        "height": 1024,
+        "overflow": []
+      },
+      {
+        "screen": "login",
+        "theme": "light",
+        "width": 1366,
+        "height": 768,
+        "overflow": []
+      },
+      {
+        "screen": "login",
+        "theme": "light",
+        "width": 1440,
+        "height": 900,
+        "overflow": []
+      },
+      {
+        "screen": "login",
+        "theme": "light",
+        "width": 1920,
+        "height": 1080,
+        "overflow": []
+      },
+      {
+        "screen": "login",
+        "theme": "dark",
+        "width": 320,
+        "height": 720,
+        "overflow": []
+      },
+      {
+        "screen": "login",
+        "theme": "dark",
+        "width": 390,
+        "height": 844,
+        "overflow": []
+      },
+      {
+        "screen": "login",
+        "theme": "dark",
+        "width": 768,
+        "height": 1024,
+        "overflow": []
+      },
+      {
+        "screen": "login",
+        "theme": "dark",
+        "width": 1366,
+        "height": 768,
+        "overflow": []
+      },
+      {
+        "screen": "login",
+        "theme": "dark",
+        "width": 1440,
+        "height": 900,
+        "overflow": []
+      },
+      {
+        "screen": "login",
+        "theme": "dark",
+        "width": 1920,
+        "height": 1080,
+        "overflow": []
+      },
+      {
+        "screen": "team",
+        "theme": "light",
+        "width": 320,
+        "height": 720,
+        "overflow": []
+      },
+      {
+        "screen": "team",
+        "theme": "light",
+        "width": 390,
+        "height": 844,
+        "overflow": []
+      },
+      {
+        "screen": "team",
+        "theme": "light",
+        "width": 768,
+        "height": 1024,
+        "overflow": []
+      },
+      {
+        "screen": "team",
+        "theme": "light",
+        "width": 1366,
+        "height": 768,
+        "overflow": []
+      },
+      {
+        "screen": "team",
+        "theme": "light",
+        "width": 1440,
+        "height": 900,
+        "overflow": []
+      },
+      {
+        "screen": "team",
+        "theme": "light",
+        "width": 1920,
+        "height": 1080,
+        "overflow": []
+      },
+      {
+        "screen": "team",
+        "theme": "dark",
+        "width": 320,
+        "height": 720,
+        "overflow": []
+      },
+      {
+        "screen": "team",
+        "theme": "dark",
+        "width": 390,
+        "height": 844,
+        "overflow": []
+      },
+      {
+        "screen": "team",
+        "theme": "dark",
+        "width": 768,
+        "height": 1024,
+        "overflow": []
+      },
+      {
+        "screen": "team",
+        "theme": "dark",
+        "width": 1366,
+        "height": 768,
+        "overflow": []
+      },
+      {
+        "screen": "team",
+        "theme": "dark",
+        "width": 1440,
+        "height": 900,
+        "overflow": []
+      },
+      {
+        "screen": "team",
+        "theme": "dark",
+        "width": 1920,
+        "height": 1080,
+        "overflow": []
+      },
+      {
+        "screen": "money",
+        "theme": "light",
+        "width": 320,
+        "height": 720,
+        "overflow": []
+      },
+      {
+        "screen": "money",
+        "theme": "light",
+        "width": 390,
+        "height": 844,
+        "overflow": []
+      },
+      {
+        "screen": "money",
+        "theme": "light",
+        "width": 768,
+        "height": 1024,
+        "overflow": []
+      },
+      {
+        "screen": "money",
+        "theme": "light",
+        "width": 1366,
+        "height": 768,
+        "overflow": []
+      },
+      {
+        "screen": "money",
+        "theme": "light",
+        "width": 1440,
+        "height": 900,
+        "overflow": []
+      },
+      {
+        "screen": "money",
+        "theme": "light",
+        "width": 1920,
+        "height": 1080,
+        "overflow": []
+      },
+      {
+        "screen": "money",
+        "theme": "dark",
+        "width": 320,
+        "height": 720,
+        "overflow": []
+      },
+      {
+        "screen": "money",
+        "theme": "dark",
+        "width": 390,
+        "height": 844,
+        "overflow": []
+      },
+      {
+        "screen": "money",
+        "theme": "dark",
+        "width": 768,
+        "height": 1024,
+        "overflow": []
+      },
+      {
+        "screen": "money",
+        "theme": "dark",
+        "width": 1366,
+        "height": 768,
+        "overflow": []
+      },
+      {
+        "screen": "money",
+        "theme": "dark",
+        "width": 1440,
+        "height": 900,
+        "overflow": []
+      },
+      {
+        "screen": "money",
+        "theme": "dark",
+        "width": 1920,
+        "height": 1080,
+        "overflow": []
+      },
+      {
+        "screen": "accounts",
+        "theme": "light",
+        "width": 320,
+        "height": 720,
+        "overflow": []
+      },
+      {
+        "screen": "accounts",
+        "theme": "light",
+        "width": 390,
+        "height": 844,
+        "overflow": []
+      },
+      {
+        "screen": "accounts",
+        "theme": "light",
+        "width": 768,
+        "height": 1024,
+        "overflow": []
+      },
+      {
+        "screen": "accounts",
+        "theme": "light",
+        "width": 1366,
+        "height": 768,
+        "overflow": []
+      },
+      {
+        "screen": "accounts",
+        "theme": "light",
+        "width": 1440,
+        "height": 900,
+        "overflow": []
+      },
+      {
+        "screen": "accounts",
+        "theme": "light",
+        "width": 1920,
+        "height": 1080,
+        "overflow": []
+      },
+      {
+        "screen": "accounts",
+        "theme": "dark",
+        "width": 320,
+        "height": 720,
+        "overflow": []
+      },
+      {
+        "screen": "accounts",
+        "theme": "dark",
+        "width": 390,
+        "height": 844,
+        "overflow": []
+      },
+      {
+        "screen": "accounts",
+        "theme": "dark",
+        "width": 768,
+        "height": 1024,
+        "overflow": []
+      },
+      {
+        "screen": "accounts",
+        "theme": "dark",
+        "width": 1366,
+        "height": 768,
+        "overflow": []
+      },
+      {
+        "screen": "accounts",
+        "theme": "dark",
+        "width": 1440,
+        "height": 900,
+        "overflow": []
+      },
+      {
+        "screen": "accounts",
+        "theme": "dark",
+        "width": 1920,
+        "height": 1080,
+        "overflow": []
+      },
+      {
+        "screen": "settings",
+        "theme": "light",
+        "width": 320,
+        "height": 720,
+        "overflow": []
+      },
+      {
+        "screen": "settings",
+        "theme": "light",
+        "width": 390,
+        "height": 844,
+        "overflow": []
+      },
+      {
+        "screen": "settings",
+        "theme": "light",
+        "width": 768,
+        "height": 1024,
+        "overflow": []
+      },
+      {
+        "screen": "settings",
+        "theme": "light",
+        "width": 1366,
+        "height": 768,
+        "overflow": []
+      },
+      {
+        "screen": "settings",
+        "theme": "light",
+        "width": 1440,
+        "height": 900,
+        "overflow": []
+      },
+      {
+        "screen": "settings",
+        "theme": "light",
+        "width": 1920,
+        "height": 1080,
+        "overflow": []
+      },
+      {
+        "screen": "settings",
+        "theme": "dark",
+        "width": 320,
+        "height": 720,
+        "overflow": []
+      },
+      {
+        "screen": "settings",
+        "theme": "dark",
+        "width": 390,
+        "height": 844,
+        "overflow": []
+      },
+      {
+        "screen": "settings",
+        "theme": "dark",
+        "width": 768,
+        "height": 1024,
+        "overflow": []
+      },
+      {
+        "screen": "settings",
+        "theme": "dark",
+        "width": 1366,
+        "height": 768,
+        "overflow": []
+      },
+      {
+        "screen": "settings",
+        "theme": "dark",
+        "width": 1440,
+        "height": 900,
+        "overflow": []
+      },
+      {
+        "screen": "settings",
+        "theme": "dark",
+        "width": 1920,
+        "height": 1080,
+        "overflow": []
+      }
+    ]
+  },
+  "identity": {
+    "parallel": [
+      200,
+      409
+    ],
+    "replayedCode": 401,
+    "expired": 409,
+    "resetReplay": 409,
+    "wrongOrigin": 403
+  },
+  "publication": {
+    "files": 11,
+    "previous": "cancelled",
+    "state": "published"
+  },
+  "isolation": {
+    "agencies": 2,
+    "localIds": [
+      "model-1",
+      "c01",
+      "file",
+      "task key"
+    ],
+    "membership": [
+      "operator",
+      "content"
+    ],
+    "otherAgencyWrite": true
+  },
+  "load": {
+    "cpu": "AMD Ryzen 5 3500X 6-Core Processor             ",
+    "logical": 6,
+    "ramGiB": 32,
+    "users": 10,
+    "agencies": 2,
+    "operations": 150,
+    "ms": 532,
+    "p50": 11,
+    "p95": 28,
+    "errors": 0
+  },
+  "backup": {
+    "backup": true,
+    "bytes": 106118,
+    "files": 13,
+    "ms": 1713
+  },
+  "monitoring": {
+    "faults": [
+      "sse",
+      "database",
+      "backup-age",
+      "backup-failed"
+    ],
+    "recovered": [],
+    "received": true
+  },
+  "restore": {
+    "restored": true,
+    "permissions": true,
+    "bytes": 106118,
+    "files": 13,
+    "ms": 537,
+    "stats": {
+      "schema": 2,
+      "effects": "1",
+      "total": "3250",
+      "receipts": "1",
+      "sessions": "0",
+      "jobs": "0"
+    }
+  }
+}

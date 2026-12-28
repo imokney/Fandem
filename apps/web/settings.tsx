@@ -1,3 +1,4 @@
+import { Security, channel } from './pilot'
 import { feedback, preview, useReduced } from './motion'
 import { useState } from 'react'
 import { ui, preset } from '../../packages/contracts'
@@ -37,10 +38,11 @@ export function Settings() {
               Часовой пояс · {account.timezone}
               <span>Язык · Русский</span>
               <Btn icon="UsersRound" on={() => panel('profiles')}>
-                Сменить роль
+                {me.organization ? 'Агентство и профиль' : 'Сменить роль'}
               </Btn>
             </div>
           </Card>
+          {me.organization && <Security />}
           <Card title="Личные настройки">
             {[
               ['custom', 'SlidersHorizontal', 'Мой интерфейс', 'Тема, плотность, меню и виджеты'],
@@ -60,16 +62,21 @@ export function Settings() {
             <div className="padded vert">
               <div className="row">
                 <Avatar title={account.name} src="creator" size={42} />
-                <Unit sub="OnlyFans · демоданные">{account.name}</Unit>
+                <Unit sub={me.organization ? channel(account.channel) : 'OnlyFans · демоданные'}>
+                  {account.name}
+                </Unit>
                 <span className="pill purple">{source?.state === 'online' ? 'Локально' : 'Нет связи'}</span>
               </div>
               <Btn icon="Activity" on={() => panel('network')}>
                 Проверить состояние
               </Btn>
-              <p className="hint">Действия моделируются локально. Отправка реальных сообщений отключена.</p>
+              <p className="hint">
+                {me.organization ? channel(account.channel) : 'Действия моделируются локально.'} Отправка
+                реальных сообщений отключена.
+              </p>
             </div>
           </Card>
-          <Card title="Демонстрационные данные">
+          <Card title={me.organization ? 'Персонализация' : 'Демонстрационные данные'}>
             <div className="padded vert">
               Настройки хранятся отдельно для каждого профиля.
               <Btn on={() => panel('custom')}>Изменить вид</Btn>

@@ -19,7 +19,7 @@ test('FD-T01 FD-T02 запуск, повторная миграция, сесс�
   await stop()
   await start()
   assert.equal((await m.api('/me')).id, 'mark')
-  assert.equal((await db.query('select * from schema_migrations')).rowCount, 1)
+  assert.equal((await db.query('select * from schema_migrations')).rowCount, 3)
   const s = await user('sasha')
   await s.api(B + '/overview', undefined, undefined, 'GET', 403)
   const stream = await m.raw(A + '/events')
@@ -279,13 +279,15 @@ test('FD-T22–24 медиатека, состав, цена, отмена и п
       (x: { summary?: unknown; earningsMinor?: number }) => !x.summary && x.earningsMinor === undefined,
     ),
   )
+  const [confirmedSale] = await m.api(A + '/ledger')
+  assert.equal(confirmedSale.externalId, 'demo-pay1')
   const refund = new FormData()
   refund.append(
     'file',
     new Blob([
       'account,external_id,kind,parent_id,occurred_at,currency,amount_minor\n' +
         'studio-a,r-pay1,refund,demo-pay1,' +
-        new Date().toISOString() +
+        new Date(Date.parse(confirmedSale.occurredAt) + 1).toISOString() +
         ',USD,-500\n',
     ]),
     'refund.csv',

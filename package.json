@@ -1,6 +1,6 @@
 {
   "name": "fandem",
-  "version": "0.1.1",
+  "version": "0.2.0",
   "private": true,
   "type": "module",
   "engines": {
@@ -18,28 +18,34 @@
     "db:seed": "node --env-file-if-exists=.env db/setup.ts seed",
     "dev": "vite build apps/web && node --env-file-if-exists=.env apps/api/main.ts",
     "start": "node --env-file-if-exists=.env apps/api/dist/apps/api/main.js",
-    "test": "node --test tests/unit.test.ts",
+    "test": "node --test tests/unit.test.ts tests/provider.test.ts tests/storage.test.ts",
     "test:integration": "node --test tests/api.test.ts",
     "test:e2e": "playwright test",
     "test:revision": "node tests/revision.ts && node tests/revision.ts --showcase",
     "test:video": "node tests/video.ts",
     "test:motion": "node tests/motion.ts",
     "test:visual": "node tests/visual.ts",
+    "pilot": "node ops/local-pilot.ts",
+    "test:upgrade": "node tests/upgrade.ts",
+    "test:pilot": "node tests/environment.ts && node tests/pilot.ts",
+    "test:pilot:s3": "node tests/pilot.ts --s3",
     "test:restore": "node tests/restore.ts"
   },
   "devDependencies": {
     "@playwright/test": "^1.56.1",
     "@types/node": "^24.10.0",
+    "@types/nodemailer": "^8.0.2",
     "@types/pg": "^8",
+    "@types/pngjs": "^6",
     "@types/react": "^19",
     "@types/react-dom": "^19",
-    "typescript": "~5.9.3",
     "eslint": "^9.39.1",
-    "typescript-eslint": "^8.46.0",
-    "vite": "^7.2.2",
-    "prettier": "^3.6.2",
     "pixelmatch": "^7",
     "pngjs": "^7",
-    "@types/pngjs": "^6"
+    "prettier": "^3.6.2",
+    "selfsigned": "^5.5.0",
+    "typescript": "~5.9.3",
+    "typescript-eslint": "^8.46.0",
+    "vite": "^7.2.2"
   }
 }

@@ -1,4 +1,9 @@
+import { collect, measure } from './telemetry.ts'
 import 'reflect-metadata'
+import { network, origin } from '../../db/runtime.ts'
+import { cookie, audit, type Session } from './access.ts'
+import { environment, pilot } from './pilot.ts'
+import { capabilities } from '../../packages/domain/provider.ts'
 import { Module, Injectable } from '@nestjs/common'
 import { NestFactory } from '@nestjs/core'
 import { FastifyAdapter, type NestFastifyApplication } from '@nestjs/platform-fastify'
@@ -7,9 +12,9 @@ import multipart from '@fastify/multipart'
 import serve from '@fastify/static'
 import { Ajv2020 } from 'ajv/dist/2020.js'
 import formats from 'ajv-formats'
-import { access, constants } from 'node:fs/promises'
+import { storage } from '../../db/storage.ts'
 import { resolve } from 'node:path'
-import { env, transaction, hash, id, media, pool } from '../../db/connection.ts'
+import { env, transaction, hash, id, pool } from '../../db/connection.ts'
 import { empty, load, loadDraft, save, snapshot } from '../../db/store.ts'
 import { setup } from '../../db/setup.ts'
 import { ui } from '../../packages/contracts/index.ts'
@@ -19,16 +24,32 @@ import { accounts, demo, identity, login, personal, viewer } from './identity.ts
 import { Problem, allow, check, found, active, event, type Ctx, type Params } from './context.ts'
 import { domain } from './domains.ts'
 import { worker, heartbeat, checkSnapshot } from './source.ts'
+import { lookup, remember, notificationAccount } from './replay.ts'
 import { stream } from './stream.ts'
 const ajv = new Ajv2020({ strict: false })
 formats(ajv)
-const origin = new URL(env.APP_ORIGIN || 'http://127.0.0.1:4173')
-if (!['127.0.0.1', 'localhost', '[::1]'].includes(origin.hostname)) throw Error('Только локальный режим')
 type Operation = {
   operationId: string
   'x-roles': string[]
   parameters: { name: string }[]
   requestBody?: { content: Record<string, { schema: object }> }
+}
+const selection: Record<string, string[]> = {
+  sourceStatus: ['source', 'jobs', 'commands'],
+  members: ['tasks', 'shifts', 'chats', 'rates'],
+  file: ['files'],
+  upload: ['files'],
+  albums: ['albums', 'favorites'],
+  tasks: ['tasks', 'shifts'],
+  templates: ['templates'],
+  history: ['messages', 'chats', 'shifts'],
+  chats: ['chats', 'shifts', 'messages', 'fans', 'commands'],
+  shifts: ['shifts', 'chats', 'rates'],
+  fans: ['fans', 'shifts'],
+  ledger: [],
+  ledgerCsv: [],
+  statement: [],
+  imports: ['imports'],
 }
 function page(data: unknown[], q: Params, key: string) {
   const limit = Number(q.limit || 30)
@@ -94,7 +115,8 @@ class Gateway {
       const write = req.method !== 'GET',
         key = String(headers['idempotency-key'] || ''),
         version = Number(String(headers['if-match'] || '').replace(/^"(\d+)"$/, '$1'))
-      const token = headers.cookie?.match(/(?:^|; *)fd_session=([a-f0-9]+)/)?.[1] || ''
+      const token = cookie(req)
+      let principal: Session | undefined
       reply.header('cache-control', 'no-store').header('X-Content-Type-Options', 'nosniff')
       try {
         allow(
@@ -103,7 +125,7 @@ class Gateway {
             headers['sec-fetch-site'] !== 'cross-site',
         )
         if (name === 'ready') {
-          await access(media, constants.R_OK | constants.W_OK)
+          await storage.ready()
           const res = await pool.query('select max(version) v from schema_migrations')
           check(Date.now() - heartbeat < 8000 && res.rows[0].v, 'Схема недоступна', 503)
           return {
@@ -161,6 +183,32 @@ class Gateway {
               return viewer(db, u)
             }
             const u = await identity(db, token, personalDraft && write)
+            if (network) {
+              principal = u as Session
+              if (name === 'me') return viewer(db, u)
+              allow(principal.org && p.tenant === principal.org && !principal.denied.includes(name))
+              allow(!['sourceControl', 'grant', 'logout'].includes(name))
+              if (name === 'setRate') allow(principal.recent)
+              if (a) {
+                const model = found((await accounts(db, u.id)).find((x) => x.id === a))
+                if (
+                  [
+                    'send',
+                    'confirmOffer',
+                    'previewOffer',
+                    'reconcile',
+                    'scheduleCampaign',
+                    'createRule',
+                    'editRule',
+                    'testRule',
+                    'startShift',
+                  ].includes(name)
+                )
+                  allow(model.channel === 'training')
+                if (['previewCsv', 'commitCsv'].includes(name))
+                  allow(capabilities(model.channel!).includes('csv'))
+              }
+            }
             allow(op['x-roles'].includes(u.role))
             if (headers['x-fd-user']) allow(headers['x-fd-user'] === u.id)
             if (name === 'logout') {
@@ -174,13 +222,13 @@ class Gateway {
               allow(
                 (
                   await db.query(
-                    "select 1 from grants where org_id='fd' and account_id=$1 and user_id=$2 and enabled for share",
+                    'select 1 from grants where org_id=active_org() and account_id=$1 and user_id=$2 and enabled for share',
                     [a, u.id],
                   )
                 ).rowCount,
               )
               await db.query(
-                "select 1 from documents where org_id='fd' and account_id=$1 and kind='chats' and id=$2 for share",
+                "select 1 from documents where org_id=active_org() and account_id=$1 and kind='chats' and id=$2 for share",
                 [a, p.chatId],
               )
             } else if (a) allow((await accounts(db, u.id)).some((x) => x.id === a))
@@ -203,32 +251,32 @@ class Gateway {
                 ? await load(
                     db,
                     a,
-                    !['file', 'sourceStatus', 'members', 'templates', 'tasks', 'albums'].includes(name),
+                    ![
+                      'file',
+                      'upload',
+                      'history',
+                      'imports',
+                      'sourceStatus',
+                      'members',
+                      'templates',
+                      'tasks',
+                      'albums',
+                    ].includes(name),
+                    selection[name],
+                    name === 'history' ? p.chatId : undefined,
                   )
                 : empty()
             if (u.role === 'operator' && chatOps.includes(name)) allow(active(d, u.id))
+            const scope = name === 'readNotification' ? await notificationAccount(db, u.id, p.noticeId) : a
             if (write) {
-              const prior = (
-                await db.query(
-                  "select fingerprint,result from requests where org_id='fd' and user_id=$1 and key=$2",
-                  [u.id, key],
-                )
-              ).rows[0]
-              if (prior) {
-                check(
-                  prior.fingerprint === fingerprint,
-                  'Ключ уже использован для другой команды',
-                  409,
-                  'IDEMPOTENCY_CONFLICT',
-                )
-                return prior.result
-              }
+              const prior = await lookup(db, u.id, key, scope, fingerprint)
+              if (prior) return prior.result
             }
             const members =
               a && !personalDraft
                 ? (
                     await db.query<Member>(
-                      'select p.id,p.name,p.role,g.enabled granted,g.version::int as "grantVersion" from people p join grants g on g.user_id=p.id and p.org_id=g.org_id where g.account_id=$1 order by p.id',
+                      'select p.id,p.name,p.role,g.enabled granted,g.version::int as "grantVersion" from people p join grants g on g.user_id=p.id and p.org_id=g.org_id where p.org_id=active_org() and g.account_id=$1 order by p.id',
                       [a],
                     )
                   ).rows
@@ -251,27 +299,29 @@ class Gateway {
             const before = write ? snapshot(d) : new Map()
             const r = found(a ? await domain(ctx) : await personal(ctx))
             if (name === 'draft' && q.submission) {
-              const receipt = (
-                await db.query(
-                  `select r.result from requests r join documents d
-                  on d.org_id=r.org_id and d.kind='commands' and d.id=r.result->>'commandId'
-                  where r.org_id='fd' and r.user_id=$1 and r.key=$2 and d.account_id=$3
-                    and d.payload->>'chatId'=$4 and d.payload->>'userId'=$1`,
-                  [u.id, q.submission, a, p.chatId],
-                )
-              ).rows[0]?.result
-              if (receipt?.commandId && receipt.draftVersion) Object.assign(r, { receipt })
+              const receipt = (await lookup(db, u.id, q.submission, a))?.result
+              if (
+                receipt?.commandId &&
+                receipt.draftVersion &&
+                (
+                  await db.query(
+                    `select 1 from documents where org_id=active_org() and kind='commands'
+                 and account_id=$1 and id=$2 and payload->>'chatId'=$3 and payload->>'userId'=$4`,
+                    [a, receipt.commandId, p.chatId, u.id],
+                  )
+                ).rowCount
+              )
+                Object.assign(r, { receipt })
             }
             if (write) {
-              await db.query("insert into requests values('fd',$1,$2,$3,$4)", [
-                u.id,
-                key,
-                fingerprint,
-                JSON.stringify(r),
-              ])
+              await remember(db, u.id, key, scope, fingerprint, r)
               if (a) {
                 await save(db, a, d, before, u.id)
-                const obj = ctx.object || Object.values(p)[1] || (r as { id?: string }).id || a
+                const obj =
+                  ctx.object ||
+                  Object.entries(p).find(([key]) => !['tenant', 'accountId'].includes(key))?.[1] ||
+                  (r as { id?: string }).id ||
+                  a
                 const readers = /Post$/.test(name)
                   ? ['owner', 'manager', 'model', 'content']
                   : /Album$/.test(name)
@@ -297,9 +347,26 @@ class Gateway {
             ? JSON.stringify([a, p.chatId ?? (body as { chatId?: string }).chatId])
             : undefined,
           personalDraft,
+          network ? { token } : undefined,
         )
+        if (network && principal) {
+          if (!['events', 'sourceStatus', 'notifications', 'me'].includes(name))
+            await pool.query(
+              "update login_sessions set touched_at=now() where token=$1 and touched_at<now()-interval '1 minute'",
+              [hash(token)],
+            )
+          if (['file', 'ledgerCsv', 'fansCsv', 'auditCsv'].includes(name))
+            await audit(principal.id, principal.org, name, 'ok', requestId)
+        }
         if (name === 'events')
-          return stream(reply, token, a, result.streamUser, headers['last-event-id'] as string)
+          return stream(
+            reply,
+            token,
+            a,
+            result.streamUser,
+            headers['last-event-id'] as string,
+            principal?.org || 'fd',
+          )
         if (Buffer.isBuffer(result)) {
           if (name === 'file')
             return reply
@@ -310,6 +377,17 @@ class Gateway {
             .type('text/csv; charset=utf-8')
             .send(result)
         }
+        if (name === 'history' && q.recent === '1' && Array.isArray(result)) {
+          check(!(q.before && q.after))
+          if (q.after) {
+            const i = result.findIndex((x) => x.id === q.after)
+            check(i >= 0, 'Обновите историю', 409)
+            return { requestId, data: result.slice(i + 1, i + 51) }
+          }
+          const end = q.before ? result.findIndex((x) => x.id === q.before) : result.length
+          check(end >= 0, 'Обновите историю', 409)
+          return { requestId, data: result.slice(Math.max(0, end - 50), end) }
+        }
         if (Array.isArray(result))
           return { requestId, ...page(result, q, req.url.split('?')[0] + hash(token)) }
         if (['send', 'reconcile'].includes(name)) reply.code(202)
@@ -319,6 +397,8 @@ class Gateway {
       } catch (err) {
         const e = err as Problem & { statusCode?: number }
         const status = e.status || e.statusCode || (e.code === '23505' ? 409 : 503)
+        if (network && principal)
+          await audit(principal.id, principal.org, name, 'denied', requestId).catch(() => {})
         if (status >= 500) console.error(name, e.code || e.name, requestId)
         reply.code(status)
         return {
@@ -333,6 +413,7 @@ class Gateway {
           currentVersion: e.currentVersion,
         }
       } finally {
+        measure(Date.now() - started, reply.statusCode)
         if (env.LOG_LEVEL !== 'silent')
           console.log(JSON.stringify({ requestId, name, ms: Date.now() - started, status: reply.statusCode }))
       }
@@ -343,25 +424,50 @@ Injectable()(Gateway)
 class AppModule {}
 Module({ providers: [Gateway] })(AppModule)
 await setup()
-await checkSnapshot()
+if (!network) await checkSnapshot()
 const app = await NestFactory.create<NestFastifyApplication>(
   AppModule,
-  new FastifyAdapter({ bodyLimit: 1024 * 1024 }),
+  new FastifyAdapter({
+    bodyLimit: 1024 * 1024,
+    trustProxy: network && env.TRUSTED_PROXY ? env.TRUSTED_PROXY : false,
+  }),
   { logger: false },
 )
 const server = app.getHttpAdapter().getInstance()
 await server.register(multipart, { limits: { files: 1, fields: 0, fileSize: 10 * 1024 * 1024 } })
-await server.register(serve, { root: resolve('apps/web/dist'), wildcard: false, index: false })
+await server.register(serve, {
+  root: resolve(env.WEB_ROOT || 'apps/web/dist'),
+  wildcard: false,
+  index: false,
+})
+server.get('/api/v1/environment', environment)
+server.get('/api/v1/live', () => ({ status: 'live' }))
+if (network) server.post('/api/v1/pilot/:action', { bodyLimit: 16384 }, pilot)
 for (const [path, methods] of Object.entries(spec.paths))
   for (const [method, op] of Object.entries(methods)) {
+    if (network && ['demoProfiles', 'demoLogin', 'sourceControl', 'grant', 'logout'].includes(op.operationId))
+      continue
     server.route({
       method: method.toUpperCase() as HTTPMethods,
-      url: '/api/v1' + path.replace(/\{(\w+)\}/g, ':$1'),
+      url:
+        '/api/v1' +
+        (network && !['ready', 'me'].includes(op.operationId) ? '/org/:tenant' : '') +
+        path.replace(/\{(\w+)\}/g, ':$1'),
       handler: app.get(Gateway).handler(op),
     })
   }
-for (const route of ['/', ...ui.navigation.map((n) => n.route)])
+for (const route of ['/', '/login', '/invite', '/reset', '/welcome', ...ui.navigation.map((n) => n.route)])
   server.get(route, (_req, reply) => reply.sendFile('index.html'))
-if (!env.PAUSE_WORKER) worker()
+if (network && env.METRICS_DIR) collect(env.METRICS_DIR)
+const timer = env.PAUSE_WORKER ? undefined : worker()
+async function shutdown() {
+  clearInterval(timer)
+  const timeout = setTimeout(() => app.getHttpServer().closeAllConnections(), 3000)
+  timeout.unref()
+  await app.close()
+  await pool.end()
+}
+process.once('SIGTERM', () => void shutdown())
+process.once('SIGINT', () => void shutdown())
 await app.listen(Number(env.PORT || 4173), env.IN_CONTAINER ? '0.0.0.0' : '127.0.0.1')
 console.log('Fandem', origin.origin)

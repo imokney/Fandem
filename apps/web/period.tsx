@@ -8,7 +8,7 @@ export const addDays = (d: string, n: number) =>
 export function usePeriod() {
   const { me } = useApp(),
     location = useLocation(),
-    storage = 'period.' + me.id + '.' + location.pathname
+    storage = 'period.' + (me.organization || '') + me.id + '.' + location.pathname
   const [p, set] = useSearchParams(location.search ? '' : sessionStorage.getItem(storage) || '')
   useEffect(() => {
     const period = new URLSearchParams()
