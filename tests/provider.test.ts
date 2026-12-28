@@ -52,3 +52,46 @@ test('out-of-order, duplicate change, gap and deletion', () => {
   assert.deepEqual(log, [m, second, last])
   assert.throws(() => consume(0, [m, { ...m, text: 'conflict' }], apply), /CONFLICT/)
 })
+
+test('conflicting sequence rejects the whole batch before applying any prefix in either order', () => {
+  const next = { ...m, seq: 4, messageId: 'delivery:four' }
+  const preceding = { ...m, seq: 3, messageId: 'delivery:three' }
+  const replacements: Partial<Message>[] = [
+    { commandId: 'command#10' },
+    { commandId: undefined },
+    { direction: 'in' },
+    { sentAt: new Date(Date.parse(m.sentAt) + 1).toISOString() },
+    { messageId: 'other' },
+    { chatId: 'other' },
+    { text: 'other' },
+    { deleted: true },
+  ]
+  for (const change of replacements) {
+    const other = { ...next, ...change }
+    for (const pair of [
+      [next, other],
+      [other, next],
+    ]) {
+      const applied: Message[] = []
+      let cursor = 2
+      assert.throws(
+        () => {
+          cursor = consume(cursor, [preceding, ...pair], (e) => applied.push(e)).cursor
+        },
+        { message: 'CONFLICT' },
+      )
+      assert.deepEqual(applied, [])
+      assert.equal(cursor, 2)
+      // Conflicts beyond a gap or behind the current cursor are still malformed.
+      for (const from of [1, 4])
+        assert.throws(() => consume(from, pair, () => assert.fail()), { message: 'CONFLICT' })
+    }
+  }
+  const applied: Message[] = []
+  const apply = (e: Message) => applied.push(e)
+  assert.deepEqual(consume(2, [next, { ...next }], apply), { cursor: 2, gap: true })
+  assert.deepEqual(applied, [])
+  assert.deepEqual(consume(2, [next, preceding, { ...next }], apply), { cursor: 4, gap: false })
+  assert.deepEqual(consume(4, [next, preceding], apply), { cursor: 4, gap: false })
+  assert.deepEqual(applied, [preceding, next])
+})

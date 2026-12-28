@@ -98,6 +98,9 @@ export function consume(previous: number, batch: Message[], apply: (event: Messa
       prior &&
       (prior.messageId !== m.messageId ||
         prior.chatId !== m.chatId ||
+        prior.commandId !== m.commandId ||
+        prior.direction !== m.direction ||
+        prior.sentAt !== m.sentAt ||
         prior.text !== m.text ||
         prior.deleted !== m.deleted)
     )
